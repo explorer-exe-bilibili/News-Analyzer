@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c2c">
+  <meta name="description" content="观澜 GUANLAN —— 面向人文社科的网络热点舆情智能洞察平台。热点聚合、情感识别、立场分析与态势研判。">
+  <title>观澜 GUANLAN · 舆情态势洞察</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b4452f'/%3E%3Cpath d='M14 38c6-6 12-6 18 0s12 6 18 0M14 26c6-6 12-6 18 0s12 6 18 0' fill='none' stroke='%23f7f2e7' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/style.css?v=1.1.1">
+</head>
+<body>
+  <div class="app-shell">
+    <div class="mobile-scrim" id="mobile-scrim" hidden=""></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="sidebar-glow" aria-hidden="true"></div>
+      <a class="brand" href="#/dashboard" aria-label="观澜首页">
+        <span class="brand-seal">观</span>
+        <span class="brand-copy">
+          <strong>观澜</strong>
+          <em>GUANLAN</em>
+        </span>
+      </a>
+      <p class="brand-tagline">网络热点舆情智能洞察</p>
+
+      <nav class="nav">
+        <p class="nav-label">工作台</p>
+        <a class="nav-item active" href="#/dashboard" data-route="dashboard" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+          <span>态势总览</span>
+        </a>
+        <a class="nav-item" href="#/events" data-route="events">
+          <svg class="icon" aria-hidden="true"><use href="#i-flame"></use></svg>
+          <span>热点事件</span>
+          <span class="nav-count" id="nav-event-count">24</span>
+        </a>
+        <a class="nav-item" href="#/alerts" data-route="alerts">
+          <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
+          <span>预警中心</span>
+          <span class="nav-badge" id="nav-alert-count">2</span>
+        </a>
+        <a class="nav-item" href="#/reports" data-route="reports">
+          <svg class="icon" aria-hidden="true"><use href="#i-doc"></use></svg>
+          <span>AI 简报</span>
+        </a>
+        <p class="nav-label nav-label-spaced">系统</p>
+        <a class="nav-item" href="#/sources" data-route="sources">
+          <svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>
+          <span>数据与模型</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="monitor-card">
+          <div class="monitor-head">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <strong>监测运行中</strong>
+            <span class="monitor-live">LIVE</span>
+          </div>
+          <p>6 个信源 · 日均 12.8 万条</p>
+          <div class="monitor-meta">
+            <span>最近同步</span>
+            <span id="sync-time">23:00 整点</span>
+          </div>
+        </div>
+        <button class="sidebar-link" type="button" data-modal="about">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <span>关于观澜</span>
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+        </button>
+        <p class="sidebar-version">v1.1 · 专业导论实践</p>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn only-mobile" id="mobile-menu" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+            <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+          </button>
+          <nav class="crumb" id="crumb" aria-label="面包屑"><span>工作台</span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"></use></svg><strong>态势总览</strong></nav>
+        </div>
+
+        <div class="topbar-right">
+          <div class="global-search" id="global-search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input type="search" id="search-input" placeholder="搜索事件、关键词…" autocomplete="off" aria-label="全站搜索">
+            <kbd>⌘ K</kbd>
+            <div class="search-pop" id="search-pop" hidden=""></div>
+          </div>
+          <button class="demo-chip" id="demo-chip" type="button" data-modal="about" title="当前为演示数据，接入后端后自动切换">
+            <span></span>演示数据
+          </button>
+          <a class="icon-btn alert-btn" href="#/alerts" aria-label="预警中心，2 条待处置">
+            <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
+            <span class="alert-dot" id="top-alert-dot"></span>
+          </a>
+          <div class="user-chip">
+            <span class="avatar">林</span>
+            <span class="user-copy">
+              <strong>林知遥</strong>
+              <em>人文学院 · 管理员</em>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main class="view" id="view" tabindex="-1"></main>
+
+      <footer class="site-footer">
+        <span class="footer-brand">观澜 GUANLAN</span>
+        <span class="footer-dot">·</span>
+        <span>让每一次舆论潮汐，都有迹可循。</span>
+        <span class="footer-spacer"></span>
+        <span class="footer-note">演示数据 · 仅用于教学展示</span>
+        <button class="footer-link" type="button" data-modal="about">项目说明</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal-root" id="modal-root"></div>
+  <div class="toast-root" id="toast-root" role="status" aria-live="polite"></div>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"></rect></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21c4 0 6.5-2.6 6.5-6.1 0-2.7-1.5-4.9-3.6-6.6.1 1.7-.6 3-1.8 3.6.1-3.7-1.7-6.5-4.2-8.2.2 3.1-1.1 5.1-2.5 6.9C5.2 12 5.5 13.6 5.5 15c0 3.5 2.5 6 6.5 6Z"></path><path d="M12 21c-1.9 0-3-1.2-3-2.9 0-1.6 1-2.7 2.2-3.8.1 1 .6 1.6 1.2 1.9.2-1.5 1.1-2.6 2-3.3.4 1 .9 1.8 1.5 2.4.1 2.6-.9 5.7-3.9 5.7Z"></path></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"></path><path d="M10 20a2.2 2.2 0 0 0 4 0"></path></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"></path><path d="M14 3v5h5M9 13h6M9 17h6M9 9h2"></path></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 8.5 4.5L12 12 3.5 7.5 12 3Z"></path><path d="m4 12 8 4.3 8-4.3M4 16.5 12 21l8-4.5"></path></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"></path></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"></path></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"></path></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"></path></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"></path></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"></path></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"></path><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"></path></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5.3l3.4 2"></path></symbol>
+    <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></symbol>
+    <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8"></path><path d="M15 17h6v-6"></path></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L20 6.5"></path></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21 20H3L12 3.5Z"></path><path d="M12 9v5M12 17.2v.3"></path></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 7.8v.3"></path></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"></path></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"></path><path d="M18.5 9A7.5 7.5 0 0 0 6 6.5L4 9M5.5 15A7.5 7.5 0 0 0 18 17.5l2-2.5"></path></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"></path></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 11 13"></path><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"></path></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="2.8"></circle></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 3v-6.2A7.5 7.5 0 0 1 8.5 4h5A7.5 7.5 0 0 1 21 11.5Z"></path></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.5 5.8a5 5 0 0 0-7.1 0L12 7.2l-1.4-1.4a5 5 0 1 0-7.1 7.1L12 21l8.5-8.1a5 5 0 0 0 0-7.1Z"></path></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="6" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"></path></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6l8-3Z"></path><path d="m8.5 12 2.3 2.3 4.7-4.7"></path></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1"></circle></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"></path></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M3.5 12h17M12 3.5c2.5 2.3 3.8 5.1 3.8 8.5S14.5 18.2 12 20.5c-2.5-2.3-3.8-5.1-3.8-8.5S9.5 5.8 12 3.5Z"></path></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"></circle><circle cx="12" cy="12" r="1.2"></circle><circle cx="19" cy="12" r="1.2"></circle></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3"></path><rect x="7" y="14" width="10" height="7" rx="1"></rect></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"></path></symbol>
+  </svg>
+
+  <script src="assets/js/config.js?v=1.1.1"></script>
+  <script src="assets/js/data.js?v=1.1.1"></script>
+  <script src="assets/js/api.js?v=1.1.1"></script>
+  <script src="assets/js/charts.js?v=1.1.1"></script>
+  <script src="assets/js/app.js?v=1.1.1"></script>
+
+
+</body></html>
