@@ -154,6 +154,8 @@ window.GUANLAN_CONFIG = {
 
 前端按以下接口请求数据，返回 JSON。字段名与 `assets/js/data.js` 中的 mock 结构一致即可。
 
+> 完整的字段定义、状态码、错误处理与联调验收清单见 [`../docs/api-integration.md`](../docs/api-integration.md)（对接的权威说明，本表为速览）。
+
 | 方法 | 路径 | 返回 |
 | --- | --- | --- |
 | GET | `/api/hot-topics` | 公开热搜榜快照（后端对接公开 API 后返回） |
