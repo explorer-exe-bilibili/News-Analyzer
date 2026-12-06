@@ -83,6 +83,7 @@
     commentTab: "all",
     alertMap: readJSON("guanlan-alerts", {}),
     watch: readJSON("guanlan-watch", []),
+    analysis: readJSON("guanlan-analysis", {}),
   };
 
   let routeSeq = 0;
@@ -154,6 +155,35 @@
     } catch (error) {
       /* ignore quota / privacy mode */
     }
+  }
+
+  function analysisFor(eventId) {
+    const item = state.analysis && state.analysis[eventId];
+    return item && item.status === "done" ? item : null;
+  }
+
+  function saveAnalysis(eventId, meta) {
+    state.analysis[eventId] = meta;
+    writeJSON("guanlan-analysis", state.analysis);
+    updateImportBadge();
+  }
+
+  function removeAnalysis(eventId) {
+    delete state.analysis[eventId];
+    writeJSON("guanlan-analysis", state.analysis);
+    updateImportBadge();
+  }
+
+  function analysisCount() {
+    return Object.values(state.analysis || {}).filter((item) => item && item.status === "done").length;
+  }
+
+  function updateImportBadge() {
+    const el = document.getElementById("nav-import-count");
+    if (!el) return;
+    const count = analysisCount();
+    el.textContent = String(count);
+    el.style.display = count ? "inline" : "none";
   }
 
   function relativeDay(offset) {
@@ -350,7 +380,7 @@
     if (parts[0] === "events" && parts[1]) {
       return { name: "event", id: decodeURIComponent(parts[1]) };
     }
-    if (["dashboard", "events", "alerts", "reports", "sources"].includes(parts[0])) {
+    if (["dashboard", "events", "alerts", "reports", "sources", "import"].includes(parts[0])) {
       return { name: parts[0] };
     }
     return { name: "dashboard" };
@@ -373,7 +403,8 @@
       event: ["热点事件", eventTitle || "事件详情"],
       alerts: ["工作台", "预警中心"],
       reports: ["工作台", "AI 简报"],
-      sources: ["系统", "数据与模型"],
+      import: ["数据", "数据导入"],
+      sources: ["数据", "数据与模型"],
     };
     const [parent, current] = map[name] || map.dashboard;
     crumbEl.innerHTML = `<span>${parent}</span>${icon("chevron-right", "icon-xs")}<strong>${esc(current)}</strong>`;
@@ -423,6 +454,8 @@
         return alertsPage();
       case "reports":
         return reportsPage();
+      case "import":
+        return importPage();
       case "sources":
         return sourcesPage();
       default:
@@ -731,7 +764,7 @@
         <div>
           <div class="eyebrow">Event Observatory</div>
           <h1>热点事件</h1>
-          <p>从多平台公开讨论中聚类事件，追踪热度、情绪与立场的变化。所有事件均由 AI 生成摘要，点击进入可查看传播脉络与代表性观点。</p>
+          <p>热搜事件由公开 API 自动同步；情感、立场与代表性观点需上传评论 CSV 后解锁。点击事件可查看传播脉络与当前分析状态。</p>
         </div>
         <div class="page-head-actions">
           <span class="risk-summary" title="当前监测到的高风险事件">${icon("alert")}高风险 <b>${highRisk}</b></span>
@@ -930,6 +963,11 @@
       .filter(Boolean)
       .slice(0, 2);
     const watched = state.watch.includes(event.id);
+    const analysis = analysisFor(event.id);
+    const unlocked = Boolean(analysis);
+    const displayComments = analysis
+      ? comments.slice(0, Math.max(1, Math.min(comments.length, analysis.sampleCount || comments.length)))
+      : comments;
 
     const html = `
       <section class="detail-head">
@@ -937,7 +975,7 @@
         <div class="detail-tags">
           <span class="pill pill-cat">${esc(event.category)}</span>
           <span class="risk-badge ${event.riskLevel}"><i></i>${riskLabel(event.risk)}</span>
-          <span class="verified">${icon("sparkles")}AI 已完成研判 · 置信度 ${event.ai.confidence}%</span>
+          <span class="verified">${icon("sparkles")}${unlocked ? `AI 已完成研判 · 置信度 ${event.ai.confidence}%` : "AI 已完成热搜研判 · 评论待导入"}</span>
         </div>
         <h1>${esc(event.title)}</h1>
         <p class="detail-lede">${esc(event.summary)}</p>
@@ -981,13 +1019,16 @@
             </div>
           </section>
 
+          ${unlocked ? "" : lockedInsightHTML(event)}
+          <div id="comment-insight" class="${unlocked ? "" : "is-hidden"}">
+          ${unlocked ? analysisStatusHTML(analysis) : ""}
           <section class="card structure-card">
             <div class="card-head">
               <div>
                 <div class="eyebrow">Discourse Structure</div>
                 <h2>舆论场结构</h2>
               </div>
-              <span class="head-note">AI 聚类 · ${event.heat >= 800000 ? "3,842" : "1,206"} 条有效样本</span>
+              <span class="head-note">AI 聚类 · ${analysis ? fmtNum(analysis.sampleCount || 0) : (event.heat >= 800000 ? "3,842" : "1,206")} 条有效样本</span>
             </div>
             <div class="structure-grid">
               <div class="structure-col">
@@ -1027,14 +1068,15 @@
               <span class="head-note">已脱敏 · 按互动量排序</span>
             </div>
             <div class="opinion-tabs" role="tablist" aria-label="观点立场筛选">
-              ${opinionTab("all", "全部", comments.length)}
-              ${opinionTab("question", "质疑", comments.filter((c) => c.stance === "question").length)}
-              ${opinionTab("neutral", "中立", comments.filter((c) => c.stance === "neutral").length)}
-              ${opinionTab("support", "支持", comments.filter((c) => c.stance === "support").length)}
+              ${opinionTab("all", "全部", displayComments.length)}
+              ${opinionTab("question", "质疑", displayComments.filter((c) => c.stance === "question").length)}
+              ${opinionTab("neutral", "中立", displayComments.filter((c) => c.stance === "neutral").length)}
+              ${opinionTab("support", "支持", displayComments.filter((c) => c.stance === "support").length)}
             </div>
             <div class="opinion-summary">${icon("sparkles")}<span><b>AI 观点摘要：</b>${esc(event.ai.insights[0])}</span></div>
-            <div class="comment-list" id="comment-list">${commentListHTML(comments, "all")}</div>
+            <div class="comment-list" id="comment-list">${commentListHTML(displayComments, "all")}</div>
           </section>
+          </div>
 
           <section class="card timeline-card">
             <div class="card-head">
@@ -1057,7 +1099,7 @@
 
         <aside class="detail-aside">
           <div class="ai-card" aria-label="AI 态势研判">
-            <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">置信度 ${event.ai.confidence}%</span></div>
+            <div class="ai-card-head">${icon("sparkles")}${unlocked ? "AI 态势研判" : "AI 热搜研判"}<span class="ai-confidence">置信度 ${event.ai.confidence}%</span></div>
             <div class="ai-risk-row"><span class="ai-risk ${event.riskLevel}">${riskLabel(event.risk)}</span><span>建议 ${esc(event.ai.responseWindow)} 内处置</span></div>
             <h3>${esc(event.ai.headline)}</h3>
             <p class="ai-card-copy">${esc(event.ai.summary)}</p>
@@ -1066,7 +1108,7 @@
               ${event.ai.suggestions.map((s, i) => `<div class="ai-suggest"><span class="num">${String(i + 1).padStart(2, "0")}</span><p>${esc(s)}</p></div>`).join("")}
             </div>
             <button class="btn btn-sm btn-accent" type="button" data-action="event-brief" style="width:100%;margin-top:14px">${icon("doc")}生成事件简报</button>
-            <p class="ai-footnote">AI 生成内容仅供研判参考 · 需人工复核</p>
+            <p class="ai-footnote">AI 生成内容仅供研判参考 · ${unlocked ? "已结合评论分析" : "当前仅基于热搜摘要"} · 需人工复核</p>
           </div>
 
           <section class="card metrics-card">
@@ -1096,12 +1138,14 @@
       html,
       mount() {
         renderDetailChart(trend);
-        Charts.donut($("#detail-donut"), sentimentSegments(event.sentiment), {
-          size: 112,
-          stroke: 11,
-          centerValue: `${event.sentiment.negative}%`,
-          centerLabel: "负面",
-        });
+        if (unlocked) {
+          Charts.donut($("#detail-donut"), sentimentSegments(event.sentiment), {
+            size: 112,
+            stroke: 11,
+            centerValue: `${event.sentiment.negative}%`,
+            centerLabel: "负面",
+          });
+        }
         animateCounts();
 
         $$("[data-detail-range]", view).forEach((btn) => {
@@ -1118,16 +1162,18 @@
           });
         });
 
-        $$(".opinion-tabs button", view).forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.commentTab = btn.dataset.stance;
-            $$(".opinion-tabs button", view).forEach((b) => {
-              b.classList.toggle("active", b === btn);
-              b.setAttribute("aria-selected", b === btn ? "true" : "false");
+        if (unlocked) {
+          $$(".opinion-tabs button", view).forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.commentTab = btn.dataset.stance;
+              $$(".opinion-tabs button", view).forEach((b) => {
+                b.classList.toggle("active", b === btn);
+                b.setAttribute("aria-selected", b === btn ? "true" : "false");
+              });
+              $("#comment-list").innerHTML = commentListHTML(displayComments, state.commentTab);
             });
-            $("#comment-list").innerHTML = commentListHTML(comments, state.commentTab);
           });
-        });
+        }
 
         $$("[data-keyword]", view).forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -1139,6 +1185,10 @@
 
         $$('[data-action="event-brief"]', view).forEach((btn) => {
           btn.addEventListener("click", () => openEventBrief(event));
+        });
+
+        $$('[data-action="upload-comments"]', view).forEach((btn) => {
+          btn.addEventListener("click", () => openUploadModal(event.id));
         });
 
         const watchBtn = $('[data-action="watch"]', view);
@@ -1170,8 +1220,43 @@
     };
   }
 
-  function renderDetailChart(trend) {
-    const n = trend.labels.length;
+  function lockedInsightHTML(event) {
+    return `<section class="card locked-insight" aria-label="评论洞察待解锁">
+      <div class="locked-visual">
+        <span class="locked-icon">${icon("lock")}</span>
+        <span class="locked-orbit"></span>
+      </div>
+      <div class="locked-body">
+        <div class="eyebrow">Comment Analysis · Locked</div>
+        <h2>评论洞察尚未解锁</h2>
+        <p>热搜事件与传播趋势已自动同步。情感分布、立场光谱和代表性观点依赖评论明细，请上传「${esc(event.title)}」对应的 CSV 评论文件，后端分析完成后自动解锁。</p>
+        <div class="locked-steps">
+          <span><b>01</b>上传 CSV</span>
+          <span><b>02</b>后端分析</span>
+          <span><b>03</b>解锁洞察</span>
+        </div>
+        <div class="locked-actions">
+          <button class="btn btn-primary" type="button" data-action="upload-comments" data-id="${event.id}">${icon("upload")}上传评论 CSV</button>
+          <a class="btn btn-ghost" href="#/import">${icon("info")}查看导入说明</a>
+        </div>
+        <p class="locked-hint">支持 UTF-8 / GBK 编码，至少包含 <code>text</code> 列；文件最大 10 MB。前端只做校验与预览，不上传其他个人信息。</p>
+      </div>
+    </section>`;
+  }
+
+  function analysisStatusHTML(analysis) {
+    return `<div class="analysis-unlocked-bar">
+      <span class="analysis-check">${icon("check")}</span>
+      <div class="analysis-file">
+        <b>评论洞察已解锁</b>
+        <span>${esc(analysis.fileName)} · ${fmtNum(analysis.sampleCount || analysis.rowCount || 0)} 条评论 · 分析完成于 ${esc(analysis.completedAt || "")}</span>
+      </div>
+      <span class="analysis-mode">${analysis.mode === "live" ? "后端分析" : "演示分析"}</span>
+      <button class="btn btn-sm btn-ghost" type="button" data-action="upload-comments" data-id="${analysis.eventId}">${icon("upload")}重新上传</button>
+    </div>`;
+  }
+
+  function renderDetailChart(trend) {    const n = trend.labels.length;
     const compact = window.innerWidth < 620;
     const markers = [
       { index: Math.max(0, Math.floor(n * 0.08)), label: "首发", color: "#8c8577" },
@@ -1693,8 +1778,8 @@
     advance();
   }
 
-  function downloadText(filename, text) {
-    const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+  function downloadText(filename, text, mime = "text/markdown;charset=utf-8") {
+    const blob = new Blob([text], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -1725,6 +1810,582 @@
   }
 
   /* ---------------------------------------------------------
+     Data import: hot topics are automatic, comments need CSV
+     --------------------------------------------------------- */
+
+  async function importPage() {
+    const events = await API.events();
+    state.eventsCache = events;
+    const sorted = events.slice().sort((a, b) => b.heat - a.heat);
+
+    const html = `
+      <section class="page-head">
+        <div>
+          <div class="eyebrow">Data Intake</div>
+          <h1>数据导入</h1>
+          <p>热搜榜单由后端调用公开 API 自动同步，不需要手动上传；评论明细受平台接口限制，需要按事件上传 CSV，后端完成情感与立场分析后，对应事件详情页自动解锁。</p>
+        </div>
+        <div class="page-head-actions">
+          <button class="btn btn-ghost" type="button" data-action="download-template">${icon("download")}下载 CSV 模板</button>
+        </div>
+      </section>
+
+      <div class="data-flow">
+        <div class="flow-node">
+          <span class="flow-icon auto">${icon("globe")}</span>
+          <div><b>热搜榜</b><span>公开 API · 整点自动同步</span></div>
+          <em class="flow-status auto">自动</em>
+        </div>
+        <span class="flow-arrow">${icon("arrow-right")}</span>
+        <div class="flow-node">
+          <span class="flow-icon manual">${icon("upload")}</span>
+          <div><b>评论明细</b><span>CSV 上传 · 按事件分析</span></div>
+          <em class="flow-status manual">按需</em>
+        </div>
+        <span class="flow-arrow">${icon("arrow-right")}</span>
+        <div class="flow-node">
+          <span class="flow-icon insight">${icon("sparkles")}</span>
+          <div><b>情感 / 立场洞察</b><span>分析完成后解锁详情页</span></div>
+          <em class="flow-status insight">${analysisCount()} / ${events.length}</em>
+        </div>
+      </div>
+
+      <div class="import-layout">
+        <section class="card import-upload-card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">Upload Comments</div>
+              <h2>上传评论 CSV</h2>
+            </div>
+            <span class="head-note">选择事件 → 上传 → 分析</span>
+          </div>
+          ${uploaderHTML(sorted)}
+        </section>
+
+        <aside class="card import-rules-card">
+          <div class="eyebrow">Data Rules</div>
+          <h2>评论数据规则</h2>
+          <div class="rule-list">
+            <div class="rule-item">
+              <span class="rule-icon auto">${icon("globe")}</span>
+              <div><b>热搜数据</b><p>由后端定时调用公开热搜 API，自动同步，无需上传。</p></div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon manual">${icon("lock")}</span>
+              <div><b>评论数据</b><p>平台不开放实时评论接口，需按事件上传 CSV，由后端分析。</p></div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">${icon("file")}</span>
+              <div><b>必需字段</b><p>至少包含 <code>text</code> 列；可选 <code>user</code>、<code>platform</code>、<code>time</code>、<code>likes</code>。</p></div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">${icon("shield")}</span>
+              <div><b>格式与隐私</b><p>支持 UTF-8 / GBK，单文件 ≤ 10 MB；仅用于本次教学分析，不上传无关个人信息。</p></div>
+            </div>
+          </div>
+          <div class="rule-foot">${icon("info")}上传成功并分析完成后，该事件的「舆论场结构」「代表性观点」才会显示。</div>
+        </aside>
+      </div>
+
+      <section class="card import-history-card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Imported Datasets</div>
+            <h2>已导入的评论数据</h2>
+          </div>
+          <span class="head-note" id="import-history-count">${analysisCount()} 个事件已解锁</span>
+        </div>
+        <div id="import-history">${importHistoryHTML(events)}</div>
+      </section>`;
+
+    return {
+      title: "数据导入 · 观澜 GUANLAN",
+      html,
+      mount() {
+        const download = $('[data-action="download-template"]', view);
+        if (download) download.addEventListener("click", downloadCommentTemplate);
+
+        bindUploader(view, {
+          events: sorted,
+          onSaved() {
+            const eventsNow = state.eventsCache.length ? state.eventsCache : sorted;
+            const history = $("#import-history");
+            if (history) history.innerHTML = importHistoryHTML(eventsNow);
+            const count = $(".flow-status.insight", view);
+            if (count) count.textContent = `${analysisCount()} / ${eventsNow.length}`;
+            const historyCount = $("#import-history-count");
+            if (historyCount) historyCount.textContent = `${analysisCount()} 个事件已解锁`;
+            bindImportHistory();
+            updateImportBadge();
+          },
+          onView(meta) {
+            location.hash = `#/events/${meta.eventId}`;
+          },
+        });
+
+        bindImportHistory();
+      },
+    };
+  }
+
+  function bindImportHistory() {
+    $$("[data-import-action]", view).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        if (btn.dataset.importAction === "reupload") {
+          openUploadModal(id);
+          return;
+        }
+        if (btn.dataset.importAction === "remove") {
+          removeAnalysis(id);
+          const history = $("#import-history");
+          if (history) history.innerHTML = importHistoryHTML(state.eventsCache);
+          const count = $(".flow-status.insight", view);
+          if (count) count.textContent = `${analysisCount()} / ${state.eventsCache.length}`;
+          const historyCount = $("#import-history-count");
+          if (historyCount) historyCount.textContent = `${analysisCount()} 个事件已解锁`;
+          bindImportHistory();
+          toast("已移除该事件的评论分析结果，详情页将重新锁定", { title: "已移除" });
+        }
+      });
+    });
+  }
+
+  function importHistoryHTML(events) {
+    const entries = Object.values(state.analysis || {})
+      .filter((item) => item && item.status === "done")
+      .sort((a, b) => String(b.completedAt || "").localeCompare(String(a.completedAt || "")));
+    if (!entries.length) {
+      return `<div class="import-empty">
+        ${icon("lock")}
+        <strong>还没有导入评论数据</strong>
+        <p>上传某个事件的 CSV 后，这里会显示文件、样本量和分析状态。</p>
+      </div>`;
+    }
+    return `<div class="import-history-list">
+      ${entries.map((item) => {
+        const event = events.find((e) => e.id === item.eventId);
+        return `<div class="import-history-row">
+          <div class="import-history-event">
+            <b>${esc(event ? event.title : item.eventId)}</b>
+            <span>${esc(event ? event.category : "未知事件")} · ${fmtNum(item.sampleCount || item.rowCount || 0)} 条评论</span>
+          </div>
+          <div class="import-history-file">${icon("file")}<span>${esc(item.fileName)}</span></div>
+          <span class="import-state">${icon("check")}已解锁</span>
+          <span class="import-time">${esc(item.completedAt || "")}</span>
+          <div class="import-history-actions">
+            <a class="btn btn-sm btn-ghost" href="#/events/${item.eventId}">查看洞察</a>
+            <button class="btn btn-sm btn-ghost" type="button" data-import-action="reupload" data-id="${item.eventId}">重新上传</button>
+            <button class="btn btn-sm btn-ghost import-remove" type="button" data-import-action="remove" data-id="${item.eventId}">移除</button>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }
+
+  function uploaderHTML(events, preselected = "") {
+    return `<div class="uploader" data-uploader>
+      <div class="form-row" style="margin-top:0">
+        <label class="form-label" for="up-event">选择要分析的事件</label>
+        <select class="form-input" id="up-event" data-up-event>
+          ${events.map((event) => `<option value="${event.id}" ${event.id === preselected ? "selected" : ""}>${esc(event.title)}</option>`).join("")}
+        </select>
+      </div>
+
+      <div class="dropzone" data-up-drop role="button" tabindex="0" aria-label="选择或拖入评论 CSV 文件">
+        <input type="file" accept=".csv,text/csv" data-up-input hidden>
+        <span class="dropzone-icon">${icon("upload")}</span>
+        <strong>拖拽 CSV 到这里，或点击选择文件</strong>
+        <span>CSV · UTF-8 / GBK · 最大 10 MB</span>
+      </div>
+
+      <div class="up-file" data-up-file hidden></div>
+      <div class="up-preview" data-up-preview hidden></div>
+      <div class="up-error" data-up-error hidden></div>
+
+      <div class="up-progress" data-up-progress hidden>
+        <div class="up-progress-head"><span data-up-stage>准备上传</span><b data-up-percent>0%</b></div>
+        <div class="up-track"><i data-up-bar></i></div>
+        <div class="up-progress-steps"><span>上传</span><span>解析</span><span>情感 / 立场</span><span>洞察</span></div>
+      </div>
+
+      <div class="up-result" data-up-result hidden></div>
+
+      <div class="up-actions">
+        <button class="btn btn-primary" type="button" data-up-start disabled>${icon("upload")}上传并开始分析</button>
+        <a class="btn btn-ghost" href="#/events">${icon("flame")}先浏览事件</a>
+      </div>
+      <p class="up-note">上传后文件会发送到后端分析服务；演示模式会模拟完整分析进度。</p>
+    </div>`;
+  }
+
+  function bindUploader(root, opts = {}) {
+    const uploader = $("[data-uploader]", root);
+    if (!uploader) return;
+    const input = $("[data-up-input]", uploader);
+    const drop = $("[data-up-drop]", uploader);
+    const fileBox = $("[data-up-file]", uploader);
+    const preview = $("[data-up-preview]", uploader);
+    const errorBox = $("[data-up-error]", uploader);
+    const progress = $("[data-up-progress]", uploader);
+    const stageEl = $("[data-up-stage]", uploader);
+    const percentEl = $("[data-up-percent]", uploader);
+    const barEl = $("[data-up-bar]", uploader);
+    const startBtn = $("[data-up-start]", uploader);
+    const resultBox = $("[data-up-result]", uploader);
+    const select = $("[data-up-event]", uploader);
+
+    let currentFile = null;
+    let currentRows = [];
+    let currentData = [];
+    let currentEncoding = "UTF-8";
+    let busy = false;
+
+    function setError(message) {
+      errorBox.hidden = !message;
+      errorBox.innerHTML = message ? `${icon("alert")}<span>${esc(message)}</span>` : "";
+    }
+
+    function setProgress(value, stage) {
+      const p = Math.max(0, Math.min(100, Math.round(value || 0)));
+      progress.hidden = false;
+      stageEl.textContent = stage || "分析中";
+      percentEl.textContent = `${p}%`;
+      barEl.style.width = `${p}%`;
+    }
+
+    function resetResult() {
+      resultBox.hidden = true;
+      resultBox.innerHTML = "";
+      progress.hidden = true;
+      setError("");
+    }
+
+    function resetAll() {
+      currentFile = null;
+      currentRows = [];
+      currentData = [];
+      currentEncoding = "UTF-8";
+      input.value = "";
+      fileBox.hidden = true;
+      preview.hidden = true;
+      preview.innerHTML = "";
+      startBtn.disabled = true;
+      startBtn.hidden = false;
+      startBtn.innerHTML = `${icon("upload")}上传并开始分析`;
+      drop.hidden = false;
+      resultBox.hidden = true;
+      resultBox.innerHTML = "";
+      progress.hidden = true;
+      setError("");
+    }
+
+    async function handleFile(file) {
+      if (busy) return;
+      resetResult();
+      currentFile = null;
+      currentRows = [];
+      currentData = [];
+      startBtn.disabled = true;
+      fileBox.hidden = true;
+      preview.hidden = true;
+
+      if (!file) return;
+      if (!/\.csv$/i.test(file.name)) {
+        setError("只支持 .csv 文件，请导出评论数据后重试。");
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        setError("文件超过 10 MB，请拆分后上传。");
+        return;
+      }
+      if (!file.size) {
+        setError("文件为空，请检查后重试。");
+        return;
+      }
+
+      try {
+        const buffer = await file.arrayBuffer();
+        let text = new TextDecoder("utf-8", { fatal: false }).decode(buffer);
+        let encoding = "UTF-8";
+        const badChars = (text.match(/\uFFFD/g) || []).length;
+        if (badChars > 2) {
+          try {
+            text = new TextDecoder("gbk").decode(buffer);
+            encoding = "GBK";
+          } catch (error) {
+            /* keep UTF-8 */
+          }
+        }
+        text = text.replace(/^\uFEFF/, "");
+        const rows = parseCSV(text);
+        if (rows.length < 2) {
+          setError("CSV 至少需要一行表头和一行评论数据。");
+          return;
+        }
+        const headers = rows[0].map((h) => h.trim());
+        const map = mapCsvHeaders(headers);
+        if (map.text == null) {
+          setError("未找到评论文本列。请至少提供 text（或 评论 / 内容 / comment）列。");
+          return;
+        }
+        const dataRows = rows.slice(1).filter((row) => row.some((cell) => String(cell).trim() !== ""));
+        if (!dataRows.length) {
+          setError("没有解析到有效评论，请检查 CSV 内容。");
+          return;
+        }
+        if (dataRows.length > 100000) {
+          setError("单次最多分析 100,000 条评论，请拆分文件。");
+          return;
+        }
+        if (!dataRows.some((row) => String(row[map.text] || "").trim())) {
+          setError("评论文本列全部为空，请检查 CSV 内容。");
+          return;
+        }
+
+        currentFile = file;
+        currentRows = dataRows;
+        currentData = dataRows.slice(0, 3).map((row) => ({
+          user: map.user != null ? row[map.user] || "" : "",
+          platform: map.platform != null ? row[map.platform] || "" : "",
+          time: map.time != null ? row[map.time] || "" : "",
+          text: row[map.text] || "",
+          likes: map.likes != null ? row[map.likes] || "" : "",
+        }));
+        currentEncoding = encoding;
+        renderSelectedFile();
+        startBtn.disabled = false;
+        setError("");
+      } catch (error) {
+        setError("文件读取失败，请确认文件没有损坏。");
+      }
+    }
+
+    function renderSelectedFile() {
+      fileBox.hidden = false;
+      fileBox.innerHTML = `<span class="up-file-icon">${icon("file")}</span>
+        <span class="up-file-copy"><b>${esc(currentFile.name)}</b><span>${formatBytes(currentFile.size)} · ${fmtNum(currentRows.length)} 条评论 · ${currentEncoding}</span></span>
+        <button class="up-file-remove" type="button" data-up-remove aria-label="移除文件">${icon("close")}</button>`;
+      preview.hidden = false;
+      preview.innerHTML = `<div class="up-preview-head"><span>字段预览</span><span>前 ${currentData.length} 条</span></div>
+        <div class="up-preview-table">
+          <div class="up-preview-row up-preview-head-row"><span>用户</span><span>平台</span><span>时间</span><span>评论内容</span></div>
+          ${currentData.map((row) => `<div class="up-preview-row"><span>${esc(row.user || "—")}</span><span>${esc(row.platform || "—")}</span><span>${esc(row.time || "—")}</span><span title="${esc(row.text)}">${esc(row.text)}</span></div>`).join("")}
+        </div>`;
+      $("[data-up-remove]", fileBox).addEventListener("click", (event) => {
+        event.stopPropagation();
+        resetAll();
+      });
+    }
+
+    async function startAnalysis() {
+      if (busy || !currentFile) return;
+      const eventId = select.value;
+      const event = (opts.events || state.eventsCache).find((e) => e.id === eventId);
+      busy = true;
+      startBtn.disabled = true;
+      startBtn.innerHTML = `${icon("refresh")}分析中…`;
+      resultBox.hidden = true;
+      setError("");
+      setProgress(0, "准备上传");
+
+      try {
+        const upload = await API.uploadComments(eventId, currentFile, currentRows.length, (p, stage) => {
+          setProgress(p, stage);
+        });
+        setProgress(100, "文件已上传，等待分析");
+        const result = await API.analysisJob(
+          upload.jobId,
+          (p, stage) => setProgress(p, stage),
+          { rowCount: currentRows.length, fileName: currentFile.name }
+        );
+        if (result.status === "failed") throw new Error(result.message || "分析失败");
+
+        const meta = {
+          eventId,
+          eventTitle: event ? event.title : eventId,
+          fileName: currentFile.name,
+          fileSize: currentFile.size,
+          rowCount: currentRows.length,
+          sampleCount: result.sampleCount || currentRows.length,
+          uploadedAt: nowHM(),
+          completedAt: nowHM(),
+          jobId: upload.jobId,
+          mode: result.mode || upload.mode || "mock",
+          status: "done",
+        };
+        saveAnalysis(eventId, meta);
+        setProgress(100, "分析完成");
+        resultBox.hidden = false;
+        resultBox.innerHTML = `<div class="up-success">
+          <span class="up-success-icon">${icon("check")}</span>
+          <div><b>评论分析完成，事件已解锁</b><span>${esc(currentFile.name)} · ${fmtNum(meta.sampleCount)} 条评论 · 用时不到 1 分钟</span></div>
+        </div>
+        <div class="up-result-actions">
+          <button class="btn btn-primary" type="button" data-up-view>${icon("sparkles")}查看评论洞察</button>
+          <button class="btn btn-ghost" type="button" data-up-again>${icon("upload")}继续导入</button>
+        </div>`;
+        drop.hidden = true;
+        fileBox.hidden = true;
+        preview.hidden = true;
+        startBtn.hidden = true;
+        $("[data-up-view]", resultBox).addEventListener("click", () => {
+          if (opts.onView) opts.onView(meta);
+        });
+        $("[data-up-again]", resultBox).addEventListener("click", () => {
+          resetAll();
+        });
+        if (opts.onSaved) opts.onSaved(meta);
+        toast(`已解锁「${event ? event.title : eventId}」的评论洞察`, { title: "分析完成" });
+      } catch (error) {
+        setError(error.message || "分析失败，请稍后重试。");
+        startBtn.disabled = false;
+        startBtn.innerHTML = `${icon("upload")}重新尝试`;
+        setProgress(0, "分析失败");
+      } finally {
+        busy = false;
+      }
+    }
+
+    drop.addEventListener("click", (event) => {
+      if (event.target === input) return;
+      input.click();
+    });
+    drop.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        input.click();
+      }
+    });
+    drop.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      drop.classList.add("drag-over");
+    });
+    drop.addEventListener("dragleave", () => drop.classList.remove("drag-over"));
+    drop.addEventListener("drop", (event) => {
+      event.preventDefault();
+      drop.classList.remove("drag-over");
+      const file = event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) handleFile(file);
+    });
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      if (file) handleFile(file);
+    });
+    startBtn.addEventListener("click", startAnalysis);
+  }
+
+  function openUploadModal(preselected = "") {
+    const events = state.eventsCache.length ? state.eventsCache : MOCK.events;
+    openModal({
+      title: "上传评论 CSV",
+      subtitle: "热搜数据已自动同步；评论相关洞察需要上传该事件的评论明细后才能解锁。",
+      size: "lg",
+      body: `<div class="modal-note" style="margin:0 0 14px">${icon("info")}文件将发送给后端分析服务。演示模式下会自动模拟上传、解析与情感分析进度。</div>${uploaderHTML(events, preselected)}`,
+      onMount(modal, close) {
+        bindUploader(modal, {
+          events,
+          onSaved(meta) {
+            updateImportBadge();
+            if ($("#import-history")) {
+              const history = $("#import-history");
+              history.innerHTML = importHistoryHTML(state.eventsCache);
+              const count = $(".flow-status.insight", view);
+              if (count) count.textContent = `${analysisCount()} / ${state.eventsCache.length}`;
+              const historyCount = $("#import-history-count");
+              if (historyCount) historyCount.textContent = `${analysisCount()} 个事件已解锁`;
+              bindImportHistory();
+            }
+            toast(`「${meta.eventTitle || meta.eventId}」的评论数据已保存`, { title: "已导入" });
+          },
+          onView(meta) {
+            close();
+            location.hash = `#/events/${meta.eventId}`;
+          },
+        });
+      },
+    });
+  }
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let field = "";
+    let quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') {
+            field += '"';
+            i += 1;
+          } else {
+            quoted = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else if (ch === '"') {
+        quoted = true;
+      } else if (ch === ",") {
+        row.push(field);
+        field = "";
+      } else if (ch === "\n") {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+      } else if (ch !== "\r") {
+        field += ch;
+      }
+    }
+    if (field.length || row.length) {
+      row.push(field);
+      rows.push(row);
+    }
+    return rows.filter((cells) => cells.some((cell) => String(cell).trim() !== ""));
+  }
+
+  function mapCsvHeaders(headers) {
+    const aliases = {
+      text: ["text", "content", "comment", "评论", "评论内容", "内容", "正文"],
+      user: ["user", "username", "nickname", "用户", "昵称", "作者"],
+      platform: ["platform", "source", "平台", "来源"],
+      time: ["time", "createdat", "created_at", "date", "时间", "发布时间"],
+      likes: ["likes", "likecount", "like_count", "点赞", "点赞数"],
+    };
+    const normalized = headers.map((h) => String(h).replace(/^\uFEFF/, "").trim().toLowerCase().replace(/[\s_-]/g, ""));
+    const map = {};
+    Object.entries(aliases).forEach(([key, names]) => {
+      const index = normalized.findIndex((h) => names.includes(h));
+      if (index >= 0) map[key] = index;
+    });
+    return map;
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  }
+
+  function downloadCommentTemplate() {
+    const rows = [
+      ["user", "platform", "time", "text", "likes"],
+      ["@示例用户", "微博", "2026-12-06 14:00", "这是一条示例评论，导入前请删除", "12"],
+      ["@另一位用户", "小红书", "2026-12-06 14:05", "可以包含逗号，也可以包含引号", "3"],
+    ];
+    const csv = "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+    downloadText("观澜-评论导入模板.csv", csv, "text/csv;charset=utf-8");
+    toast("CSV 模板已开始下载", { title: "模板下载" });
+  }
+
+  function csvCell(value) {
+    const text = String(value == null ? "" : value);
+    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  }
+
+  /* ---------------------------------------------------------
      Sources & models
      --------------------------------------------------------- */
 
@@ -1739,7 +2400,7 @@
         <div>
           <div class="eyebrow">Data &amp; Models</div>
           <h1>数据与模型</h1>
-          <p>从公开信息采集到态势研判的完整链路。前端呈现结果，后端负责采集、清洗、聚类、推理与预警触发。</p>
+          <p>热搜榜单由公开 API 自动同步；评论明细需用户上传 CSV 后分析。前端呈现结果，后端负责采集、清洗、聚类、推理与预警触发。</p>
         </div>
         <div class="page-head-actions">
           <button class="btn btn-ghost" type="button" data-action="refresh-sources">${icon("refresh")}同步数据</button>
@@ -1748,7 +2409,7 @@
 
       <div class="data-banner">
         <span class="data-banner-icon">${icon("layers")}</span>
-        <div><strong>采集通道运行正常</strong><span>6 / 6 个信源在线 · 最近同步 <b id="last-sync">${latestHour()} 整点</b></span></div>
+        <div><strong>热搜同步正常</strong><span>公开榜单 API · 最近同步 <b id="last-sync">${latestHour()} 整点</b> · 评论分析按需上传</span></div>
         <div class="banner-meta">
           <div><b>12.8 万</b><span>日均采集</span></div>
           <div><b>1.9s</b><span>平均延迟</span></div>
@@ -1807,7 +2468,7 @@
         </div>
       </section>
 
-      <div class="alert-rule-note" style="margin-top:16px">${icon("shield")}采集与使用遵循公开信息最小必要原则；演示数据均为虚构内容，不涉及真实个人隐私。</div>`;
+      <div class="alert-rule-note" style="margin-top:16px">${icon("shield")}热搜只读取公开榜单；评论由用户主动上传 CSV，前端仅做字段校验与预览。请勿上传含敏感个人信息的评论数据。</div>`;
 
     return {
       title: "数据与模型 · 观澜 GUANLAN",
@@ -1852,13 +2513,14 @@
         <b>关于数据</b>
         <ul>
           <li>主监测数据为内置虚构演示数据，仅用于课程展示与交互演示。</li>
+          <li>热搜事件自动同步；评论情感与立场分析需在「数据导入」上传 CSV 后解锁。</li>
           <li>首页「真实公开案例」数字来自公开报道，卡片可跳转原始来源。</li>
           <li>后端就绪后，在 <code>assets/js/config.js</code> 中填写 API 地址并关闭 <code>USE_MOCK</code>，即可切换实时数据。</li>
           <li>接口失败时会自动回退到演示数据，保证展示不中断。</li>
         </ul>
       </div>
       <div class="about-tech">
-        <span>HTML5</span><span>CSS3</span><span>Vanilla JS</span><span>SVG Charts</span><span>Hash Router</span><span>FastAPI / Flask 待接入</span><span>LLM 研判</span>
+        <span>HTML5</span><span>CSS3</span><span>Vanilla JS</span><span>SVG Charts</span><span>Hash Router</span><span>CSV Upload</span><span>Job Polling</span><span>FastAPI / Flask 待接入</span><span>LLM 研判</span>
       </div>
       <p class="about-desc" style="font-size:10px;color:var(--muted-2);margin-top:12px">${esc(team.college || "人文学院")} · ${esc(team.course || "专业导论实践")}小组作业。平台名称、团队信息与接口地址可在配置文件中修改。</p>
       <div class="modal-actions"><button class="btn btn-primary" type="button" data-ok>知道了</button></div>`,
@@ -2039,6 +2701,7 @@
   });
 
   updateAlertBadges();
+  updateImportBadge();
   const syncTimeEl = document.getElementById("sync-time");
   if (syncTimeEl) syncTimeEl.textContent = `${latestHour()} 整点`;
   router();

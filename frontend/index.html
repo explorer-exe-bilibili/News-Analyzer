@@ -6,7 +6,7 @@
   <meta name="description" content="观澜 GUANLAN —— 面向人文社科的网络热点舆情智能洞察平台。热点聚合、情感识别、立场分析与态势研判。">
   <title>观澜 GUANLAN · 舆情态势洞察</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b4452f'/%3E%3Cpath d='M14 38c6-6 12-6 18 0s12 6 18 0M14 26c6-6 12-6 18 0s12 6 18 0' fill='none' stroke='%23f7f2e7' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=1.1.1">
+  <link rel="stylesheet" href="assets/css/style.css?v=1.2.3">
 </head>
 <body>
   <div class="app-shell">
@@ -43,7 +43,12 @@
           <svg class="icon" aria-hidden="true"><use href="#i-doc"></use></svg>
           <span>AI 简报</span>
         </a>
-        <p class="nav-label nav-label-spaced">系统</p>
+        <p class="nav-label nav-label-spaced">数据</p>
+        <a class="nav-item" href="#/import" data-route="import">
+          <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+          <span>数据导入</span>
+          <span class="nav-count" id="nav-import-count">0</span>
+        </a>
         <a class="nav-item" href="#/sources" data-route="sources">
           <svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>
           <span>数据与模型</span>
@@ -68,7 +73,7 @@
           <span>关于观澜</span>
           <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
         </button>
-        <p class="sidebar-version">v1.1 · 专业导论实践</p>
+        <p class="sidebar-version">v1.2 · 专业导论实践</p>
       </div>
     </aside>
 
@@ -91,6 +96,10 @@
           <button class="demo-chip" id="demo-chip" type="button" data-modal="about" title="当前为演示数据，接入后端后自动切换">
             <span></span>演示数据
           </button>
+          <a class="top-upload" href="#/import" title="上传评论 CSV">
+            <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+            <span>导入评论</span>
+          </a>
           <a class="icon-btn alert-btn" href="#/alerts" aria-label="预警中心，2 条待处置">
             <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
             <span class="alert-dot" id="top-alert-dot"></span>
@@ -136,6 +145,9 @@
     <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"></path></symbol>
     <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"></path></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"></path></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></symbol>
     <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"></path><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"></path></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5.3l3.4 2"></path></symbol>
@@ -164,11 +176,11 @@
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"></path></symbol>
   </svg>
 
-  <script src="assets/js/config.js?v=1.1.1"></script>
-  <script src="assets/js/data.js?v=1.1.1"></script>
-  <script src="assets/js/api.js?v=1.1.1"></script>
-  <script src="assets/js/charts.js?v=1.1.1"></script>
-  <script src="assets/js/app.js?v=1.1.1"></script>
+  <script src="assets/js/config.js?v=1.2.3"></script>
+  <script src="assets/js/data.js?v=1.2.3"></script>
+  <script src="assets/js/api.js?v=1.2.3"></script>
+  <script src="assets/js/charts.js?v=1.2.3"></script>
+  <script src="assets/js/app.js?v=1.2.3"></script>
 
 
 </body></html>

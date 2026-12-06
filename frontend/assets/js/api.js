@@ -165,7 +165,143 @@
       await new Promise((resolve) => setTimeout(resolve, 300));
       return { ok: true, report: MOCK.reports[0] };
     },
+
+    /* ---------- 评论 CSV 上传与异步分析 ---------- */
+
+    async uploadComments(eventId, file, rowCount, onProgress = () => {}) {
+      if (CFG.USE_MOCK) return simulateUpload(eventId, file, rowCount, onProgress);
+      try {
+        return await xhrUpload(eventId, file, onProgress);
+      } catch (error) {
+        fallback(error);
+        const job = await simulateUpload(eventId, file, rowCount, onProgress);
+        return { ...job, fallback: true };
+      }
+    },
+
+    async analysisJob(jobId, onProgress = () => {}, options = {}) {
+      if (String(jobId).startsWith("mock-")) {
+        return simulateAnalysis(jobId, onProgress);
+      }
+      return pollAnalysis(jobId, onProgress, options);
+    },
+
+    async demoAnalysis(rowCount, onProgress = () => {}) {
+      const jobId = `mock-${Date.now()}`;
+      mockJobs.set(jobId, { rowCount });
+      return simulateAnalysis(jobId, onProgress);
+    },
   };
+
+  /* ---------- 上传 / 分析辅助 ---------- */
+
+  const mockJobs = new Map();
+
+  function simulateUpload(eventId, file, rowCount, onProgress) {
+    return new Promise((resolve) => {
+      let progress = 0;
+      const timer = setInterval(() => {
+        progress = Math.min(100, progress + 14 + Math.floor(Math.random() * 12));
+        onProgress(progress, "上传文件");
+        if (progress >= 100) {
+          clearInterval(timer);
+          const jobId = `mock-${Date.now()}`;
+          mockJobs.set(jobId, { rowCount, eventId, fileName: file.name });
+          setTimeout(() => resolve({ jobId, mode: "mock" }), 220);
+        }
+      }, 110);
+    });
+  }
+
+  function simulateAnalysis(jobId, onProgress) {
+    const meta = mockJobs.get(jobId) || { rowCount: 0 };
+    const stages = [
+      [12, "读取 CSV 字段"],
+      [34, "清洗与去重"],
+      [58, "情感识别"],
+      [82, "立场与观点聚类"],
+      [100, "生成评论洞察"],
+    ];
+    return new Promise((resolve) => {
+      let index = 0;
+      const timer = setInterval(() => {
+        const [progress, stage] = stages[Math.min(index, stages.length - 1)];
+        onProgress(progress, stage);
+        index += 1;
+        if (index >= stages.length) {
+          clearInterval(timer);
+          setTimeout(() => {
+            resolve({
+              status: "done",
+              progress: 100,
+              stage: "生成评论洞察",
+              mode: "mock",
+              sampleCount: meta.rowCount || 0,
+            });
+          }, 350);
+        }
+      }, 620);
+    });
+  }
+
+  function xhrUpload(eventId, file, onProgress) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", baseUrl() + CFG.ENDPOINTS.uploadComments, true);
+      xhr.timeout = 60000;
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) {
+          onProgress(Math.round((event.loaded / event.total) * 100), "上传文件");
+        }
+      };
+      xhr.onload = () => {
+        try {
+          const data = JSON.parse(xhr.responseText || "{}");
+          if (xhr.status >= 200 && xhr.status < 300 && data.jobId) {
+            setMode("live");
+            resolve({ jobId: data.jobId, mode: "live" });
+          } else {
+            reject(new Error(data.message || `HTTP_${xhr.status}`));
+          }
+        } catch (error) {
+          reject(error);
+        }
+      };
+      xhr.onerror = () => reject(new Error("UPLOAD_NETWORK_ERROR"));
+      xhr.ontimeout = () => reject(new Error("UPLOAD_TIMEOUT"));
+      const form = new FormData();
+      form.append("eventId", eventId);
+      form.append("file", file, file.name);
+      xhr.send(form);
+    });
+  }
+
+  async function pollAnalysis(jobId, onProgress, options) {
+    const started = Date.now();
+    for (let i = 0; i < 120; i++) {
+      try {
+        const data = await request(CFG.ENDPOINTS.analysisJob(jobId));
+        onProgress(Number(data.progress) || 0, data.stage || "分析中");
+        if (data.status === "done") {
+          setMode("live");
+          return { ...data, mode: "live" };
+        }
+        if (data.status === "failed") {
+          throw new Error(data.message || "ANALYSIS_FAILED");
+        }
+      } catch (error) {
+        if (Date.now() - started > 3000) {
+          fallback(error);
+          const demo = await simulateUpload("demo", { name: options.fileName || "comments.csv" }, options.rowCount || 0, () => {});
+          return simulateAnalysis(demo.jobId, onProgress);
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve, 700));
+    }
+    fallback(new Error("ANALYSIS_TIMEOUT"));
+    const demo = await simulateUpload("demo", { name: options.fileName || "comments.csv" }, options.rowCount || 0, () => {});
+    return simulateAnalysis(demo.jobId, onProgress);
+  }
 
   window.GuanlanAPI = api;
 })();

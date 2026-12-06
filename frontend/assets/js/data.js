@@ -715,10 +715,10 @@
   ];
 
   const pipeline = [
-    { n: "01", title: "多源采集", tech: "Scrapy · Playwright", desc: "按关键词与账号池采集公开内容，保留来源与时间戳。" },
+    { n: "01", title: "热搜聚合", tech: "公开热搜 API · 定时任务", desc: "每小时拉取公开热搜榜，保留榜单快照、来源与抓取时间。" },
     { n: "02", title: "清洗去重", tech: "规则 · SimHash", desc: "过滤广告与重复转载，统一文本与互动量口径。" },
     { n: "03", title: "事件聚类", tech: "BERTopic · LLM", desc: "将碎片内容聚合为可追踪的事件，并生成事件摘要。" },
-    { n: "04", title: "情感与立场", tech: "RoBERTa · Prompt", desc: "识别细粒度情感、立场与核心叙事框架。" },
+    { n: "04", title: "情感与立场", tech: "RoBERTa · Prompt · CSV", desc: "对用户上传的评论 CSV 做情感、立场与核心叙事分析。" },
     { n: "05", title: "态势研判", tech: "指标体系 · RAG", desc: "结合传播速度、平台结构与历史基线判断风险。" },
     { n: "06", title: "预警与简报", tech: "规则引擎 · LLM", desc: "触发分级预警，生成可供人工复核的研判简报。" },
   ];

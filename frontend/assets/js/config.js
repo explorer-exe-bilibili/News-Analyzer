@@ -6,7 +6,7 @@ window.GUANLAN_CONFIG = {
   API_BASE: "",
   USE_MOCK: true,
   TIMEOUT: 6000,
-  APP_VERSION: "1.1.1",
+  APP_VERSION: "1.2.3",
 
   /* 请替换为你们小组的真实信息，会显示在「关于观澜」中 */
   TEAM: {
@@ -25,5 +25,8 @@ window.GUANLAN_CONFIG = {
     reports: "/api/reports",
     generateReport: "/api/reports/generate",
     sources: "/api/sources",
+    hotTopics: "/api/hot-topics",
+    uploadComments: "/api/analysis/comments",
+    analysisJob: (id) => `/api/analysis/jobs/${encodeURIComponent(id)}`,
   },
 };
