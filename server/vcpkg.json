@@ -3,6 +3,13 @@
   "version-string": "0.1.0",
   "description": "A cross-platform C++ project",
   "dependencies": [
-    "nlohmann-json"
+    "nlohmann-json",
+    "spdlog",
+    {
+      "name": "cpp-httplib",
+      "features": [
+        "openssl"
+      ]
+    }
   ]
 }

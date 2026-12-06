@@ -19,11 +19,11 @@
 # ============================================================================
 
 # --- 项目标识 ------------------------------------------------
-set(PROJECT_NAME                  "my-project")            # 项目名称 = 可执行文件名
-set(PROJECT_DESCRIPTION           "A cross-platform C++ project")
-set(PROJECT_HOMEPAGE_URL          "")
-set(PROJECT_COMPANY               "My Company")           # 出现在 exe 属性的 CompanyName
-set(PROJECT_COPYRIGHT             "Copyright (C) 2025")   # 出现在 LegalCopyright
+set(PROJECT_NAME                  "News-Analyzer-server")            # 项目名称 = 可执行文件名
+set(PROJECT_DESCRIPTION           "A C++ server application for news analysis")  # 项目描述
+set(PROJECT_HOMEPAGE_URL          "https://github.com/explorer-exe-bilibili/News-Analyzer")
+set(PROJECT_COMPANY               "Explorer")           # 出现在 exe 属性的 CompanyName
+set(PROJECT_COPYRIGHT             "Copyright (C) 2026 Explorer")   # 出现在 LegalCopyright
 
 # --- 版本号 --------------------------------------------------
 set(PROJECT_VERSION_MAJOR         0)
@@ -44,7 +44,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # --- Windows 图标与资源文件 -----------------------------------
 set(APP_ICON                      "${CMAKE_CURRENT_SOURCE_DIR}/${PROJECT_NAME}.ico")
-set(APP_RC_IN                     "${CMAKE_CURRENT_SOURCE_DIR}/app.rc.in")
+set(APP_RC_IN                     "${CMAKE_CURRENT_SOURCE_DIR}/News-Analyzer-server.rc.in")
 set(UPGRADE_ICON                  "${CMAKE_CURRENT_SOURCE_DIR}/upgrade.ico")
 set(UPGRADE_RC_IN                 "${CMAKE_CURRENT_SOURCE_DIR}/upgrade.rc.in")
 
@@ -461,6 +461,12 @@ message(STATUS "Using vcpkg dependencies")
 #   find_package(nlohmann_json CONFIG REQUIRED)
 #   find_package(fmt CONFIG REQUIRED)
 
+find_package(spdlog CONFIG REQUIRED)              
+target_link_libraries(${PROJECT_NAME} PRIVATE spdlog::spdlog)
+find_package(nlohmann_json CONFIG REQUIRED)                     
+target_link_libraries(${PROJECT_NAME} PRIVATE nlohmann_json::nlohmann_json)
+find_package(httplib CONFIG REQUIRED)               
+target_link_libraries(${PROJECT_NAME} PRIVATE httplib::httplib)
 # ---- 编译定义 ----
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     NOMINMAX

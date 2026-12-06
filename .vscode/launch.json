@@ -1,0 +1,15 @@
+{
+    "configurations": [
+    {
+        "name": "(Windows) 启动",
+        "type": "cppvsdbg",
+        "request": "launch",        
+        "program": "${workspaceFolder}/server/build/Windows/bin/News-Analyzer-server.exe",
+        "args": [],
+        "stopAtEntry": false,
+        "cwd": "${workspaceFolder}/server/build/Windows/bin/",
+        "environment": [],
+        "console": "internalConsole"
+    }
+    ]
+}
