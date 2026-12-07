@@ -1889,7 +1889,7 @@ ol {
 
 .hot-row {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 104px 74px 62px;
+  grid-template-columns: 28px minmax(0, 1fr) 104px 74px;
   gap: 12px;
   align-items: center;
   min-height: 62px;
@@ -2753,6 +2753,27 @@ ol {
 
 .empty-state p {
   font-size: 10.5px;
+}
+
+.empty-state.compact {
+  min-height: 150px;
+  gap: 6px;
+  padding: 22px 18px;
+  border-radius: 14px;
+}
+
+.empty-state.compact .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.empty-state.compact strong {
+  font-size: 13px;
+}
+
+.empty-state.compact p {
+  font-size: 9.5px;
+  line-height: 1.7;
 }
 
 /* =========================================================
@@ -4309,9 +4330,9 @@ ol {
   color: #28303a;
 }
 
-.source-mark.xhs {
-  background: #fbe6e6;
-  color: #b23c3c;
+.source-mark.baidu {
+  background: #e6effa;
+  color: #2f6fb2;
 }
 
 .source-mark.zhihu {
@@ -4319,9 +4340,9 @@ ol {
   color: #3e6595;
 }
 
-.source-mark.news {
-  background: #ece7dc;
-  color: #6b5a3b;
+.source-mark.cctv {
+  background: #fbe9e6;
+  color: #a33228;
 }
 
 .source-mark.bili {
@@ -5362,12 +5383,8 @@ body.nav-open {
   }
 
   .hot-row {
-    grid-template-columns: 24px minmax(0, 1fr) 58px;
+    grid-template-columns: 24px minmax(0, 1fr) 64px;
     gap: 8px;
-  }
-
-  .hot-row .hot-heat {
-    display: none;
   }
 
   .hot-row .tag {
@@ -5375,7 +5392,7 @@ body.nav-open {
   }
 
   .hot-row .hot-delta {
-    display: flex;
+    display: none;
   }
 
   .sentiment-main {

@@ -6,7 +6,6 @@
   "use strict";
 
   const CFG = window.GUANLAN_CONFIG || {};
-  const MOCK = window.GuanlanMock;
   const API = window.GuanlanAPI;
   const Charts = window.GuanlanCharts;
 
@@ -80,6 +79,8 @@
     reportsCache: [],
     extraReports: [],
     eventsCache: [],
+    alertsCache: [],
+    sourcesCache: null,
     commentTab: "all",
     alertMap: readJSON("guanlan-alerts", {}),
     watch: readJSON("guanlan-watch", []),
@@ -113,12 +114,65 @@
     return String(n).padStart(2, "0");
   }
 
+  function isNum(value) {
+    return typeof value === "number" && Number.isFinite(value);
+  }
+
   function fmtHeat(n) {
+    if (!isNum(n)) return "—";
     if (n >= 10000) {
       const v = n / 10000;
       return `${v >= 1000 ? Math.round(v) : v.toFixed(1).replace(/\.0$/, "")}万`;
     }
     return String(Math.round(n));
+  }
+
+  function emptyBlock(title, desc, iconName = "info") {
+    return `<div class="empty-state compact">${icon(iconName)}<strong>${esc(title)}</strong>${
+      desc ? `<p>${esc(desc)}</p>` : ""
+    }</div>`;
+  }
+
+  function errorBlock(title, error) {
+    const message = error && error.message ? error.message : "数据服务暂不可用，请稍后重试。";
+    return emptyBlock(title, message, "alert");
+  }
+
+  function eventScore(event) {
+    if (isNum(event.heat)) return event.heat;
+    if (isNum(event.rank)) return 10000 - event.rank * 10;
+    return -1;
+  }
+
+  function heatText(event) {
+    if (isNum(event.heat)) return fmtHeat(event.heat);
+    if (isNum(event.rank)) return `#${event.rank}`;
+    return "—";
+  }
+
+  function heatLabel(event) {
+    if (isNum(event.heat)) return fmtHeat(event.heat);
+    if (isNum(event.rank)) return `排名 #${event.rank}`;
+    return "—";
+  }
+
+  function setEventCount(count) {
+    const el = document.getElementById("nav-event-count");
+    if (!el) return;
+    el.textContent = String(count || 0);
+    el.hidden = !count;
+  }
+
+  function setAlertBadges(alerts) {
+    const list = Array.isArray(alerts) ? alerts : [];
+    const pending = list.filter((a) => (state.alertMap[a.id] || a.status) === "pending").length;
+    const navBadge = document.getElementById("nav-alert-count");
+    const dot = document.getElementById("top-alert-dot");
+    if (navBadge) {
+      navBadge.textContent = String(pending);
+      navBadge.hidden = !pending;
+    }
+    if (dot) dot.hidden = !pending;
   }
 
   function fmtNum(n) {
@@ -137,6 +191,7 @@
   }
 
   function pct(n) {
+    if (!isNum(n)) return "—";
     return `${Number(n).toFixed(n % 1 === 0 ? 0 : 1)}%`;
   }
 
@@ -240,6 +295,7 @@
 
   function dominantTag(event) {
     const s = event.sentiment;
+    if (!s || !isNum(s.positive) || !isNum(s.neutral) || !isNum(s.negative)) return null;
     if (s.positive >= s.neutral && s.positive >= s.negative) {
       return { cls: "tag-positive", label: `正面 ${pct(s.positive)}` };
     }
@@ -250,10 +306,20 @@
   }
 
   function riskLabel(risk) {
-    return `${risk}风险`;
+    return risk ? `${risk}风险` : "风险待评估";
+  }
+
+  function validSentiment(sentiment) {
+    return Boolean(
+      sentiment &&
+        isNum(sentiment.positive) &&
+        isNum(sentiment.neutral) &&
+        isNum(sentiment.negative)
+    );
   }
 
   function sentimentSegments(sentiment) {
+    if (!validSentiment(sentiment)) return [];
     return [
       { label: "正面", value: sentiment.positive, color: "#2f7d5d" },
       { label: "中性", value: sentiment.neutral, color: "#cfc5b2" },
@@ -262,12 +328,14 @@
   }
 
   function sentimentBar(sentiment) {
+    if (!validSentiment(sentiment)) return "";
     return `<div class="sentiment-bar" role="img" aria-label="正面 ${sentiment.positive}%，中性 ${sentiment.neutral}%，负面 ${sentiment.negative}%">
       <i style="width:${sentiment.positive}%"></i><i style="width:${sentiment.neutral}%"></i><i style="width:${sentiment.negative}%"></i>
     </div>`;
   }
 
   function sentimentLabels(sentiment) {
+    if (!validSentiment(sentiment)) return "";
     return `<div class="sentiment-labels">
       <span><i style="background:#2f7d5d"></i>正面 ${sentiment.positive}%</span>
       <span><i style="background:#cfc5b2"></i>中性 ${sentiment.neutral}%</span>
@@ -402,9 +470,9 @@
       events: ["工作台", "热点事件"],
       event: ["热点事件", eventTitle || "事件详情"],
       alerts: ["工作台", "预警中心"],
-      reports: ["工作台", "AI 简报"],
+      reports: ["工作台", "舆情简报"],
       import: ["数据", "数据导入"],
-      sources: ["数据", "数据与模型"],
+      sources: ["数据", "数据与信源"],
     };
     const [parent, current] = map[name] || map.dashboard;
     crumbEl.innerHTML = `<span>${parent}</span>${icon("chevron-right", "icon-xs")}<strong>${esc(current)}</strong>`;
@@ -441,7 +509,7 @@
     document.title = page.title || "观澜 GUANLAN · 舆情态势洞察";
     if (page.mount) page.mount();
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    updateAlertBadges();
+    setAlertBadges(state.alertsCache);
   }
 
   async function buildPage(route) {
@@ -468,97 +536,225 @@
      --------------------------------------------------------- */
 
   async function dashboardPage() {
-    const [overview, events, sourceData] = await Promise.all([
+    const [overviewRes, eventsRes, sourcesRes, keywordsRes] = await Promise.allSettled([
       API.overview(state.range),
       API.events(),
       API.sources(),
+      API.keywords(state.range),
     ]);
-    const trend = overview.trend || MOCK.overviewTrends[state.range];
-    const sorted = events.slice().sort((a, b) => b.heat - a.heat);
-    const primary = sorted[0];
-    const date = dateMeta();
+
+    const overview = overviewRes.status === "fulfilled" ? overviewRes.value : null;
+    const overviewError = overviewRes.status === "rejected" ? overviewRes.reason : null;
+    const events = eventsRes.status === "fulfilled" && Array.isArray(eventsRes.value) ? eventsRes.value : [];
+    const eventsError = eventsRes.status === "rejected" ? eventsRes.reason : null;
+    const sourceData = sourcesRes.status === "fulfilled" ? sourcesRes.value : null;
+    const sources = sourceData && Array.isArray(sourceData.sources) ? sourceData.sources : [];
+    const keywords = keywordsRes.status === "fulfilled" && Array.isArray(keywordsRes.value) ? keywordsRes.value : [];
+    const keywordsError = keywordsRes.status === "rejected" ? keywordsRes.reason : null;
+
     state.eventsCache = events;
+    state.sourcesCache = sourceData;
+    setEventCount(events.length);
 
-    const segments = sentimentSegments({
-      positive: overview.positive,
-      neutral: overview.neutral,
-      negative: overview.negative,
-    });
+    const trend = overview && overview.trend && Array.isArray(overview.trend.labels) ? overview.trend : null;
+    const sorted = events.slice().sort((a, b) => eventScore(b) - eventScore(a));
+    const primary = sorted[0] || null;
+    const date = dateMeta();
+    const sourceCount = sources.length || (overview && isNum(overview.sourceCount) ? overview.sourceCount : null);
+    const hasSentiment =
+      overview && validSentiment({ positive: overview.positive, neutral: overview.neutral, negative: overview.negative });
+    const scanned = overview && isNum(overview.scanned) ? overview.scanned : overview && isNum(overview.volume) ? overview.volume : null;
 
-    const kpis = `
+    const kpis = overview
+      ? `
       <article class="kpi-card">
-        <div class="kpi-top"><span class="kpi-label">全网声量</span>${icon("globe")}</div>
-        <div class="kpi-value-row"><span class="kpi-value" data-count="${overview.volume}" data-format="wan">0</span><span class="kpi-unit">万条</span></div>
+        <div class="kpi-top"><span class="kpi-label">监测声量</span>${icon("globe")}</div>
+        <div class="kpi-value-row">${
+          isNum(overview.volume)
+            ? `<span class="kpi-value" data-count="${overview.volume}" data-format="int">0</span>`
+            : `<span class="kpi-value">—</span>`
+        }<span class="kpi-unit">条</span></div>
         <div class="kpi-foot">
-          <span class="kpi-delta"><span class="delta delta-up">${icon("trend-up")}${overview.volumeDelta}%</span><span>较昨日</span></span>
-          <span class="kpi-spark">${Charts.sparkline(trend.total.slice(-12), "#1f6f6b")}</span>
+          <span style="color:var(--muted-2);font-size:9.5px">24h 累计 · 整点同步</span>
+          ${trend && Array.isArray(trend.total) ? `<span class="kpi-spark">${Charts.sparkline(trend.total.slice(-12), "#1f6f6b")}</span>` : ""}
         </div>
       </article>
       <article class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">负面占比</span>${icon("trend-down")}</div>
-        <div class="kpi-value-row"><span class="kpi-value" data-count="${overview.negative}" data-format="percent">0</span><span class="kpi-unit">%</span></div>
+        <div class="kpi-value-row">${
+          isNum(overview.negative)
+            ? `<span class="kpi-value" data-count="${overview.negative}" data-format="percent">0</span>`
+            : `<span class="kpi-value">—</span>`
+        }<span class="kpi-unit">%</span></div>
         <div class="kpi-foot">
-          <span class="kpi-delta"><span class="delta delta-good">${icon("trend-down")}${Math.abs(overview.negativeDelta)}pp</span><span>较昨日</span></span>
-          <span class="kpi-spark">${Charts.sparkline(trend.negative.slice(-12), "#b4452f")}</span>
+          <span style="color:var(--muted-2);font-size:9.5px">基于热榜标题的情绪估计</span>
         </div>
       </article>
       <article class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">活跃议题</span>${icon("flame")}</div>
-        <div class="kpi-value-row"><span class="kpi-value" data-count="${overview.active}" data-format="int">0</span><span class="kpi-unit">个</span></div>
+        <div class="kpi-value-row">${
+          isNum(overview.active)
+            ? `<span class="kpi-value" data-count="${overview.active}" data-format="int">0</span>`
+            : `<span class="kpi-value">—</span>`
+        }<span class="kpi-unit">个</span></div>
         <div class="kpi-foot">
-          <span class="kpi-delta"><span class="delta delta-up">${icon("trend-up")}+${overview.activeDelta}</span><span>较昨日</span></span>
-          <span class="kpi-spark">${Charts.sparkline([12, 14, 13, 16, 15, 18, 17, 20, 19, 21, 22, 24], "#b1873f")}</span>
+          <span style="color:var(--muted-2);font-size:9.5px">当前监测中的话题</span>
         </div>
       </article>
       <article class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">舆情健康度</span>${icon("shield")}</div>
         <div class="kpi-foot" style="margin-top:11px">
           <span class="kpi-delta">
-            <span class="delta delta-good" style="font-size:11px">${overview.healthLabel}</span>
-            <span>高于基线 4 分</span>
-            <span style="margin-top:3px;color:var(--muted-2)">负面低于近 7 日均值</span>
+            <span class="delta delta-good" style="font-size:11px">${esc(overview.healthLabel || "待评估")}</span>
+            <span>基线建立中</span>
           </span>
-          <div class="health-ring" style="--v:${overview.health}" role="img" aria-label="舆情健康度 ${overview.health} 分"><span>${overview.health}</span></div>
+          ${
+            isNum(overview.health)
+              ? `<div class="health-ring" style="--v:${overview.health}" role="img" aria-label="舆情健康度 ${overview.health} 分"><span>${overview.health}</span></div>`
+              : ""
+          }
         </div>
-      </article>`;
+      </article>`
+      : errorBlock("总览指标暂不可用", overviewError);
 
+    const heroSub = overview
+      ? `本次抓取 <strong>${fmtNum(scanned || 0)}</strong> 条热榜内容，覆盖 <strong>${sourceCount == null ? "—" : sourceCount}</strong> 个信源，识别 <strong>${isNum(overview.active) ? overview.active : "—"}</strong> 个活跃议题，触发 <strong>${isNum(overview.pendingAlerts) ? overview.pendingAlerts : "—"}</strong> 条风险提示。`
+      : "数据服务暂不可用，以下指标与图表将显示空态。";
+
+    const scores = sorted.map(eventScore);
+    const scoreMax = scores.length ? Math.max(...scores) : 0;
+    const scoreMin = scores.length ? Math.min(...scores) : 0;
+    const widthFor = (event) => {
+      if (scoreMax === scoreMin) return 100;
+      const ratio = (eventScore(event) - scoreMin) / (scoreMax - scoreMin);
+      return Math.max(10, Math.round(ratio * 88 + 12));
+    };
     const hotRows = sorted.slice(0, 5).map((event, i) => {
       const tag = dominantTag(event);
-      const width = Math.max(12, Math.round((event.heat / sorted[0].heat) * 100));
+      const width = widthFor(event);
       return `<div class="hot-row">
         <span class="rank ${i < 3 ? "top" : ""}">${String(i + 1).padStart(2, "0")}</span>
         <div class="hot-main">
           <a class="hot-title" href="#/events/${event.id}">${esc(event.title)}</a>
-          <div class="hot-meta"><span>${esc(event.category)}</span><span class="risk-badge sm ${event.riskLevel}"><i></i>${riskLabel(event.risk)}</span><span class="dot-sep"></span><span>${esc(event.sources[0])}</span><span class="dot-sep"></span><span>${esc(event.time)}</span></div>
+          <div class="hot-meta">
+            ${event.category ? `<span>${esc(event.category)}</span>` : ""}
+            ${event.risk ? `<span class="risk-badge sm ${esc(event.riskLevel || "")}"><i></i>${esc(riskLabel(event.risk))}</span>` : ""}
+            ${Array.isArray(event.sources) && event.sources[0] ? `<span class="dot-sep"></span><span>${esc(event.sources[0])}</span>` : ""}
+            ${event.time ? `<span class="dot-sep"></span><span>${esc(event.time)}</span>` : ""}
+          </div>
         </div>
-        <div class="hot-heat"><b>${fmtHeat(event.heat)}</b><span class="heat-track"><i style="width:${width}%"></i></span></div>
-        <span class="tag ${tag.cls}">${tag.label}</span>
-        <div class="hot-delta"><span class="delta ${event.heatDelta >= 0 ? "delta-up" : "delta-down"}">${event.heatDelta >= 0 ? "+" : ""}${event.heatDelta}%</span><small>热度变化</small></div>
+        <div class="hot-heat"><b>${heatText(event)}</b><span class="heat-track"><i style="width:${width}%"></i></span></div>
+        ${tag ? `<span class="tag ${tag.cls}">${tag.label}</span>` : `<span class="tag tag-neutral">情感待估计</span>`}
       </div>`;
     }).join("");
 
-    const sourceRows = (sourceData.sources || MOCK.sources).map((s) => `
+    const sourceRows = sources.map((s) => `
       <div class="source-row">
         <span class="source-name"><i style="background:${sourceColor(s.tone)}"></i><span>${esc(s.name)}</span></span>
-        <span class="source-bar"><i style="width:${s.share}%;background:${sourceColor(s.tone)}"></i></span>
+        <span class="source-bar"><i style="width:${Number(s.share) || 0}%;background:${sourceColor(s.tone)}"></i></span>
         <span class="source-count">${fmtHeat(s.count)}</span>
       </div>`).join("");
 
-    const keywordHtml = MOCK.keywords.slice(0, 14).map((k) => `
-      <button type="button" data-keyword="${esc(k.word)}" style="--w:${k.weight}">${esc(k.word)}</button>`).join("");
+    const keywordHtml = keywords.slice(0, 14).map((k) => `
+      <button type="button" data-keyword="${esc(k.word)}" style="--w:${Number(k.weight) || 20}">${esc(k.word)}</button>`).join("");
 
-    const palette = { positive: 24, neutral: 57.4, negative: 18.6 };
-    const healthSegments = sentimentSegments(palette);
+    const trendPeak = trend ? (isNum(trend.peak) ? trend.peak : Math.max(...trend.total)) : null;
+    const peakIndex = trend
+      ? isNum(trend.peakIndex) && trend.labels[trend.peakIndex] != null
+        ? trend.peakIndex
+        : trend.total.indexOf(Math.max(...trend.total))
+      : 0;
+    const trendSum = trend ? (isNum(trend.sum) ? trend.sum : trend.total.reduce((a, b) => a + b, 0)) : null;
+
+    const trendBody = trend
+      ? `
+      <div class="trend-meta">
+        <span>峰值 <b id="trend-peak">${Number(trendPeak).toFixed(1)} 万</b> · <span id="trend-peak-time">${esc(trend.labels[peakIndex] || "—")}</span></span>
+        <span>累计 <b id="trend-sum">${Number(trendSum).toFixed(1)} 万</b></span>
+        <span class="peak-note"><i></i>仅展示监测声量</span>
+      </div>
+      <div id="trend-chart" class="trend-chart"></div>
+      <div class="chart-legend">
+        <span><i style="background:#1f6f6b"></i>监测声量</span>
+        <span style="margin-left:auto">单位：万条</span>
+      </div>`
+      : emptyBlock("暂无趋势数据", overviewError ? overviewError.message : "后端尚未返回该时间范围的趋势数据");
+
+    const aiCard =
+      primary && primary.ai
+        ? `<aside class="ai-card" aria-label="AI 态势研判">
+            <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">${isNum(primary.ai.confidence) ? `置信度 ${primary.ai.confidence}%` : "置信度待评估"}</span></div>
+            <div class="ai-risk-row">${primary.risk ? `<span class="ai-risk ${esc(primary.riskLevel || "")}">${esc(riskLabel(primary.risk))}</span>` : ""}<span>${esc(primary.category || "")}</span></div>
+            <h3>${esc(primary.ai.headline || "暂无研判标题")}</h3>
+            <p class="ai-card-copy">${esc(primary.ai.summary || "")}</p>
+            <div class="ai-metrics">
+              <div class="ai-metric"><span>负面占比</span><b>${validSentiment(primary.sentiment) ? `${primary.sentiment.negative}%` : "—"}</b></div>
+              <div class="ai-metric"><span>建议窗口</span><b>${esc(primary.ai.responseWindow || "—")}</b></div>
+            </div>
+            <a class="ai-link" href="#/events/${primary.id}">查看事件详情${icon("arrow-right")}</a>
+            <p class="ai-footnote">研判内容由后端生成 · 需人工复核</p>
+          </aside>`
+        : `<aside class="ai-card" aria-label="AI 研判待接入">
+            <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">待接入</span></div>
+            ${emptyBlock("AI 研判待接入", "接入模型后展示研判结论、风险提示与建议动作。", "sparkles")}
+          </aside>`;
+
+    const hotBody = sorted.length
+      ? `<div class="hot-list">${hotRows}</div>`
+      : emptyBlock("暂无事件数据", eventsError ? eventsError.message : "后端尚未返回事件列表");
+
+    const sentimentCard = hasSentiment
+      ? `<section class="card sentiment-card">
+          <div class="card-head" style="margin-bottom:2px">
+            <div>
+              <div class="eyebrow">Emotion Structure</div>
+              <h2>情感分布</h2>
+            </div>
+            <span class="head-note">基于热榜标题的情绪估计</span>
+          </div>
+          <div class="sentiment-main">
+            <div id="dash-donut" class="donut-wrap"></div>
+            <div class="sentiment-legend">
+              ${sentimentSegments({ positive: overview.positive, neutral: overview.neutral, negative: overview.negative })
+                .map((s) => `<div class="sentiment-legend-row"><i style="background:${s.color}"></i><span>${s.label}</span><b>${s.value}%</b></div>`)
+                .join("")}
+            </div>
+          </div>
+          <p class="sentiment-note">情感比例由后端基于热榜标题估计，仅反映标题层面的倾向，未经评论样本复核。</p>
+        </section>`
+      : `<section class="card sentiment-card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">Emotion Structure</div>
+              <h2>情感分布</h2>
+            </div>
+            <span class="head-note">暂无数据</span>
+          </div>
+          ${emptyBlock("暂无情感数据", "后端未返回基于标题的情感估计")}
+        </section>`;
+
+    const sourcesCard = sources.length
+      ? `<div class="source-list">${sourceRows}</div>`
+      : emptyBlock("暂无信源数据", "后端尚未返回信源列表");
+
+    const keywordsCard = keywords.length
+      ? `<div class="keyword-cloud">${keywordHtml}</div>
+        <div class="keyword-insight">
+          <span>数据说明</span>
+          <p>关键词由后端从热榜标题中抽取，字号代表相对权重，不代表整体讨论热度。</p>
+        </div>
+        <div class="keyword-foot"><span>字号代表相对权重</span><span>点击关键词筛选事件 →</span></div>`
+      : emptyBlock("暂无关键词数据", keywordsError ? keywordsError.message : "后端尚未返回关键词列表");
 
     const html = `
       <section class="hero">
         <div class="hero-main">
-          <div class="hero-kicker"><span class="pulse-dot"></span> SITUATION OVERVIEW · 实时态势</div>
+          <div class="hero-kicker"><span class="pulse-dot"></span> SITUATION OVERVIEW · 公开热榜监测</div>
           <h1>今日舆情态势</h1>
-          <p class="hero-sub">过去 24 小时，AI 引擎解析 <strong>${fmtNum(overview.scanned)}</strong> 条公开内容，识别 <strong>${overview.active}</strong> 个活跃议题，触发 <strong>${overview.pendingAlerts}</strong> 条风险预警。</p>
+          <p class="hero-sub">${heroSub}</p>
           <div class="hero-actions">
             <button class="btn btn-primary" type="button" data-action="generate-brief">${icon("sparkles")}生成今日简报</button>
-            <a class="btn btn-ghost" href="#/alerts">${icon("bell")}查看预警<span class="tag tag-negative" style="margin-left:2px">${overview.pendingAlerts}</span></a>
+            <a class="btn btn-ghost" href="#/alerts">${icon("bell")}查看预警<span class="tag tag-negative" style="margin-left:2px">${isNum(overview && overview.pendingAlerts) ? overview.pendingAlerts : "—"}</span></a>
           </div>
         </div>
         <aside class="hero-aside" aria-label="今日概况">
@@ -567,11 +763,9 @@
             <span class="date-meta">${date.month} 月 · ${date.weekday}<br>${date.year}</span>
           </div>
           <div class="hero-rule"></div>
-          <div class="hero-ai"><span class="pulse-dot"></span> AI 研判已更新 <b>${latestHour()}</b></div>
+          <div class="hero-ai"><span class="pulse-dot"></span> 热榜同步于 <b>${latestHour()}</b></div>
           <div class="hero-keywords">
-            <button type="button" data-keyword="无手机课堂"># 无手机课堂</button>
-            <button type="button" data-keyword="城市漫步"># 城市漫步</button>
-            <button type="button" data-keyword="数字遗民"># 数字遗民</button>
+            ${(keywords.length ? keywords.slice(0, 3) : []).map((k) => `<button type="button" data-keyword="${esc(k.word)}"># ${esc(k.word)}</button>`).join("")}
           </div>
         </aside>
       </section>
@@ -584,41 +778,23 @@
         <section class="card trend-card">
           <div class="card-head">
             <div>
-              <div class="eyebrow">Volume &amp; Sentiment</div>
-              <h2>声量 · 情感走势</h2>
+              <div class="eyebrow">Monitored Volume</div>
+              <h2>监测声量走势</h2>
             </div>
-            <div class="segmented" role="group" aria-label="时间范围">
-              <button type="button" data-range="24h" class="${state.range === "24h" ? "active" : ""}">24 小时</button>
-              <button type="button" data-range="7d" class="${state.range === "7d" ? "active" : ""}">7 天</button>
-              <button type="button" data-range="30d" class="${state.range === "30d" ? "active" : ""}">30 天</button>
-            </div>
+            ${
+              trend
+                ? `<div class="segmented" role="group" aria-label="时间范围">
+                    <button type="button" data-range="24h" class="${state.range === "24h" ? "active" : ""}">今日</button>
+                    <button type="button" data-range="7d" class="${state.range === "7d" ? "active" : ""}">近 7 日</button>
+                    <button type="button" data-range="30d" class="${state.range === "30d" ? "active" : ""}">近 30 日</button>
+                  </div>`
+                : ""
+            }
           </div>
-          <div class="trend-meta">
-            <span>峰值 <b id="trend-peak">${trend.peak.toFixed(1)} 万</b> · <span id="trend-peak-time">${trend.labels[trend.peakIndex]}</span></span>
-            <span>累计 <b id="trend-sum">${trend.sum.toFixed(1)} 万</b></span>
-            <span class="peak-note"><i></i>负面占比低于近 7 日均值 2.1pp</span>
-          </div>
-          <div id="trend-chart" class="trend-chart"></div>
-          <div class="chart-legend">
-            <span><i style="background:#1f6f6b"></i>全网声量</span>
-            <span><i class="dashed"></i>负面声量</span>
-            <span style="margin-left:auto">单位：万条</span>
-          </div>
+          ${trendBody}
         </section>
 
-        <aside class="ai-card" aria-label="AI 态势研判">
-          <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">置信度 ${primary.ai.confidence}%</span></div>
-          <div class="ai-risk-row"><span class="ai-risk ${primary.riskLevel}">${riskLabel(primary.risk)}</span><span>${esc(primary.category)} · 价值观争论</span></div>
-          <h3>${esc(primary.ai.headline)}</h3>
-          <p class="ai-card-copy">${esc(primary.ai.summary)}</p>
-          <div class="ai-metrics">
-            <div class="ai-metric"><span>负面占比</span><b>${primary.sentiment.negative}%</b></div>
-            <div class="ai-metric"><span>扩散速度</span><b>${primary.metrics.speed}</b></div>
-            <div class="ai-metric"><span>建议窗口</span><b>${primary.ai.responseWindow}</b></div>
-          </div>
-          <a class="ai-link" href="#/events/${primary.id}">查看完整研判${icon("arrow-right")}</a>
-          <p class="ai-footnote">由大模型结合传播指标生成 · 需人工复核</p>
-        </aside>
+        ${aiCard}
       </div>
 
       <div class="dash-grid">
@@ -630,25 +806,10 @@
             </div>
             <a class="card-link" href="#/events">全部事件${icon("arrow-right")}</a>
           </div>
-          <div class="hot-list">${hotRows}</div>
+          ${hotBody}
         </section>
 
-        <section class="card sentiment-card">
-          <div class="card-head" style="margin-bottom:2px">
-            <div>
-              <div class="eyebrow">Emotion Structure</div>
-              <h2>情感结构</h2>
-            </div>
-            <span class="head-note">全量样本</span>
-          </div>
-          <div class="sentiment-main">
-            <div id="dash-donut" class="donut-wrap"></div>
-            <div class="sentiment-legend">
-              ${healthSegments.map((s) => `<div class="sentiment-legend-row"><i style="background:${s.color}"></i><span>${s.label}</span><b>${s.value}%</b></div>`).join("")}
-            </div>
-          </div>
-          <p class="sentiment-note">负面情绪较昨日 <strong>下降 2.1 个百分点</strong>，整体处于可控区间；教育议题的立场分歧仍是主要风险源。</p>
-        </section>
+        ${sentimentCard}
       </div>
 
       <div class="dash-grid dash-bottom">
@@ -658,14 +819,9 @@
               <div class="eyebrow">Keywords</div>
               <h2>高频关键词</h2>
             </div>
-            <span class="head-note">AI 抽取 · 近 24 小时</span>
+            <span class="head-note">后端抽取 · 近 ${state.range === "24h" ? "24 小时" : state.range === "7d" ? "7 日" : "30 日"}</span>
           </div>
-          <div class="keyword-cloud">${keywordHtml}</div>
-          <div class="keyword-insight">
-            <span>AI 观察</span>
-            <p>教育议题占据关键词前十中的三席，“执行方式”与“程序正当性”是当前最值得跟进的叙事线。</p>
-          </div>
-          <div class="keyword-foot"><span>字号代表讨论热度</span><span>点击关键词筛选事件 →</span></div>
+          ${keywordsCard}
         </section>
 
         <section class="card sources-card">
@@ -674,9 +830,9 @@
               <div class="eyebrow">Sources</div>
               <h2>信源分布</h2>
             </div>
-            <span class="head-note">6 个通道</span>
+            <span class="head-note">${sources.length ? `${sources.length} 个信源` : "暂无"}</span>
           </div>
-          <div class="source-list">${sourceRows}</div>
+          ${sourcesCard}
         </section>
       </div>`;
 
@@ -684,35 +840,60 @@
       title: "态势总览 · 观澜 GUANLAN",
       html,
       mount() {
-        Charts.lineChart($("#trend-chart"), trend, {
-          height: 306,
-          totalName: "全网声量",
-          negativeName: "负面声量",
-          ariaLabel: "全网声量与负面声量走势图",
-        });
-        Charts.donut($("#dash-donut"), segments, {
-          centerValue: `${overview.negative}%`,
-          centerLabel: "负面占比",
-          ariaLabel: "正面、中性、负面情感占比",
-        });
+        if (trend) {
+          Charts.lineChart($("#trend-chart"), trend, {
+            height: 306,
+            totalName: "监测声量",
+            ariaLabel: "监测声量走势图",
+          });
+        }
+        if (hasSentiment) {
+          Charts.donut($("#dash-donut"), sentimentSegments({ positive: overview.positive, neutral: overview.neutral, negative: overview.negative }), {
+            centerValue: `${overview.negative}%`,
+            centerLabel: "负面占比",
+            ariaLabel: "正面、中性、负面情感占比",
+          });
+        }
         animateCounts();
 
         $$("[data-range]", view).forEach((btn) => {
           btn.addEventListener("click", async () => {
             const range = btn.dataset.range;
             if (range === state.range) return;
+            const previous = state.range;
             state.range = range;
             $$("[data-range]", view).forEach((b) => b.classList.toggle("active", b === btn));
-            const data = await API.overview(range);
-            const nextTrend = data.trend || MOCK.overviewTrends[range];
-            Charts.lineChart($("#trend-chart"), nextTrend, {
-              height: 306,
-              totalName: "全网声量",
-              negativeName: "负面声量",
-            });
-            $("#trend-peak").textContent = `${nextTrend.peak.toFixed(1)} 万`;
-            $("#trend-peak-time").textContent = nextTrend.labels[nextTrend.peakIndex];
-            $("#trend-sum").textContent = `${nextTrend.sum.toFixed(1)} 万`;
+            try {
+              const data = await API.overview(range);
+              const nextTrend = data && data.trend && Array.isArray(data.trend.labels) ? data.trend : null;
+              const chart = $("#trend-chart");
+              if (!nextTrend) {
+                if (chart) chart.innerHTML = emptyBlock("数据积累中", "该时间范围尚未积累足够数据，稍后再试。");
+                const peakEl = $("#trend-peak");
+                const sumEl = $("#trend-sum");
+                if (peakEl) peakEl.textContent = "—";
+                if (sumEl) sumEl.textContent = "—";
+                return;
+              }
+              if (!chart) return;
+              Charts.lineChart(chart, nextTrend, {
+                height: 306,
+                totalName: "监测声量",
+                ariaLabel: "监测声量走势图",
+              });
+              const peakIndexNext = isNum(nextTrend.peakIndex) && nextTrend.labels[nextTrend.peakIndex] != null
+                ? nextTrend.peakIndex
+                : nextTrend.total.indexOf(Math.max(...nextTrend.total));
+              const peak = isNum(nextTrend.peak) ? nextTrend.peak : Math.max(...nextTrend.total);
+              const sum = isNum(nextTrend.sum) ? nextTrend.sum : nextTrend.total.reduce((a, b) => a + b, 0);
+              if ($("#trend-peak")) $("#trend-peak").textContent = `${Number(peak).toFixed(1)} 万`;
+              if ($("#trend-peak-time")) $("#trend-peak-time").textContent = nextTrend.labels[peakIndexNext] || "—";
+              if ($("#trend-sum")) $("#trend-sum").textContent = `${Number(sum).toFixed(1)} 万`;
+            } catch (error) {
+              state.range = previous;
+              $$("[data-range]", view).forEach((b) => b.classList.toggle("active", b.dataset.range === previous));
+              toast(error.message || "趋势数据加载失败", { type: "error", title: "加载失败" });
+            }
           });
         });
 
@@ -740,9 +921,9 @@
     return {
       weibo: "#b4492f",
       douyin: "#28303a",
-      xhs: "#b23c3c",
+      baidu: "#2f6fb2",
       zhihu: "#3e6595",
-      news: "#6b5a3b",
+      cctv: "#a33228",
       bili: "#2c7777",
     }[tone] || "#8c8577";
   }
@@ -751,20 +932,21 @@
      Events list
      --------------------------------------------------------- */
 
-  const EVENT_CATEGORIES = ["全部", "教育", "文化", "科技", "社会"];
+  const EVENT_CATEGORIES = ["全部", "科技", "娱乐", "社会", "财经", "体育", "教育", "健康", "国际"];
 
   async function eventsPage() {
     const events = await API.events();
-    state.eventsCache = events;
+    state.eventsCache = Array.isArray(events) ? events : [];
+    setEventCount(state.eventsCache.length);
     if (!state.eventQuery) state.eventQuery = "";
-    const highRisk = events.filter((e) => e.risk === "高").length;
+    const highRisk = state.eventsCache.filter((e) => e.risk === "高").length;
 
     const html = `
       <section class="page-head">
         <div>
           <div class="eyebrow">Event Observatory</div>
           <h1>热点事件</h1>
-          <p>热搜事件由公开 API 自动同步；情感、立场与代表性观点需上传评论 CSV 后解锁。点击事件可查看传播脉络与当前分析状态。</p>
+          <p>事件来自公开热榜 API，按上游分类聚合；情感为基于标题的估计，评论与立场分析在评论样本导入后开放。</p>
         </div>
         <div class="page-head-actions">
           <span class="risk-summary" title="当前监测到的高风险事件">${icon("alert")}高风险 <b>${highRisk}</b></span>
@@ -803,8 +985,8 @@
         let timer = null;
 
         const paint = () => {
-          const list = filterEvents(events);
-          content.innerHTML = eventResultsHTML(list, events.length);
+          const list = filterEvents(state.eventsCache);
+          content.innerHTML = eventResultsHTML(list, state.eventsCache.length);
         };
 
         paint();
@@ -842,10 +1024,18 @@
         refreshBtn.addEventListener("click", async () => {
           refreshBtn.disabled = true;
           refreshBtn.innerHTML = `${icon("refresh")}刷新中…`;
-          await new Promise((resolve) => setTimeout(resolve, 500));
-          refreshBtn.disabled = false;
-          refreshBtn.innerHTML = `${icon("refresh")}刷新`;
-          toast("事件列表已更新，新增 2 条讨论", { title: "同步完成" });
+          try {
+            const next = await API.events();
+            state.eventsCache = Array.isArray(next) ? next : [];
+            setEventCount(state.eventsCache.length);
+            paint();
+            toast(`已刷新，共 ${state.eventsCache.length} 个事件`, { title: "同步完成" });
+          } catch (error) {
+            toast(error.message || "事件列表刷新失败", { type: "error", title: "刷新失败" });
+          } finally {
+            refreshBtn.disabled = false;
+            refreshBtn.innerHTML = `${icon("refresh")}刷新`;
+          }
         });
       },
     };
@@ -864,9 +1054,9 @@
     }
     if (state.eventSort === "risk") {
       const weight = { 高: 3, 中: 2, 低: 1 };
-      list.sort((a, b) => weight[b.risk] - weight[a.risk] || b.heat - a.heat);
+      list.sort((a, b) => (weight[b.risk] || 0) - (weight[a.risk] || 0) || eventScore(b) - eventScore(a));
     } else if (state.eventSort === "heat") {
-      list.sort((a, b) => b.heat - a.heat);
+      list.sort((a, b) => eventScore(b) - eventScore(a));
     } else {
       list.sort((a, b) => relativeMinutes(a.time) - relativeMinutes(b.time));
     }
@@ -889,10 +1079,17 @@
       <span>${sortLabel} · 数据更新于 ${latestHour()} · 每小时整点同步</span>
     </div>`;
     if (!list.length) {
+      if (!total) {
+        return `${line}<div class="empty-state">
+          ${icon("alert")}
+          <strong>暂无事件数据</strong>
+          <p>后端尚未返回事件列表，请确认公开热榜接口是否可用。</p>
+        </div>`;
+      }
       return `${line}<div class="empty-state">
         ${icon("search")}
         <strong>没有找到匹配的事件</strong>
-        <p>试试更换分类，或搜索“教育”“城市”“AI”等关键词。</p>
+        <p>试试更换分类，或搜索标题中的关键词。</p>
         <button class="btn btn-ghost btn-sm" type="button" data-action="clear-event-filter">清除筛选</button>
       </div>`;
     }
@@ -902,33 +1099,37 @@
   }
 
   function eventCardHTML(event, featured) {
-    const tag = dominantTag(event);
-    return `<article class="event-card ${featured ? "featured" : ""} risk-${event.riskLevel}">
+    const quick = [];
+    if (isNum(event.rank)) quick.push(`<span>排名 <b>#${event.rank}</b></span>`);
+    if (event.metrics && isNum(event.metrics.platforms)) quick.push(`<span>平台 <b>${event.metrics.platforms}</b></span>`);
+    const sources = Array.isArray(event.sources) ? event.sources.filter(Boolean) : [];
+    return `<article class="event-card ${featured ? "featured" : ""} ${event.riskLevel ? `risk-${esc(event.riskLevel)}` : ""}">
       <a class="event-card-link" href="#/events/${event.id}">
         <div class="event-top">
-          <span class="pill pill-cat">${esc(event.category)}</span>
-          <span class="risk-badge ${event.riskLevel}"><i></i>${riskLabel(event.risk)}</span>
+          ${event.category ? `<span class="pill pill-cat">${esc(event.category)}</span>` : ""}
+          ${event.risk ? `<span class="risk-badge ${esc(event.riskLevel || "")}"><i></i>${esc(riskLabel(event.risk))}</span>` : ""}
         </div>
         <h3>${esc(event.title)}</h3>
-        <p class="event-card-summary">${esc(event.summary)}</p>
-        ${featured ? `<div class="featured-insight"><b>AI 研判</b> · ${esc(event.ai.headline)}</div>` : `<p class="event-ai-line">${icon("sparkles")}<span>${esc(event.ai.headline)}</span></p>`}
-        ${featured ? `<div class="featured-metrics">
-          <span><b>${event.metrics.speed}</b>传播速度</span>
-          <span><b>${event.metrics.platforms}</b>覆盖平台</span>
-          <span><b>${event.metrics.kols}</b>意见领袖</span>
-        </div>` : `<div class="event-quick">
-          <span>传播 <b>${event.metrics.speed}</b></span>
-          <span>平台 <b>${event.metrics.platforms}</b></span>
-          <span>意见领袖 <b>${event.metrics.kols}</b></span>
-        </div>`}
-        <div class="event-sentiment">
-          ${sentimentBar(event.sentiment)}
-          ${sentimentLabels(event.sentiment)}
-        </div>
+        ${event.summary ? `<p class="event-card-summary">${esc(event.summary)}</p>` : ""}
+        ${
+          event.ai && event.ai.headline
+            ? featured
+              ? `<div class="featured-insight"><b>AI 研判</b> · ${esc(event.ai.headline)}</div>`
+              : `<p class="event-ai-line">${icon("sparkles")}<span>${esc(event.ai.headline)}</span></p>`
+            : ""
+        }
+        ${quick.length ? `<div class="event-quick">${quick.join("")}</div>` : ""}
+        ${
+          validSentiment(event.sentiment)
+            ? `<div class="event-sentiment">
+                ${sentimentBar(event.sentiment)}
+                ${sentimentLabels(event.sentiment)}
+              </div>`
+            : ""
+        }
         <div class="event-foot">
-          <span class="heat">${fmtHeat(event.heat)}</span>
-          <span>·</span>
-          <span class="sources">${event.sources.map(esc).join(" / ")}</span>
+          <span class="heat">${heatLabel(event)}</span>
+          ${sources.length ? `<span>·</span><span class="sources">${sources.map(esc).join(" / ")}</span>` : ""}
           <span class="event-arrow">${icon("arrow-up-right")}</span>
         </div>
       </a>
@@ -953,38 +1154,150 @@
      --------------------------------------------------------- */
 
   async function eventDetailPage(id) {
-    const [event, all] = await Promise.all([API.event(id), API.events()]);
+    const event = await API.event(id);
+    const allRaw = await API.events().catch(() => []);
+    const all = Array.isArray(allRaw) ? allRaw : [];
     state.eventsCache = all;
+    setEventCount(all.length);
     state.commentTab = "all";
-    const comments = event.comments && event.comments.length ? event.comments : MOCK.commentsFor(event);
-    const trend = event.trend || MOCK.makeTrend("24h", event.id, { base: event.heat / 272000, negativeRatio: event.sentiment.negative / 100 });
-    const related = (event.related || [])
+
+    const comments = Array.isArray(event.comments) ? event.comments : [];
+    const trend = event.trend && Array.isArray(event.trend.labels) && Array.isArray(event.trend.total) ? event.trend : null;
+    const timeline = Array.isArray(event.timeline) ? event.timeline : [];
+    const keywords = Array.isArray(event.keywords) ? event.keywords : [];
+    const sources = Array.isArray(event.sources) ? event.sources.filter(Boolean) : [];
+    const related = (Array.isArray(event.related) ? event.related : [])
       .map((rid) => all.find((e) => e.id === rid))
       .filter(Boolean)
       .slice(0, 2);
+    const hasSentiment = validSentiment(event.sentiment);
+    const stance = event.stance;
+    const hasStance = Boolean(stance && isNum(stance.support) && isNum(stance.neutral) && isNum(stance.question));
     const watched = state.watch.includes(event.id);
     const analysis = analysisFor(event.id);
     const unlocked = Boolean(analysis);
-    const displayComments = analysis
-      ? comments.slice(0, Math.max(1, Math.min(comments.length, analysis.sampleCount || comments.length)))
-      : comments;
+    const ai = event.ai || null;
+    const aiInsights = ai && Array.isArray(ai.insights) ? ai.insights : [];
+    const aiSuggestions = ai && Array.isArray(ai.suggestions) ? ai.suggestions : [];
+    const displayComments = comments;
+
+    const peak = trend ? (isNum(trend.peak) ? trend.peak : Math.max(...trend.total)) : null;
+    const peakIndex = trend
+      ? isNum(trend.peakIndex) && trend.labels[trend.peakIndex] != null
+        ? trend.peakIndex
+        : trend.total.indexOf(Math.max(...trend.total))
+      : 0;
+    const sum = trend ? (isNum(trend.sum) ? trend.sum : trend.total.reduce((a, b) => a + b, 0)) : null;
+
+    const metaItems = [];
+    if (event.firstSeen) metaItems.push(`<span>${icon("clock")}首发 ${esc(event.firstSeen)}</span>`);
+    if (isNum(event.heat)) metaItems.push(`<span>${icon("flame")}监测声量 ${fmtHeat(event.heat)}</span>`);
+    else if (isNum(event.rank)) metaItems.push(`<span>${icon("flame")}热榜排名 #${event.rank}</span>`);
+    if (sources.length) metaItems.push(`<span>${icon("globe")}覆盖 ${sources.length} 个平台</span>`);
+    if (event.category) metaItems.push(`<span>${icon("target")}${esc(event.category)}议题</span>`);
+
+    const sampleNote = analysis && isNum(analysis.sampleCount) ? `${fmtNum(analysis.sampleCount)} 条样本` : "样本量：暂无";
+
+    const trendBody = trend
+      ? `<div class="trend-meta">
+          <span>峰值 <b id="detail-peak">${Number(peak).toFixed(1)} 万</b> · <span id="detail-peak-time">${esc(trend.labels[peakIndex] || "—")}</span></span>
+          <span>累计 <b id="detail-sum">${Number(sum).toFixed(1)} 万</b></span>
+          <span class="peak-note"><i></i>仅展示监测声量</span>
+        </div>
+        <div id="detail-trend"></div>
+        <div class="chart-legend">
+          <span><i style="background:#1f6f6b"></i>监测声量</span>
+          <span style="margin-left:auto">单位：万条</span>
+        </div>`
+      : emptyBlock("暂无趋势数据", "后端尚未返回该事件的趋势数据。");
+
+    const sentimentCol = hasSentiment
+      ? `<div class="structure-donut">
+          <div id="detail-donut"></div>
+          <div class="structure-legend">
+            ${sentimentSegments(event.sentiment).map((s) => `<span><i style="background:${s.color}"></i>${s.label}<b>${s.value}%</b></span>`).join("")}
+          </div>
+        </div>
+        <p class="stance-note">基于热榜标题的情绪估计，未经评论样本复核。</p>`
+      : `<p class="stance-note">暂无情感数据（需后端提供基于标题的情感估计）。</p>`;
+
+    const stanceCol = hasStance
+      ? `<div class="stance-list">
+          ${stanceRow("支持", stance.support, "#2f7d5d", "认可议题方向")}
+          ${stanceRow("中立", stance.neutral, "#b9b0a0", "等待更多事实")}
+          ${stanceRow("质疑", stance.question, "#b4452f", "担忧执行方式")}
+        </div>
+        <p class="stance-note">立场识别基于评论文本与互动结构，可能与真实民意存在偏差。</p>`
+      : `<p class="stance-note">暂无立场数据（需评论样本分析）。</p>`;
+
+    const keywordCol = keywords.length
+      ? `<div class="structure-keywords">
+          ${keywords.map((k) => `<button type="button" data-keyword="${esc(k)}">${esc(k)}</button>`).join("")}
+        </div>
+        <p class="stance-note">关键词由后端从热榜标题中抽取，不代表整体讨论热度。</p>`
+      : `<p class="stance-note">暂无关键词数据。</p>`;
+
+    const opinionSummary =
+      aiInsights.length > 0
+        ? `<div class="opinion-summary">${icon("sparkles")}<span><b>AI 观点摘要：</b>${esc(aiInsights[0])}</span></div>`
+        : "";
+    const commentList = displayComments.length
+      ? commentListHTML(displayComments, "all")
+      : emptyBlock("暂无评论样本", "评论样本导入与立场分析将在后续阶段开放。");
+
+    const timelineBody = timeline.length
+      ? `<ol class="timeline">
+          ${timeline.map((t) => `<li class="timeline-item ${t.label === "峰值" ? "peak" : ""}">
+            <span class="timeline-dot"></span>
+            <time class="timeline-time">${relativeDay(t.day)} ${esc(t.time || "")}</time>
+            <span class="timeline-label">${esc(t.label || "")}</span>
+            <p class="timeline-desc">${esc(t.desc || "")}</p>
+          </li>`).join("")}
+        </ol>`
+      : emptyBlock("暂无演化数据", "后端尚未返回事件时间线。");
+
+    const aiAside = ai
+      ? `<div class="ai-card" aria-label="AI 态势研判">
+          <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">${isNum(ai.confidence) ? `置信度 ${ai.confidence}%` : "置信度待评估"}</span></div>
+          <div class="ai-risk-row">${event.risk ? `<span class="ai-risk ${esc(event.riskLevel || "")}">${esc(riskLabel(event.risk))}</span>` : ""}<span>${ai.responseWindow ? `建议 ${esc(ai.responseWindow)} 内处置` : "响应窗口待评估"}</span></div>
+          <h3>${esc(ai.headline || "暂无研判标题")}</h3>
+          <p class="ai-card-copy">${esc(ai.summary || "")}</p>
+          ${aiSuggestions.length ? `<div class="ai-suggestions">
+            <span class="ai-suggest-title">建议动作</span>
+            ${aiSuggestions.map((s, i) => `<div class="ai-suggest"><span class="num">${String(i + 1).padStart(2, "0")}</span><p>${esc(s)}</p></div>`).join("")}
+          </div>` : ""}
+          <button class="btn btn-sm btn-accent" type="button" data-action="event-brief" style="width:100%;margin-top:14px">${icon("doc")}生成事件简报</button>
+          <p class="ai-footnote">研判内容由后端生成 · 需人工复核</p>
+        </div>`
+      : `<div class="ai-card" aria-label="AI 研判待接入">
+          <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">待接入</span></div>
+          ${emptyBlock("AI 研判待接入", "接入模型后展示研判结论、风险提示与建议动作。", "sparkles")}
+        </div>`;
+
+    const metricItems = [];
+    if (isNum(event.rank)) metricItems.push(["热榜排名", `#${event.rank}`]);
+    if (event.metrics && isNum(event.metrics.platforms)) metricItems.push(["覆盖平台", event.metrics.platforms]);
+    if (event.metrics && event.metrics.mood) metricItems.push(["平均情绪值（估计）", event.metrics.mood]);
+    const metricsCard = metricItems.length
+      ? `<section class="card metrics-card">
+          <div class="eyebrow">Key Metrics</div>
+          <div class="metric-grid">
+            ${metricItems.map(([label, value]) => `<div class="metric-item"><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join("")}
+          </div>
+        </section>`
+      : "";
 
     const html = `
       <section class="detail-head">
         <a class="back-link" href="#/events">${icon("chevron-left")}返回热点事件</a>
         <div class="detail-tags">
-          <span class="pill pill-cat">${esc(event.category)}</span>
-          <span class="risk-badge ${event.riskLevel}"><i></i>${riskLabel(event.risk)}</span>
-          <span class="verified">${icon("sparkles")}${unlocked ? `AI 已完成研判 · 置信度 ${event.ai.confidence}%` : "AI 已完成热搜研判 · 评论待导入"}</span>
+          ${event.category ? `<span class="pill pill-cat">${esc(event.category)}</span>` : ""}
+          ${event.risk ? `<span class="risk-badge ${esc(event.riskLevel || "")}"><i></i>${esc(riskLabel(event.risk))}</span>` : ""}
+          <span class="verified">${icon("info")}${unlocked ? `已导入评论样本${analysis && isNum(analysis.sampleCount) ? ` · ${fmtNum(analysis.sampleCount)} 条` : ""}` : "公开热榜事件 · 评论样本待导入"}</span>
         </div>
         <h1>${esc(event.title)}</h1>
-        <p class="detail-lede">${esc(event.summary)}</p>
-        <div class="detail-meta">
-          <span>${icon("clock")}首发 ${esc(event.firstSeen)}</span>
-          <span>${icon("flame")}全网声量 ${fmtHeat(event.heat)}</span>
-          <span>${icon("globe")}覆盖 ${event.sources.length} 个平台</span>
-          <span>${icon("target")}${esc(event.category)}议题</span>
-        </div>
+        ${event.summary ? `<p class="detail-lede">${esc(event.summary)}</p>` : ""}
+        <div class="detail-meta">${metaItems.join("")}</div>
         <div class="detail-actions">
           <button class="btn btn-primary" type="button" data-action="event-brief">${icon("sparkles")}生成事件简报</button>
           <button class="btn btn-ghost" type="button" data-action="watch" data-id="${event.id}" aria-pressed="${watched}">${icon(watched ? "check" : "plus")}${watched ? "已加入重点监测" : "加入重点监测"}</button>
@@ -997,26 +1310,20 @@
           <section class="card detail-chart-card">
             <div class="card-head">
               <div>
-                <div class="eyebrow">Propagation Curve</div>
-                <h2>传播趋势与关键节点</h2>
+                <div class="eyebrow">Monitored Volume</div>
+                <h2>声量走势与关键节点</h2>
               </div>
-              <div class="segmented" role="group" aria-label="时间范围">
-                <button type="button" data-detail-range="24h" class="${state.detailRange === "24h" ? "active" : ""}">24 小时</button>
-                <button type="button" data-detail-range="7d" class="${state.detailRange === "7d" ? "active" : ""}">7 天</button>
-                <button type="button" data-detail-range="30d" class="${state.detailRange === "30d" ? "active" : ""}">30 天</button>
-              </div>
+              ${
+                trend
+                  ? `<div class="segmented" role="group" aria-label="时间范围">
+                      <button type="button" data-detail-range="24h" class="${state.detailRange === "24h" ? "active" : ""}">今日</button>
+                      <button type="button" data-detail-range="7d" class="${state.detailRange === "7d" ? "active" : ""}">近 7 日</button>
+                      <button type="button" data-detail-range="30d" class="${state.detailRange === "30d" ? "active" : ""}">近 30 日</button>
+                    </div>`
+                  : ""
+              }
             </div>
-            <div class="trend-meta">
-              <span>峰值 <b id="detail-peak">${trend.peak.toFixed(1)} 万</b> · <span id="detail-peak-time">${trend.labels[trend.peakIndex]}</span></span>
-              <span>累计 <b id="detail-sum">${trend.sum.toFixed(1)} 万</b></span>
-              <span class="peak-note"><i></i>关键节点已标注</span>
-            </div>
-            <div id="detail-trend"></div>
-            <div class="chart-legend">
-              <span><i style="background:#1f6f6b"></i>事件声量</span>
-              <span><i class="dashed"></i>负面声量</span>
-              <span style="margin-left:auto">单位：万条</span>
-            </div>
+            ${trendBody}
           </section>
 
           ${unlocked ? "" : lockedInsightHTML(event)}
@@ -1028,33 +1335,20 @@
                 <div class="eyebrow">Discourse Structure</div>
                 <h2>舆论场结构</h2>
               </div>
-              <span class="head-note">AI 聚类 · ${analysis ? fmtNum(analysis.sampleCount || 0) : (event.heat >= 800000 ? "3,842" : "1,206")} 条有效样本</span>
+              <span class="head-note">${sampleNote}</span>
             </div>
             <div class="structure-grid">
               <div class="structure-col">
                 <div class="structure-title">情感分布</div>
-                <div class="structure-donut">
-                  <div id="detail-donut"></div>
-                  <div class="structure-legend">
-                    ${sentimentSegments(event.sentiment).map((s) => `<span><i style="background:${s.color}"></i>${s.label}<b>${s.value}%</b></span>`).join("")}
-                  </div>
-                </div>
+                ${sentimentCol}
               </div>
               <div class="structure-col">
                 <div class="structure-title">立场光谱</div>
-                <div class="stance-list">
-                  ${stanceRow("支持", event.stance.support, "#2f7d5d", "认可议题方向")}
-                  ${stanceRow("中立", event.stance.neutral, "#b9b0a0", "等待更多事实")}
-                  ${stanceRow("质疑", event.stance.question, "#b4452f", "担忧执行方式")}
-                </div>
-                <p class="stance-note">立场识别基于评论文本与互动结构，可能与真实民意存在偏差。</p>
+                ${stanceCol}
               </div>
               <div class="structure-col">
                 <div class="structure-title">核心议题词</div>
-                <div class="structure-keywords">
-                  ${event.keywords.map((k) => `<button type="button" data-keyword="${esc(k)}">${esc(k)}</button>`).join("")}
-                </div>
-                <p class="stance-note">关键词由 AI 从标题、正文与高赞评论中抽取，字号未按权重区分。</p>
+                ${keywordCol}
               </div>
             </div>
           </section>
@@ -1073,8 +1367,8 @@
               ${opinionTab("neutral", "中立", displayComments.filter((c) => c.stance === "neutral").length)}
               ${opinionTab("support", "支持", displayComments.filter((c) => c.stance === "support").length)}
             </div>
-            <div class="opinion-summary">${icon("sparkles")}<span><b>AI 观点摘要：</b>${esc(event.ai.insights[0])}</span></div>
-            <div class="comment-list" id="comment-list">${commentListHTML(displayComments, "all")}</div>
+            ${opinionSummary}
+            <div class="comment-list" id="comment-list">${commentList}</div>
           </section>
           </div>
 
@@ -1084,49 +1378,21 @@
                 <div class="eyebrow">Narrative Timeline</div>
                 <h2>议题演化</h2>
               </div>
-              <span class="head-note">从事实讨论到立场分化</span>
+              <span class="head-note">从首发到回落</span>
             </div>
-            <ol class="timeline">
-              ${event.timeline.map((t) => `<li class="timeline-item ${t.label === "峰值" ? "peak" : ""}">
-                <span class="timeline-dot"></span>
-                <time class="timeline-time">${relativeDay(t.day)} ${t.time}</time>
-                <span class="timeline-label">${esc(t.label)}</span>
-                <p class="timeline-desc">${esc(t.desc)}</p>
-              </li>`).join("")}
-            </ol>
+            ${timelineBody}
           </section>
         </div>
 
         <aside class="detail-aside">
-          <div class="ai-card" aria-label="AI 态势研判">
-            <div class="ai-card-head">${icon("sparkles")}${unlocked ? "AI 态势研判" : "AI 热搜研判"}<span class="ai-confidence">置信度 ${event.ai.confidence}%</span></div>
-            <div class="ai-risk-row"><span class="ai-risk ${event.riskLevel}">${riskLabel(event.risk)}</span><span>建议 ${esc(event.ai.responseWindow)} 内处置</span></div>
-            <h3>${esc(event.ai.headline)}</h3>
-            <p class="ai-card-copy">${esc(event.ai.summary)}</p>
-            <div class="ai-suggestions">
-              <span class="ai-suggest-title">建议动作</span>
-              ${event.ai.suggestions.map((s, i) => `<div class="ai-suggest"><span class="num">${String(i + 1).padStart(2, "0")}</span><p>${esc(s)}</p></div>`).join("")}
-            </div>
-            <button class="btn btn-sm btn-accent" type="button" data-action="event-brief" style="width:100%;margin-top:14px">${icon("doc")}生成事件简报</button>
-            <p class="ai-footnote">AI 生成内容仅供研判参考 · ${unlocked ? "已结合评论分析" : "当前仅基于热搜摘要"} · 需人工复核</p>
-          </div>
-
-          <section class="card metrics-card">
-            <div class="eyebrow">Key Metrics</div>
-            <div class="metric-grid">
-              <div class="metric-item"><span>传播速度</span><b>${event.metrics.speed}</b></div>
-              <div class="metric-item"><span>覆盖平台</span><b>${event.metrics.platforms}</b></div>
-              <div class="metric-item"><span>参与意见领袖</span><b>${event.metrics.kols}</b></div>
-              <div class="metric-item"><span>平均情绪值</span><b>${event.metrics.mood}</b></div>
-            </div>
-          </section>
-
+          ${aiAside}
+          ${metricsCard}
           <section class="card related-card">
             <div class="eyebrow">Related Events</div>
             <div class="related-list">
               ${related.length ? related.map((r, i) => `<a class="related-item" href="#/events/${r.id}">
                 <span class="related-rank">${String(i + 1).padStart(2, "0")}</span>
-                <span class="related-body"><b>${esc(r.title)}</b><span>${fmtHeat(r.heat)} · ${esc(r.category)}</span></span>
+                <span class="related-body"><b>${esc(r.title)}</b><span>${heatText(r)} · ${esc(r.category || "未分类")}</span></span>
               </a>`).join("") : `<p style="padding:10px 0;color:var(--muted-2);font-size:9px">暂无关联事件</p>`}
             </div>
           </section>
@@ -1137,8 +1403,8 @@
       title: `${event.title} · 观澜`,
       html,
       mount() {
-        renderDetailChart(trend);
-        if (unlocked) {
+        if (trend) renderDetailChart(trend);
+        if (unlocked && hasSentiment) {
           Charts.donut($("#detail-donut"), sentimentSegments(event.sentiment), {
             size: 112,
             stroke: 11,
@@ -1154,15 +1420,31 @@
             if (range === state.detailRange) return;
             state.detailRange = range;
             $$("[data-detail-range]", view).forEach((b) => b.classList.toggle("active", b === btn));
-            const next = await API.eventTrend(event.id, range);
-            renderDetailChart(next);
-            $("#detail-peak").textContent = `${next.peak.toFixed(1)} 万`;
-            $("#detail-peak-time").textContent = next.labels[next.peakIndex];
-            $("#detail-sum").textContent = `${next.sum.toFixed(1)} 万`;
+            try {
+              const next = await API.eventTrend(event.id, range);
+              if (!next || !Array.isArray(next.labels) || !Array.isArray(next.total)) {
+                const chart = $("#detail-trend");
+                if (chart) chart.innerHTML = emptyBlock("数据积累中", "该时间范围尚未积累足够数据，稍后再试。");
+                if ($("#detail-peak")) $("#detail-peak").textContent = "—";
+                if ($("#detail-sum")) $("#detail-sum").textContent = "—";
+                return;
+              }
+              renderDetailChart(next);
+              const nextPeakIndex = isNum(next.peakIndex) && next.labels[next.peakIndex] != null
+                ? next.peakIndex
+                : next.total.indexOf(Math.max(...next.total));
+              const nextPeak = isNum(next.peak) ? next.peak : Math.max(...next.total);
+              const nextSum = isNum(next.sum) ? next.sum : next.total.reduce((a, b) => a + b, 0);
+              if ($("#detail-peak")) $("#detail-peak").textContent = `${Number(nextPeak).toFixed(1)} 万`;
+              if ($("#detail-peak-time")) $("#detail-peak-time").textContent = next.labels[nextPeakIndex] || "—";
+              if ($("#detail-sum")) $("#detail-sum").textContent = `${Number(nextSum).toFixed(1)} 万`;
+            } catch (error) {
+              toast(error.message || "趋势数据加载失败", { type: "error", title: "加载失败" });
+            }
           });
         });
 
-        if (unlocked) {
+        if (unlocked && displayComments.length) {
           $$(".opinion-tabs button", view).forEach((btn) => {
             btn.addEventListener("click", () => {
               state.commentTab = btn.dataset.stance;
@@ -1200,7 +1482,7 @@
             writeJSON("guanlan-watch", state.watch);
             watchBtn.innerHTML = `${icon(on ? "plus" : "check")}${on ? "加入重点监测" : "已加入重点监测"}`;
             watchBtn.setAttribute("aria-pressed", String(!on));
-            toast(on ? "已从重点监测中移除" : "已加入重点监测，后续异动将优先提醒", { title: on ? "已移除" : "监测成功" });
+            toast(on ? "已从重点监测中移除" : "已加入重点监测，更新将在站内角标提示", { title: on ? "已移除" : "监测已添加" });
           });
         }
 
@@ -1229,7 +1511,7 @@
       <div class="locked-body">
         <div class="eyebrow">Comment Analysis · Locked</div>
         <h2>评论洞察尚未解锁</h2>
-        <p>热搜事件与传播趋势已自动同步。情感分布、立场光谱和代表性观点依赖评论明细，请上传「${esc(event.title)}」对应的 CSV 评论文件，后端分析完成后自动解锁。</p>
+        <p>热榜事件已同步。情感分布、立场光谱和代表性观点依赖评论明细，请上传「${esc(event.title)}」对应的 CSV 评论文件，后端分析完成后自动解锁。</p>
         <div class="locked-steps">
           <span><b>01</b>上传 CSV</span>
           <span><b>02</b>后端分析</span>
@@ -1249,26 +1531,30 @@
       <span class="analysis-check">${icon("check")}</span>
       <div class="analysis-file">
         <b>评论洞察已解锁</b>
-        <span>${esc(analysis.fileName)} · ${fmtNum(analysis.sampleCount || analysis.rowCount || 0)} 条评论 · 分析完成于 ${esc(analysis.completedAt || "")}</span>
+        <span>${esc(analysis.fileName || "评论样本")} · ${isNum(analysis.sampleCount) ? `${fmtNum(analysis.sampleCount)} 条评论` : "样本量暂无"}${analysis.completedAt ? ` · 分析完成于 ${esc(analysis.completedAt)}` : ""}</span>
       </div>
-      <span class="analysis-mode">${analysis.mode === "live" ? "后端分析" : "演示分析"}</span>
+      <span class="analysis-mode">评论样本分析</span>
       <button class="btn btn-sm btn-ghost" type="button" data-action="upload-comments" data-id="${analysis.eventId}">${icon("upload")}重新上传</button>
     </div>`;
   }
 
-  function renderDetailChart(trend) {    const n = trend.labels.length;
+  function renderDetailChart(trend) {
+    if (!trend || !Array.isArray(trend.labels) || !Array.isArray(trend.total)) return;
+    const n = trend.labels.length;
     const compact = window.innerWidth < 620;
+    const peakIndex = isNum(trend.peakIndex) && trend.labels[trend.peakIndex] != null
+      ? trend.peakIndex
+      : trend.total.indexOf(Math.max(...trend.total));
     const markers = [
       { index: Math.max(0, Math.floor(n * 0.08)), label: "首发", color: "#8c8577" },
-      { index: trend.peakIndex, label: "峰值", color: "#b4452f" },
-      { index: Math.min(n - 1, Math.floor(n * 0.86)), label: "回应", color: "#1f6f6b" },
-    ].filter((m) => !compact || m.label !== "回应");
+      { index: peakIndex, label: "峰值", color: "#b4452f" },
+      { index: Math.min(n - 1, Math.floor(n * 0.86)), label: "回落", color: "#1f6f6b" },
+    ].filter((m) => !compact || m.label !== "回落");
     Charts.lineChart($("#detail-trend"), trend, {
       height: 300,
-      totalName: "事件声量",
-      negativeName: "负面声量",
+      totalName: "监测声量",
       markers,
-      ariaLabel: "事件传播趋势图",
+      ariaLabel: "事件声量走势图",
     });
   }
 
@@ -1291,20 +1577,23 @@
     return list.map((c, i) => {
       const stanceTag = c.stance === "support" ? "tag-positive" : c.stance === "question" ? "tag-negative" : "tag-neutral";
       const initial = (c.user || "?").replace(/^@/, "").slice(0, 1);
+      const stanceText = STANCE_LABEL[c.stance] || "未知";
+      const likeText = isNum(c.likes) ? fmtLike(c.likes) : "—";
+      const scoreText = isNum(c.score) ? `${c.score > 0 ? "+" : ""}${c.score.toFixed(2)}` : "—";
       return `<article class="comment">
         <span class="comment-avatar c${(i % 4) + 1}">${esc(initial)}</span>
         <div class="comment-body">
           <div class="comment-head">
-            <span class="comment-user">${esc(c.user)}</span>
-            <span class="comment-platform">${esc(c.platform)}</span>
-            <span class="comment-time">${esc(c.time)}</span>
+            <span class="comment-user">${esc(c.user || "匿名")}</span>
+            <span class="comment-platform">${esc(c.platform || "")}</span>
+            <span class="comment-time">${esc(c.time || "")}</span>
           </div>
           <p class="comment-text">${esc(c.text)}</p>
           <div class="comment-tags">
-            <span class="tag ${stanceTag}">${STANCE_LABEL[c.stance]}</span>
-            <span class="tag tag-neutral">#${esc(c.tag)}</span>
-            <span class="comment-like">${icon("heart")}${fmtLike(c.likes)}</span>
-            <span class="comment-score">情感 ${c.score > 0 ? "+" : ""}${Number(c.score).toFixed(2)}</span>
+            <span class="tag ${stanceTag}">${stanceText}</span>
+            ${c.tag ? `<span class="tag tag-neutral">#${esc(c.tag)}</span>` : ""}
+            <span class="comment-like">${icon("heart")}${likeText}</span>
+            <span class="comment-score">情感 ${scoreText}</span>
           </div>
         </div>
       </article>`;
@@ -1317,14 +1606,16 @@
 
   async function alertsPage() {
     const alerts = await API.alerts();
-    state.alertsCache = alerts.map((a) => ({ ...a, status: state.alertMap[a.id] || a.status }));
+    const list = Array.isArray(alerts) ? alerts : [];
+    state.alertsCache = list.map((a) => ({ ...a, status: state.alertMap[a.id] || a.status }));
+    setAlertBadges(state.alertsCache);
 
     const html = `
       <section class="page-head">
         <div>
           <div class="eyebrow">Early Warning</div>
           <h1>预警中心</h1>
-          <p>基于负面增幅、传播速度、立场对立与关键词异动自动触发分级预警。请在建议窗口内完成研判与处置，并记录反馈。</p>
+          <p>基于热榜排名跃升、跨平台扩散与重复出现等可观测信号触发分级提示。请在建议窗口内完成研判与处置，并记录反馈。</p>
         </div>
         <div class="page-head-actions">
           <button class="btn btn-ghost" type="button" data-action="alert-rules">${icon("settings")}规则配置</button>
@@ -1346,7 +1637,7 @@
 
       <div id="alert-list" class="alert-list"></div>
 
-      <div class="alert-rule-note">${icon("info")}预警规则支持自定义阈值与通知渠道；当前为演示规则，实际触发与推送由后端规则引擎完成。</div>`;
+      <div class="alert-rule-note">${icon("info")}预警规则面向公开热榜信号（排名、跨平台扩散、重复出现）；阈值可在后端配置，前端只展示触发结果。</div>`;
 
     return {
       title: "预警中心 · 观澜 GUANLAN",
@@ -1375,7 +1666,7 @@
           writeJSON("guanlan-alerts", state.alertMap);
           alert.status = next;
           paintAlerts();
-          updateAlertBadges();
+          setAlertBadges(state.alertsCache);
           const text = { ack: "已转入观察，持续跟踪中", close: "预警已关闭，处置记录已归档", reopen: "预警已重新打开" }[action] || "状态已更新";
           toast(text, { title: "操作成功" });
         });
@@ -1417,29 +1708,30 @@
   }
 
   function alertCardHTML(alert) {
-    const statusText = ALERT_STATUS[alert.status] || alert.status;
+    const statusText = ALERT_STATUS[alert.status] || "未知状态";
+    const metrics = Array.isArray(alert.metrics) ? alert.metrics : [];
     const actions = alert.status === "pending"
       ? `<button class="btn btn-ghost btn-sm" type="button" data-alert-action="ack" data-id="${alert.id}">${icon("eye")}转入观察</button>
          <button class="btn btn-ghost btn-sm" type="button" data-alert-action="close" data-id="${alert.id}">${icon("check")}关闭预警</button>`
       : alert.status === "watching"
         ? `<button class="btn btn-ghost btn-sm" type="button" data-alert-action="close" data-id="${alert.id}">${icon("check")}关闭预警</button>`
         : `<button class="btn btn-ghost btn-sm" type="button" data-alert-action="reopen" data-id="${alert.id}">${icon("refresh")}重新打开</button>`;
-    return `<article class="alert-item ${alert.level} ${alert.status === "closed" ? "closed" : ""}">
+    return `<article class="alert-item ${esc(alert.level || "")} ${alert.status === "closed" ? "closed" : ""}">
       <span class="alert-stripe"></span>
       <div class="alert-content">
         <div class="alert-head">
-          <span class="alert-level"><i></i>${esc(alert.levelLabel)}</span>
-          <span class="alert-priority">${esc(alert.priority)}</span>
-          <span class="alert-status ${alert.status}"><i></i>${statusText}</span>
+          <span class="alert-level"><i></i>${esc(alert.levelLabel || "预警")}</span>
+          ${alert.priority ? `<span class="alert-priority">${esc(alert.priority)}</span>` : ""}
+          <span class="alert-status ${esc(alert.status || "")}"><i></i>${statusText}</span>
         </div>
-        <h3 class="alert-title"><a href="#/events/${alert.eventId}">${esc(alert.title)}</a></h3>
-        <p class="alert-trigger">${esc(alert.trigger)}</p>
+        <h3 class="alert-title"><a href="#/events/${alert.eventId}">${esc(alert.title || "未命名预警")}</a></h3>
+        ${alert.trigger ? `<p class="alert-trigger">${esc(alert.trigger)}</p>` : ""}
         <div class="alert-meta-row">
-          ${alert.metrics.map((m) => `<span class="alert-metric">${esc(m.label)} <b>${esc(m.value)}</b></span>`).join("")}
-          <span class="alert-time">${esc(alert.time)}</span>
+          ${metrics.map((m) => `<span class="alert-metric">${esc(m.label)} <b>${esc(m.value)}</b></span>`).join("")}
+          ${alert.time ? `<span class="alert-time">${esc(alert.time)}</span>` : ""}
         </div>
         <div class="alert-actions">
-          <span class="alert-owner"><span class="avatar">林</span>${esc(alert.owner)} · 负责人</span>
+          ${alert.owner ? `<span class="alert-owner"><span class="avatar">${esc(String(alert.owner).slice(0, 1))}</span>${esc(alert.owner)} · 负责人</span>` : ""}
           <a class="btn btn-sm btn-ghost" href="#/events/${alert.eventId}">${icon("external")}去处置</a>
           ${actions}
         </div>
@@ -1449,16 +1741,16 @@
 
   function openAlertRules() {
     const rules = [
-      ["负面声量增幅", "30 分钟内负面声量上升 ≥ 30%", true],
-      ["立场对立指数", "支持与质疑声量占比同时 ≥ 30%，且对立指数 ≥ 0.6", true],
-      ["传播速度异常", "小时声量超过近 7 日同时间均值 3 倍", true],
-      ["敏感关键词", "命中自定义敏感词库，且跨平台出现 ≥ 2 次", false],
-      ["意见领袖介入", "粉丝量 ≥ 10 万的账号参与讨论", true],
-      ["情感突变", "整体情绪值 1 小时内下降 ≥ 0.3", false],
+      ["排名跃升", "同一话题 24 小时内热榜排名上升 ≥ 10 位", true],
+      ["跨平台扩散", "24 小时内出现在 ≥ 3 个平台热榜，且均进入前 20", true],
+      ["首次进入前十", "话题首次进入任一平台热榜前 10 名", true],
+      ["标题重复出现", "相同标题跨信源重复出现 ≥ 5 次", false],
+      ["跨榜同步", "同一话题同时进入 ≥ 2 个平台热榜前 20", true],
+      ["排名持续下降", "连续 3 个整点排名下降 ≥ 15 位后再次回升", false],
     ];
     openModal({
       title: "预警规则配置",
-      subtitle: "演示环境中的规则仅影响界面状态，真实触发由后端规则引擎执行。",
+      subtitle: "规则面向公开热榜信号；实际触发由后端规则引擎执行，前端只展示结果。",
       size: "lg",
       body: `<div class="form-row" style="margin-top:0">
         ${rules.map(([name, desc, on], i) => `<label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);margin-bottom:8px;cursor:pointer">
@@ -1483,7 +1775,7 @@
         footer.querySelector("[data-close]").addEventListener("click", close);
         footer.querySelector("[data-save]").addEventListener("click", () => {
           close();
-          toast("预警规则已保存（演示）", { title: "保存成功" });
+          toast("规则已在本地展示，实际生效以后端配置为准", { title: "已保存" });
         });
       },
     });
@@ -1494,24 +1786,34 @@
      --------------------------------------------------------- */
 
   async function reportsPage() {
-    const [reports, events, overview, alerts] = await Promise.all([
+    const [reportsRes, eventsRes, overviewRes, alertsRes] = await Promise.allSettled([
       API.reports(),
       API.events(),
       API.overview(state.range),
       API.alerts(),
     ]);
+    const reports = reportsRes.status === "fulfilled" && Array.isArray(reportsRes.value) ? reportsRes.value : [];
+    const events = eventsRes.status === "fulfilled" && Array.isArray(eventsRes.value) ? eventsRes.value : [];
+    const overview = overviewRes.status === "fulfilled" ? overviewRes.value : null;
+    const alerts = alertsRes.status === "fulfilled" && Array.isArray(alertsRes.value) ? alertsRes.value : [];
+
     state.eventsCache = events;
+    state.alertsCache = alerts;
+    setEventCount(events.length);
+    setAlertBadges(alerts);
+
     const allReports = [...state.extraReports, ...reports];
     state.reportsCache = allReports;
     if (state.reportIndex >= allReports.length) state.reportIndex = 0;
-    const selected = allReports[state.reportIndex];
+    const selected = allReports[state.reportIndex] || null;
+    const hasReport = Boolean(selected);
 
     const html = `
       <section class="page-head">
         <div>
-          <div class="eyebrow">AI Briefing</div>
-          <h1>AI 简报</h1>
-          <p>将分散的声量、情绪与立场信号整理成一份可读的研判简报。AI 负责起草，人负责判断——所有内容发出前都需要人工复核。</p>
+          <div class="eyebrow">Situation Briefing</div>
+          <h1>舆情简报</h1>
+          <p>汇总公开热榜、标题情感估计与预警信号，形成可复核的简报初稿；发布前需人工核对。</p>
         </div>
         <div class="page-head-actions">
           <button class="btn btn-primary" type="button" data-action="new-report">${icon("sparkles")}生成新简报</button>
@@ -1522,7 +1824,7 @@
         <aside class="report-history" aria-label="简报历史">
           <div class="report-history-head"><strong>简报归档</strong><span>${String(allReports.length).padStart(2, "0")} ISSUES</span></div>
           <div class="report-list">
-            ${allReports.map((r, i) => reportHistoryItem(r, i, state.reportIndex === i)).join("")}
+            ${allReports.length ? allReports.map((r, i) => reportHistoryItem(r, i, state.reportIndex === i)).join("") : emptyBlock("暂无简报", "后端尚未返回简报归档。")}
           </div>
           <div class="report-history-foot">
             <button class="btn btn-ghost btn-sm" type="button" data-action="new-report">${icon("plus")}新建简报</button>
@@ -1531,11 +1833,11 @@
 
         <div class="report-paper-wrap">
           <div class="report-toolbar">
-            <span class="report-toolbar-note">${icon("shield")}AI 生成内容 · 发布前需人工复核</span>
+            <span class="report-toolbar-note">${icon("shield")}自动汇总内容 · 发布前需人工复核</span>
             <div class="report-toolbar-actions">
-              <button class="btn btn-ghost btn-sm" type="button" data-report-action="copy">${icon("copy")}<span>复制</span></button>
-              <button class="btn btn-ghost btn-sm" type="button" data-report-action="download">${icon("download")}<span>下载</span></button>
-              <button class="btn btn-ghost btn-sm" type="button" data-report-action="print">${icon("print")}<span>打印</span></button>
+              <button class="btn btn-ghost btn-sm" type="button" data-report-action="copy" ${hasReport ? "" : "disabled"}>${icon("copy")}<span>复制</span></button>
+              <button class="btn btn-ghost btn-sm" type="button" data-report-action="download" ${hasReport ? "" : "disabled"}>${icon("download")}<span>下载</span></button>
+              <button class="btn btn-ghost btn-sm" type="button" data-report-action="print" ${hasReport ? "" : "disabled"}>${icon("print")}<span>打印</span></button>
             </div>
           </div>
           <div id="report-preview">${reportHTML(selected, events, overview, alerts)}</div>
@@ -1543,7 +1845,7 @@
       </div>`;
 
     return {
-      title: "AI 简报 · 观澜 GUANLAN",
+      title: "舆情简报 · 观澜 GUANLAN",
       html,
       mount() {
         $$(".report-list-item", view).forEach((btn) => {
@@ -1551,7 +1853,8 @@
             state.reportIndex = Number(btn.dataset.reportIndex);
             const report = state.reportsCache[state.reportIndex];
             $$(".report-list-item", view).forEach((b) => b.classList.toggle("active", b === btn));
-            $("#report-preview").innerHTML = reportHTML(report, events, overview, alerts);
+            const preview = $("#report-preview");
+            if (preview) preview.innerHTML = reportHTML(report, events, overview, alerts);
             window.scrollTo({ top: 0, behavior: "smooth" });
           });
         });
@@ -1563,13 +1866,15 @@
         $$("[data-report-action]", view).forEach((btn) => {
           btn.addEventListener("click", async () => {
             const report = state.reportsCache[state.reportIndex];
+            if (!report) return;
             if (btn.dataset.reportAction === "print") {
               window.print();
             } else if (btn.dataset.reportAction === "copy") {
               await copyText(reportMarkdown(report, events, overview, alerts));
               toast("简报正文已复制为 Markdown", { title: "复制成功" });
             } else if (btn.dataset.reportAction === "download") {
-              downloadText(`观澜舆情日报-${report.dateShort.replace("/", "-")}.md`, reportMarkdown(report, events, overview, alerts));
+              const stamp = String(report.dateShort || "").replace("/", "-");
+              downloadText(`观澜舆情简报-${stamp}.md`, reportMarkdown(report, events, overview, alerts));
               toast("Markdown 文件已开始下载", { title: "下载中" });
             }
           });
@@ -1584,92 +1889,144 @@
   }
 
   function reportHistoryItem(report, index, active) {
-    const [m, d] = report.dateShort.split("/");
+    const [m, d] = String(report.dateShort || "").split("/");
     return `<button class="report-list-item ${active ? "active" : ""}" type="button" data-report-index="${index}">
-      <span class="report-date"><b>${d}</b><span>${m}月</span></span>
-      <span class="report-info"><b>${esc(report.title)}</b><span>${esc(report.period)} · ${esc(report.status)}</span></span>
+      <span class="report-date"><b>${esc(d || "—")}</b><span>${esc(m || "—")}月</span></span>
+      <span class="report-info"><b>${esc(report.title || "未命名简报")}</b><span>${esc(report.period || "")} · ${esc(report.status || "")}</span></span>
     </button>`;
   }
 
   function reportHTML(report, events, overview, alerts) {
-    const top = events.slice().sort((a, b) => b.heat - a.heat).slice(0, 3);
-    const pending = alerts.filter((a) => (state.alertMap[a.id] || a.status) === "pending");
-    const risk = pending.length ? pending : alerts.slice(0, 2);
+    if (!report) return emptyBlock("暂无简报", "后端尚未返回简报归档，生成后将展示在这里。");
+    const top = (Array.isArray(events) ? events : [])
+      .slice()
+      .sort((a, b) => eventScore(b) - eventScore(a))
+      .slice(0, 3);
+    const pending = (Array.isArray(alerts) ? alerts : []).filter((a) => (state.alertMap[a.id] || a.status) === "pending");
     const date = dateMeta();
-    const primary = top[0];
+    const primary = top[0] || null;
+    const sentiment =
+      overview && validSentiment({ positive: overview.positive, neutral: overview.neutral, negative: overview.negative })
+        ? { positive: overview.positive, neutral: overview.neutral, negative: overview.negative }
+        : null;
+    const stance =
+      primary && primary.stance && isNum(primary.stance.support) && isNum(primary.stance.neutral) && isNum(primary.stance.question)
+        ? primary.stance
+        : null;
+    const volumeText = overview && isNum(overview.volume) ? `${fmtNum(overview.volume)} 条` : "—";
+    const activeText = overview && isNum(overview.active) ? `${overview.active} 个` : "—";
+    const negativeText = sentiment ? `${sentiment.negative}%` : "—";
+    const aiHeadline = primary && primary.ai && primary.ai.headline ? primary.ai.headline : "";
+    const aiSuggestions = primary && primary.ai && Array.isArray(primary.ai.suggestions) ? primary.ai.suggestions : [];
 
-    return `<article class="report-paper" aria-label="舆情日报预览">
+    const eventRows = top.length
+      ? top.map((e, i) => {
+          const tag = dominantTag(e);
+          const stats = [];
+          if (isNum(e.heat)) stats.push(`声量 ${fmtHeat(e.heat)}`);
+          else if (isNum(e.rank)) stats.push(`排名 #${e.rank}`);
+          if (validSentiment(e.sentiment)) stats.push(`负面 ${e.sentiment.negative}%`);
+          return `<div class="report-event">
+            <span class="n">${String(i + 1).padStart(2, "0")}</span>
+            <span><b>${esc(e.title)}</b><span>${esc(e.category || "未分类")}${stats.length ? ` · ${stats.map(esc).join(" · ")}` : ""}</span></span>
+            ${tag ? `<span class="tag ${tag.cls}">${tag.label}</span>` : ""}
+          </div>`;
+        }).join("")
+      : `<p>暂无事件数据。</p>`;
+
+    const sentimentBlock = sentiment
+      ? `<p>整体情感估计：正面 ${sentiment.positive}%、中性 ${sentiment.neutral}%、负面 ${sentiment.negative}%。${
+          stance && primary
+            ? `热度最高事件「${esc(primary.title)}」的立场估计为支持 ${stance.support}%、中立 ${stance.neutral}%、质疑 ${stance.question}%。`
+            : "立场数据需评论样本分析后提供。"
+        }</p>
+        <div class="report-highlight"><b>口径说明：</b>情感比例基于热榜标题估计，仅反映标题层面的倾向；未经评论样本复核，不应作为最终结论。</div>`
+      : `<p>暂无情感与立场数据（需后端提供标题情感估计或评论样本分析）。</p>`;
+
+    const riskList = pending.length
+      ? pending.slice(0, 3).map((a) => `<li><b>${esc(a.levelLabel || "预警")}：</b>${esc(a.title || "")}${a.trigger ? `。${esc(a.trigger)}` : ""}</li>`).join("")
+      : `<li>暂无待处置预警。</li>`;
+
+    const suggestionSection = aiSuggestions.length
+      ? `<section class="report-section">
+          <h3><span>05</span>建议动作</h3>
+          <ul class="report-list-numbered">${aiSuggestions.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+        </section>`
+      : "";
+
+    return `<article class="report-paper" aria-label="舆情简报预览">
       <header class="report-masthead">
         <div class="report-brand">
           <span class="brand-seal">观</span>
-          <div><strong>观澜 · 舆情日报</strong><span>GUANLAN SITUATION BRIEF</span></div>
+          <div><strong>观澜 · 舆情简报</strong><span>GUANLAN SITUATION BRIEF</span></div>
         </div>
-        <div class="report-issue"><b>INTERNAL · 内部研判</b>第 ${report.issue || "128"} 期<br>${esc(report.date)} · ${esc(report.weekday || date.weekday)}</div>
+        <div class="report-issue"><b>INTERNAL · 内部研判</b>第 ${esc(String(report.issue || "—"))} 期<br>${esc(report.date || `${date.month}月${Number(date.day)}日`)} · ${esc(report.weekday || date.weekday)}</div>
       </header>
       <div class="report-title-block">
         <h1>${report.range && report.range !== "24h" ? "舆情态势专题简报" : "今日舆情态势简报"}</h1>
-        <p class="report-subtitle">${esc(report.period)} · 全网公开信息 · 自动生成于 ${nowHM()}</p>
-        <span class="report-ai-badge">${icon("sparkles")}AI 生成 · 需人工复核</span>
+        <p class="report-subtitle">${esc(report.period || "今日")} · 公开热榜数据 · 汇总于 ${nowHM()}</p>
+        <span class="report-ai-badge">${icon("shield")}自动汇总 · 需人工复核</span>
       </div>
       <div class="report-body">
         <div class="report-metrics">
-          <div class="report-metric"><span>全网声量</span><b>${fmtHeat(overview.volume)}</b></div>
-          <div class="report-metric"><span>负面占比</span><b>${overview.negative}%</b></div>
-          <div class="report-metric"><span>舆情健康度</span><b>${overview.health} / 100</b></div>
+          <div class="report-metric"><span>监测声量</span><b>${volumeText}</b></div>
+          <div class="report-metric"><span>负面占比（标题估计）</span><b>${negativeText}</b></div>
+          <div class="report-metric"><span>活跃议题</span><b>${activeText}</b></div>
         </div>
 
         <section class="report-section">
           <h3><span>01</span>总体态势</h3>
-          <p>本期监测窗口内，网络监测覆盖 6 个公开信源，共解析 ${fmtNum(overview.scanned)} 条内容，识别 ${overview.active} 个活跃议题。全网声量较前一日上升 ${overview.volumeDelta}%，负面占比为 ${overview.negative}%，较昨日下降 ${Math.abs(overview.negativeDelta)} 个百分点，整体情绪处于可控区间。</p>
-          <div class="report-highlight"><b>核心判断：</b>舆论场整体平稳，但教育议题出现明显的立场分化。负面情绪主要指向执行方式与程序正当性，尚未扩散为对机构整体的信任危机。</div>
+          <p>本期监测窗口内，监测声量为 ${volumeText}，识别 ${activeText}活跃议题，当前待处置预警 ${pending.length} 条。数据来自公开热榜接口，按整点批次同步。</p>
+          <div class="report-highlight"><b>数据说明：</b>本简报只汇总可获取的公开热榜与预警信号；情感为基于标题的估计，未经评论样本复核。</div>
         </section>
 
         <section class="report-section">
           <h3><span>02</span>重点事件</h3>
-          <div class="report-event-list">
-            ${top.map((e, i) => `<div class="report-event">
-              <span class="n">${String(i + 1).padStart(2, "0")}</span>
-              <span><b>${esc(e.title)}</b><span>${esc(e.category)} · 声量 ${fmtHeat(e.heat)} · 负面 ${e.sentiment.negative}%</span></span>
-              <span class="tag ${dominantTag(e).cls}">${dominantTag(e).label}</span>
-            </div>`).join("")}
-          </div>
-          <p style="margin-top:8px">其中，「${esc(primary.title)}」的讨论热度最高。AI 研判认为：${esc(primary.ai.headline)}${esc(primary.ai.insights[0])}</p>
+          <div class="report-event-list">${eventRows}</div>
+          ${aiHeadline && primary ? `<p style="margin-top:8px">其中，「${esc(primary.title)}」热度最高。后端研判：${esc(aiHeadline)}</p>` : ""}
         </section>
 
         <section class="report-section">
           <h3><span>03</span>情绪与立场</h3>
-          <p>全量样本中，正面情绪占 ${overview.positive}%，中性占 ${overview.neutral}%，负面占 ${overview.negative}%。以热度最高的事件为样本，支持、中立、质疑三类立场分别占 ${primary.stance.support}%、${primary.stance.neutral}%、${primary.stance.question}%。质疑方并非否定议题方向，而是集中追问执行程序与参与权利。</p>
-          <div class="report-highlight"><b>叙事观察：</b>“${esc(primary.keywords[1] || primary.keywords[0])}”正在成为替代性叙事框架。回应时应避免重复对方设定的对立标签，转而提供可验证的程序细节。</div>
+          ${sentimentBlock}
         </section>
 
         <section class="report-section">
           <h3><span>04</span>风险提示</h3>
-          <ul class="report-list-numbered">
-            ${risk.slice(0, 3).map((a) => `<li><b>${esc(a.levelLabel)}：</b>${esc(a.title)}。${esc(a.trigger)}。</li>`).join("")}
-            <li><b>信息真空风险：</b>涉事主体尚未统一回应，执行细节的猜测可能继续放大对立情绪。</li>
-          </ul>
+          <ul class="report-list-numbered">${riskList}</ul>
         </section>
 
-        <section class="report-section">
-          <h3><span>05</span>工作建议</h3>
-          <ul class="report-list-numbered">
-            ${primary.ai.suggestions.map((s) => `<li>${esc(s)}</li>`).join("")}
-            <li>持续监测 48 小时，重点关注回应后的情绪变化与二次议题生成。</li>
-          </ul>
-        </section>
+        ${suggestionSection}
       </div>
 
       <footer class="report-sign">
-        <div><b>数据来源：</b>微博 / 抖音 / 小红书 / 知乎 / 新闻客户端 / B 站<br><b>分析方法：</b>事件聚类 · 细粒度情感 · 立场识别 · 传播指标研判</div>
-        <div style="text-align:right"><span class="sign-mark">观澜</span><br>AI 研判引擎 · 审核：林知遥</div>
+        <div><b>数据来源：</b>公开热榜（微博 / 抖音 / 百度热搜 / 知乎 / 央视新闻 / B 站）+ 人工导入评论样本<br><b>分析方法：</b>热榜聚合 · 排名变化 · 标题情感估计</div>
+        <div style="text-align:right"><span class="sign-mark">观澜</span><br>自动汇总 · 待人工复核</div>
       </footer>
     </article>`;
   }
 
   function reportMarkdown(report, events, overview, alerts) {
-    const top = events.slice().sort((a, b) => b.heat - a.heat).slice(0, 3);
-    const pending = alerts.filter((a) => (state.alertMap[a.id] || a.status) === "pending");
-    return `# 观澜 · 舆情日报\n\n**${report.date} ${report.weekday || ""} · ${report.period}**\n\n> AI 生成内容，发布前需人工复核。\n\n## 01 总体态势\n\n本期监测窗口内，全网声量 ${fmtHeat(overview.volume)}，负面占比 ${overview.negative}%，舆情健康度 ${overview.health}/100。整体情绪处于可控区间。\n\n## 02 重点事件\n\n${top.map((e, i) => `${i + 1}. **${e.title}**（${e.category}，声量 ${fmtHeat(e.heat)}，负面 ${e.sentiment.negative}%）`).join("\n")}\n\n## 03 情绪与立场\n\n正面 ${overview.positive}% / 中性 ${overview.neutral}% / 负面 ${overview.negative}%。\n\n## 04 风险提示\n\n${pending.map((a) => `- **${a.levelLabel}**：${a.title}。${a.trigger}`).join("\n") || "- 暂无待处置预警。"}\n\n## 05 工作建议\n\n${top[0].ai.suggestions.map((s) => `- ${s}`).join("\n")}\n\n---\n\n观澜 GUANLAN · 数据仅用于教学演示\n`;
+    if (!report) return "";
+    const top = (Array.isArray(events) ? events : [])
+      .slice()
+      .sort((a, b) => eventScore(b) - eventScore(a))
+      .slice(0, 3);
+    const pending = (Array.isArray(alerts) ? alerts : []).filter((a) => (state.alertMap[a.id] || a.status) === "pending");
+    const primary = top[0] || null;
+    const sentiment =
+      overview && validSentiment({ positive: overview.positive, neutral: overview.neutral, negative: overview.negative })
+        ? { positive: overview.positive, neutral: overview.neutral, negative: overview.negative }
+        : null;
+    const aiSuggestions = primary && primary.ai && Array.isArray(primary.ai.suggestions) ? primary.ai.suggestions : [];
+
+    return `# 观澜 · 舆情简报\n\n**${report.date || ""} ${report.weekday || ""} · ${report.period || ""}**\n\n> 自动汇总内容，发布前需人工复核。情感为基于标题的估计。\n\n## 01 总体态势\n\n监测声量 ${overview && isNum(overview.volume) ? `${fmtNum(overview.volume)} 条` : "—"}，活跃议题 ${overview && isNum(overview.active) ? overview.active : "—"} 个，待处置预警 ${pending.length} 条。\n\n## 02 重点事件\n\n${top.length ? top.map((e, i) => {
+      const stats = [];
+      if (isNum(e.heat)) stats.push(`声量 ${fmtHeat(e.heat)}`);
+      else if (isNum(e.rank)) stats.push(`排名 #${e.rank}`);
+      if (validSentiment(e.sentiment)) stats.push(`负面 ${e.sentiment.negative}%`);
+      return `${i + 1}. **${e.title}**（${e.category || "未分类"}${stats.length ? `，${stats.join("，")}` : ""}）`;
+    }).join("\n") : "暂无事件数据。"}\n\n## 03 情绪与立场\n\n${sentiment ? `正面 ${sentiment.positive}% / 中性 ${sentiment.neutral}% / 负面 ${sentiment.negative}%（基于热榜标题估计）` : "暂无情感数据。"}\n\n## 04 风险提示\n\n${pending.map((a) => `- **${a.levelLabel || "预警"}**：${a.title || ""}${a.trigger ? `。${a.trigger}` : ""}`).join("\n") || "- 暂无待处置预警。"}${aiSuggestions.length ? `\n\n## 05 建议动作\n\n${aiSuggestions.map((s) => `- ${s}`).join("\n")}` : ""}\n\n---\n\n观澜 GUANLAN · 数据来源：公开热榜 + 人工导入样本\n`;
   }
 
   function openGenerateModal() {
@@ -1677,34 +2034,20 @@
       <div class="form-row" style="margin-top:0">
         <span class="form-label">简报时间范围</span>
         <div class="radio-row">
-          <label class="radio-card"><input type="radio" name="gen-range" value="24h" checked><span>近 24 小时</span></label>
-          <label class="radio-card"><input type="radio" name="gen-range" value="7d"><span>近 7 天</span></label>
-          <label class="radio-card"><input type="radio" name="gen-range" value="30d"><span>近 30 天</span></label>
+          <label class="radio-card"><input type="radio" name="gen-range" value="24h" checked><span>今日</span></label>
+          <label class="radio-card"><input type="radio" name="gen-range" value="7d"><span>近 7 日</span></label>
+          <label class="radio-card"><input type="radio" name="gen-range" value="30d"><span>近 30 日</span></label>
         </div>
       </div>
-      <div class="form-row">
-        <span class="form-label">重点关注方向（可多选）</span>
-        <div class="radio-row" style="flex-wrap:wrap">
-          ${["教育", "文化", "科技", "社会"].map((c, i) => `<label class="radio-card" style="flex:0 0 30%"><input type="checkbox" name="gen-focus" value="${c}" ${i < 2 ? "checked" : ""}><span>${c}</span></label>`).join("")}
-        </div>
-      </div>
-      <div class="form-row">
-        <span class="form-label">简报风格</span>
-        <select class="form-input" id="gen-style">
-          <option>研判型 · 面向决策者</option>
-          <option>观察型 · 面向研究者</option>
-          <option>速览型 · 面向一线值班</option>
-        </select>
-      </div>
-      <div class="modal-note">${icon("sparkles")}AI 将依次完成数据聚合、事件聚类、情感与立场识别、简报撰写。生成过程约需数秒，结果仅供内部研判参考。</div>
+      <div class="modal-note">${icon("info")}系统将汇总已接入的公开热榜、标题情感估计与预警信号，生成可复核的简报初稿。生成在浏览器本地完成，不调用模型。</div>
       <div class="modal-actions">
         <button class="btn btn-ghost" type="button" data-cancel>取消</button>
-        <button class="btn btn-primary" type="button" data-start>${icon("sparkles")}开始生成</button>
+        <button class="btn btn-primary" type="button" data-start>${icon("doc")}开始汇总</button>
       </div>`;
 
     openModal({
       title: "生成舆情简报",
-      subtitle: "选择范围与关注方向，AI 将自动聚合今日态势并撰写初稿。",
+      subtitle: "选择时间范围，系统将基于已接入的数据汇总初稿。",
       size: "lg",
       body,
       onMount(modal, close) {
@@ -1719,20 +2062,21 @@
 
   function runGeneration(modal, close, range) {
     const steps = [
-      ["聚合多源数据", "读取 6 个信源与近 24 小时增量内容"],
-      ["聚类热点事件", "合并重复转载，生成事件簇与时间线"],
-      ["识别情感与立场", "计算情绪分布、立场光谱与核心叙事"],
-      ["撰写研判简报", "结合历史基线与回应建议生成初稿"],
+      ["汇总热榜数据", "读取当前时间范围内的公开热榜条目"],
+      ["整理重点事件", "按热度/排名整理重点事件与分类"],
+      ["核对指标口径", "汇总监测声量、标题情感估计与预警"],
+      ["排版简报初稿", "生成可复制、可下载的简报文本"],
     ];
+    const rangeLabel = range === "24h" ? "今日" : range === "7d" ? "近 7 日" : "近 30 日";
     const head = modal.querySelector(".modal-head");
-    head.innerHTML = `<div><h2>正在生成简报</h2><p>AI 引擎正在处理 ${range === "24h" ? "近 24 小时" : range === "7d" ? "近 7 天" : "近 30 天"} 的数据，请稍候。</p></div>`;
+    head.innerHTML = `<div><h2>正在汇总简报</h2><p>正在处理${rangeLabel}的热榜与预警数据，请稍候。</p></div>`;
     const body = modal.querySelector(".modal-body");
     body.innerHTML = `<div class="gen-steps">${steps.map(([title, desc], i) => `<div class="gen-step" data-step="${i}">
       <span class="step-dot">${icon("check")}</span>
       <span><b style="display:block;font-size:10.5px;font-weight:600">${title}</b><span style="display:block;font-size:8.5px;color:var(--muted-2);margin-top:1px">${desc}</span></span>
       <span class="gen-time">排队中</span>
     </div>`).join("")}</div>
-    <div class="modal-note">${icon("info")}演示环境仅模拟生成流程，不会调用真实模型。</div>`;
+    <div class="modal-note">${icon("info")}汇总在浏览器本地完成，不调用模型；结果需人工复核。</div>`;
 
     let i = 0;
     const advance = () => {
@@ -1749,7 +2093,7 @@
           i += 1;
           if (i < steps.length) advance();
           else finish();
-        }, 620);
+        }, 480);
       }
     };
     const finish = () => {
@@ -1759,19 +2103,19 @@
           id: `local-${Date.now()}`,
           offset: 0,
           range,
-          title: range === "24h" ? "今日舆情日报" : "舆情专题简报",
-          period: range === "7d" ? "近 7 天" : range === "30d" ? "近 30 天" : "近 24 小时",
-          status: "已生成",
+          title: range === "24h" ? "今日舆情简报" : "舆情专题简报",
+          period: range === "7d" ? "近 7 日" : range === "30d" ? "近 30 日" : "今日",
+          status: "本地汇总",
           date: dateMeta().month + "月" + Number(dateMeta().day) + "日",
           dateShort: `${pad(new Date().getMonth() + 1)}/${pad(new Date().getDate())}`,
           weekday: dateMeta().weekday,
-          issue: String(128 + state.extraReports.length + 1).padStart(3, "0"),
+          issue: String(state.extraReports.length + 1).padStart(3, "0"),
           local: true,
         };
         state.extraReports.unshift(newReport);
         state.reportIndex = 0;
         close();
-        toast("简报初稿已生成，请人工复核后使用", { title: "生成完成" });
+        toast("简报初稿已汇总，请人工复核后使用", { title: "汇总完成" });
         router();
       }, 420);
     };
@@ -1815,8 +2159,9 @@
 
   async function importPage() {
     const events = await API.events();
-    state.eventsCache = events;
-    const sorted = events.slice().sort((a, b) => b.heat - a.heat);
+    state.eventsCache = Array.isArray(events) ? events : [];
+    setEventCount(state.eventsCache.length);
+    const sorted = state.eventsCache.slice().sort((a, b) => eventScore(b) - eventScore(a));
 
     const html = `
       <section class="page-head">
@@ -1846,7 +2191,7 @@
         <div class="flow-node">
           <span class="flow-icon insight">${icon("sparkles")}</span>
           <div><b>情感 / 立场洞察</b><span>分析完成后解锁详情页</span></div>
-          <em class="flow-status insight">${analysisCount()} / ${events.length}</em>
+          <em class="flow-status insight">${analysisCount()} / ${state.eventsCache.length}</em>
         </div>
       </div>
 
@@ -1859,7 +2204,7 @@
             </div>
             <span class="head-note">选择事件 → 上传 → 分析</span>
           </div>
-          ${uploaderHTML(sorted)}
+          ${sorted.length ? uploaderHTML(sorted) : emptyBlock("暂无事件数据", "后端尚未返回事件列表，无法选择事件上传评论。")}
         </section>
 
         <aside class="card import-rules-card">
@@ -2190,15 +2535,11 @@
       setProgress(0, "准备上传");
 
       try {
-        const upload = await API.uploadComments(eventId, currentFile, currentRows.length, (p, stage) => {
+        const upload = await API.uploadComments(eventId, currentFile, (p, stage) => {
           setProgress(p, stage);
         });
         setProgress(100, "文件已上传，等待分析");
-        const result = await API.analysisJob(
-          upload.jobId,
-          (p, stage) => setProgress(p, stage),
-          { rowCount: currentRows.length, fileName: currentFile.name }
-        );
+        const result = await API.analysisJob(upload.jobId, (p, stage) => setProgress(p, stage));
         if (result.status === "failed") throw new Error(result.message || "分析失败");
 
         const meta = {
@@ -2211,7 +2552,7 @@
           uploadedAt: nowHM(),
           completedAt: nowHM(),
           jobId: upload.jobId,
-          mode: result.mode || upload.mode || "mock",
+          mode: result.mode || upload.mode || "live",
           status: "done",
         };
         saveAnalysis(eventId, meta);
@@ -2276,13 +2617,16 @@
   }
 
   function openUploadModal(preselected = "") {
-    const events = state.eventsCache.length ? state.eventsCache : MOCK.events;
+    const events = Array.isArray(state.eventsCache) ? state.eventsCache : [];
     openModal({
       title: "上传评论 CSV",
-      subtitle: "热搜数据已自动同步；评论相关洞察需要上传该事件的评论明细后才能解锁。",
+      subtitle: "评论相关洞察需要上传该事件的评论明细后解锁。",
       size: "lg",
-      body: `<div class="modal-note" style="margin:0 0 14px">${icon("info")}文件将发送给后端分析服务。演示模式下会自动模拟上传、解析与情感分析进度。</div>${uploaderHTML(events, preselected)}`,
+      body: events.length
+        ? `<div class="modal-note" style="margin:0 0 14px">${icon("info")}文件将发送给后端分析服务，前端只做字段校验与预览。</div>${uploaderHTML(events, preselected)}`
+        : emptyBlock("暂无事件数据", "后端尚未返回事件列表，暂时无法选择事件上传评论。"),
       onMount(modal, close) {
+        if (!events.length) return;
         bindUploader(modal, {
           events,
           onSaved(meta) {
@@ -2391,16 +2735,57 @@
 
   async function sourcesPage() {
     const data = await API.sources();
-    const sources = data.sources || MOCK.sources;
-    const pipeline = data.pipeline || MOCK.pipeline;
-    const models = data.models || MOCK.models;
+    const sources = data && Array.isArray(data.sources) ? data.sources : [];
+    const pipeline = data && Array.isArray(data.pipeline) ? data.pipeline : [];
+    const models = data && Array.isArray(data.models) ? data.models : [];
+    state.sourcesCache = data;
+
+    const totalCount = sources.reduce((sum, s) => sum + (isNum(s.count) ? s.count : 0), 0);
+    const failed = sources.filter((s) => s.status && s.status !== "正常").length;
+    const lastSync = (data && (data.lastSync || data.syncedAt)) || "—";
+    const bannerTitle = !sources.length ? "暂无信源数据" : failed ? "部分信源异常" : "热榜同步正常";
+
+    const sourceCards = sources.length
+      ? sources.map((s) => `<article class="source-card">
+          <div class="source-card-top">
+            <span class="source-mark ${esc(s.tone || "")}">${esc(String(s.name || "?").slice(0, 1))}</span>
+            <b>${esc(s.name || "未知信源")}</b>
+            <span class="status"><i></i>${esc(s.status || "未知")}</span>
+          </div>
+          <div class="source-card-num"><b>${fmtNum(isNum(s.count) ? s.count : 0)}</b><span>条 / 今日</span></div>
+          <div class="source-bar"><i style="width:${Number(s.share) || 0}%;background:${sourceColor(s.tone)}"></i></div>
+          <div class="source-card-foot"><span>占比 ${Number(s.share) || 0}%</span>${s.latency ? `<span>延迟 ${esc(s.latency)}</span>` : ""}</div>
+        </article>`).join("")
+      : emptyBlock("暂无信源数据", "后端尚未返回信源状态。");
+
+    const pipelineBody = pipeline.length
+      ? `<div class="pipeline">
+          ${pipeline.map((p) => `<div class="pipe-step">
+            <span class="pipe-num">${esc(p.n || "")}</span>
+            <div class="pipe-body"><b>${esc(p.title || "")}</b><span>${esc(p.tech || "")}</span><p>${esc(p.desc || "")}</p></div>
+          </div>`).join("")}
+        </div>`
+      : emptyBlock("暂无链路数据", "后端尚未返回处理链路说明。");
+
+    const modelsBody = models.length
+      ? `<div class="model-grid">
+          ${models.map((m) => `<article class="model-item">
+            <span class="model-icon">${icon(m.icon === "users" ? "user" : m.icon)}</span>
+            <div class="model-body">
+              <b>${esc(m.title || "")}</b>
+              <p>${esc(m.desc || "")}</p>
+              <div class="model-tags"><span>${esc(m.tag || "")}</span><b>${esc(m.value || "")}</b></div>
+            </div>
+          </article>`).join("")}
+        </div>`
+      : emptyBlock("暂无能力数据", "分析能力将在评论样本接入后提供。");
 
     const html = `
       <section class="page-head">
         <div>
-          <div class="eyebrow">Data &amp; Models</div>
-          <h1>数据与模型</h1>
-          <p>热搜榜单由公开 API 自动同步；评论明细需用户上传 CSV 后分析。前端呈现结果，后端负责采集、清洗、聚类、推理与预警触发。</p>
+          <div class="eyebrow">Data &amp; Sources</div>
+          <h1>数据与信源</h1>
+          <p>热搜榜单由后端调用公开 API 自动同步；评论明细需人工上传 CSV 后分析。前端呈现结果，后端负责采集、清洗与预警触发。</p>
         </div>
         <div class="page-head-actions">
           <button class="btn btn-ghost" type="button" data-action="refresh-sources">${icon("refresh")}同步数据</button>
@@ -2409,27 +2794,16 @@
 
       <div class="data-banner">
         <span class="data-banner-icon">${icon("layers")}</span>
-        <div><strong>热搜同步正常</strong><span>公开榜单 API · 最近同步 <b id="last-sync">${latestHour()} 整点</b> · 评论分析按需上传</span></div>
+        <div><strong>${bannerTitle}</strong><span>公开榜单 API · 最近同步 <b id="last-sync">${esc(lastSync)}</b> · 评论样本按需上传</span></div>
         <div class="banner-meta">
-          <div><b>12.8 万</b><span>日均采集</span></div>
-          <div><b>1.9s</b><span>平均延迟</span></div>
-          <div><b>98.7%</b><span>解析成功率</span></div>
+          <div><b>${fmtNum(totalCount)}</b><span>本次抓取</span></div>
+          <div><b>${esc(lastSync)}</b><span>最近同步</span></div>
+          <div><b>${failed}</b><span>失败平台</span></div>
         </div>
       </div>
 
       <section aria-label="信源状态">
-        <div class="source-grid">
-          ${sources.map((s) => `<article class="source-card">
-            <div class="source-card-top">
-              <span class="source-mark ${esc(s.tone)}">${esc(s.name.slice(0, 1))}</span>
-              <b>${esc(s.name)}</b>
-              <span class="status"><i></i>${esc(s.status)}</span>
-            </div>
-            <div class="source-card-num"><b>${fmtNum(s.count)}</b><span>条 / 今日</span></div>
-            <div class="source-bar"><i style="width:${s.share}%;background:${sourceColor(s.tone)}"></i></div>
-            <div class="source-card-foot"><span>占比 ${s.share}%</span><span>延迟 ${esc(s.latency)}</span></div>
-          </article>`).join("")}
-        </div>
+        <div class="source-grid">${sourceCards}</div>
       </section>
 
       <section class="card pipeline-card">
@@ -2438,51 +2812,42 @@
             <div class="eyebrow">Processing Pipeline</div>
             <h2>数据处理链路</h2>
           </div>
-          <span class="head-note">采集 → 研判 → 产出</span>
+          <span class="head-note">采集 → 清洗 → 汇总</span>
         </div>
-        <div class="pipeline">
-          ${pipeline.map((p) => `<div class="pipe-step">
-            <span class="pipe-num">${p.n}</span>
-            <div class="pipe-body"><b>${esc(p.title)}</b><span>${esc(p.tech)}</span><p>${esc(p.desc)}</p></div>
-          </div>`).join("")}
-        </div>
+        ${pipelineBody}
       </section>
 
       <section class="card models-card">
         <div class="card-head">
           <div>
-            <div class="eyebrow">Model Capabilities</div>
-            <h2>AI 能力矩阵</h2>
+            <div class="eyebrow">Analysis Capabilities</div>
+            <h2>分析能力矩阵</h2>
           </div>
-          <span class="head-note">大模型 + 传统 NLP 混合路线</span>
+          <span class="head-note">评论样本分析接入后生效</span>
         </div>
-        <div class="model-grid">
-          ${models.map((m) => `<article class="model-item">
-            <span class="model-icon">${icon(m.icon === "users" ? "user" : m.icon)}</span>
-            <div class="model-body">
-              <b>${esc(m.title)}</b>
-              <p>${esc(m.desc)}</p>
-              <div class="model-tags"><span>${esc(m.tag)}</span><b>${esc(m.value)}</b></div>
-            </div>
-          </article>`).join("")}
-        </div>
+        ${modelsBody}
       </section>
 
       <div class="alert-rule-note" style="margin-top:16px">${icon("shield")}热搜只读取公开榜单；评论由用户主动上传 CSV，前端仅做字段校验与预览。请勿上传含敏感个人信息的评论数据。</div>`;
 
     return {
-      title: "数据与模型 · 观澜 GUANLAN",
+      title: "数据与信源 · 观澜 GUANLAN",
       html,
       mount() {
         const btn = $('[data-action="refresh-sources"]', view);
+        if (!btn) return;
         btn.addEventListener("click", async () => {
           btn.disabled = true;
           btn.innerHTML = `${icon("refresh")}同步中…`;
-          await new Promise((resolve) => setTimeout(resolve, 700));
-          btn.disabled = false;
-          btn.innerHTML = `${icon("refresh")}同步数据`;
-          $("#last-sync").textContent = `${latestHour()} 整点`;
-          toast(`6 个信源已完成 ${latestHour()} 整点批次同步，新增 1,284 条内容`, { title: "同步完成" });
+          try {
+            await API.sources();
+            toast(`已重新同步${sources.length ? ` ${sources.length} 个信源` : "信源状态"}`, { title: "同步完成" });
+            router();
+          } catch (error) {
+            toast(error.message || "信源同步失败", { type: "error", title: "同步失败" });
+            btn.disabled = false;
+            btn.innerHTML = `${icon("refresh")}同步数据`;
+          }
         });
       },
     };
@@ -2494,33 +2859,34 @@
 
   function openAboutModal() {
     const team = CFG.TEAM || {};
+    const contact = team.contactEmail || "（未配置联系邮箱）";
     openModal({
       hideHead: true,
       size: "lg",
       ariaLabel: "关于观澜",
       body: `<div class="about-hero">
         <span class="brand-seal">观</span>
-        <div><h2>观澜 GUANLAN</h2><p>网络热点舆情智能洞察平台</p></div>
+        <div><h2>观澜 GUANLAN</h2><p>面向人文社科的网络热点观察工具</p></div>
       </div>
       <div class="about-grid">
-        <div><span>项目方向</span><b>AI + 专业工具 · 人文社科</b></div>
+        <div><span>项目方向</span><b>公开数据 + 人文社科观察</b></div>
         <div><span>小组构成</span><b>${esc(team.members || "2 人小组")}</b></div>
         <div><span>所属学院</span><b>${esc(team.college || "人文学院")}</b></div>
         <div><span>课程 / 版本</span><b>${esc(team.course || "专业导论实践")} · v${esc(CFG.APP_VERSION || "1.0")}</b></div>
       </div>
-      <p class="about-desc">观澜面向人文社科研究者与校园宣传工作者，把“网络热点”转化为可追踪、可比较、可解释的舆情态势。系统完成热点聚合、情感识别、立场分析、风险预警与简报生成，让讨论从“感觉”走向“证据”。</p>
+      <p class="about-desc">观澜把公开热榜整理成可追踪的事件列表与可复核的简报，帮助研究者观察议题出现、扩散与回落。系统只呈现拿得到的数据：拿不到的内容显示为空态，不做推断性补全。</p>
       <div class="about-project-list">
         <b>关于数据</b>
         <ul>
-          <li>主监测数据为内置虚构演示数据，仅用于课程展示与交互演示。</li>
-          <li>热搜事件自动同步；评论情感与立场分析需在「数据导入」上传 CSV 后解锁。</li>
+          <li>事件数据来自公开热榜 API，包含标题、链接、平台、排名与抓取时间。</li>
+          <li>情感比例基于热榜标题估计；评论、立场与观点分析需人工上传评论样本后接入。</li>
           <li>首页「真实公开案例」数字来自公开报道，卡片可跳转原始来源。</li>
-          <li>后端就绪后，在 <code>assets/js/config.js</code> 中填写 API 地址并关闭 <code>USE_MOCK</code>，即可切换实时数据。</li>
-          <li>接口失败时会自动回退到演示数据，保证展示不中断。</li>
+          <li>数据导出与删除：可导出当前监测清单；如需删除或纠错，请联系 <code>${esc(contact)}</code>。</li>
+          <li>接口失败时页面显示空态或错误提示，不会混入示例内容。</li>
         </ul>
       </div>
       <div class="about-tech">
-        <span>HTML5</span><span>CSS3</span><span>Vanilla JS</span><span>SVG Charts</span><span>Hash Router</span><span>CSV Upload</span><span>Job Polling</span><span>FastAPI / Flask 待接入</span><span>LLM 研判</span>
+        <span>HTML5</span><span>CSS3</span><span>Vanilla JS</span><span>SVG Charts</span><span>Hash Router</span><span>JSON API</span><span>CSV Upload</span>
       </div>
       <p class="about-desc" style="font-size:10px;color:var(--muted-2);margin-top:12px">${esc(team.college || "人文学院")} · ${esc(team.course || "专业导论实践")}小组作业。平台名称、团队信息与接口地址可在配置文件中修改。</p>
       <div class="modal-actions"><button class="btn btn-primary" type="button" data-ok>知道了</button></div>`,
@@ -2530,18 +2896,56 @@
     });
   }
 
+  function eventBriefMarkdown(event) {
+    const lines = [`# ${event.title}`, "", `**事件简报 · ${dateMeta().month}月${Number(dateMeta().day)}日**`, ""];
+    lines.push("## 事件概述", "", event.summary || "暂无摘要。", "");
+    lines.push("## 基础信息", "");
+    if (event.category) lines.push(`- 分类：${event.category}`);
+    if (isNum(event.rank)) lines.push(`- 热榜排名：#${event.rank}`);
+    if (isNum(event.heat)) lines.push(`- 监测声量：${fmtHeat(event.heat)}`);
+    if (Array.isArray(event.sources) && event.sources.length) lines.push(`- 来源平台：${event.sources.join(" / ")}`);
+    if (event.time) lines.push(`- 更新时间：${event.time}`);
+    lines.push("");
+    const ai = event.ai || null;
+    if (ai) {
+      if (ai.headline || ai.summary) {
+        lines.push("## AI 研判", "", ai.headline || "", "", ai.summary || "", "");
+      }
+      if (Array.isArray(ai.insights) && ai.insights.length) {
+        lines.push("## 关键信号", "");
+        ai.insights.forEach((s) => lines.push(`- ${s}`));
+        lines.push("");
+      }
+      if (Array.isArray(ai.suggestions) && ai.suggestions.length) {
+        lines.push("## 建议动作", "");
+        ai.suggestions.forEach((s) => lines.push(`- ${s}`));
+        lines.push("");
+      }
+    }
+    lines.push("---", "观澜 GUANLAN · 自动汇总内容，需人工复核");
+    return lines.join("\n");
+  }
+
   function openEventBrief(event) {
-    const md = `# ${event.title}\n\n**事件简报 · ${dateMeta().month}月${Number(dateMeta().day)}日**\n\n## 事件概述\n\n${event.summary}\n\n## AI 研判\n\n${event.ai.summary}\n\n## 关键信号\n\n${event.ai.insights.map((s) => `- ${s}`).join("\n")}\n\n## 建议动作\n\n${event.ai.suggestions.map((s) => `- ${s}`).join("\n")}\n\n---\n观澜 GUANLAN · AI 生成内容，需人工复核\n`;
+    const md = eventBriefMarkdown(event);
+    const ai = event.ai || null;
+    const suggestions = ai && Array.isArray(ai.suggestions) ? ai.suggestions : [];
+    const meta = [];
+    if (event.category) meta.push(`分类：${event.category}`);
+    if (isNum(event.rank)) meta.push(`排名：#${event.rank}`);
+    if (isNum(event.heat)) meta.push(`监测声量：${fmtHeat(event.heat)}`);
+    if (event.time) meta.push(`更新：${event.time}`);
     openModal({
       title: "事件简报",
       subtitle: event.title,
       size: "lg",
-      body: `<div class="report-highlight" style="margin-top:0"><b>AI 研判：</b>${esc(event.ai.headline)}</div>
-        <p style="margin-top:12px;color:var(--muted);font-size:10.5px;line-height:1.95">${esc(event.ai.summary)}</p>
-        <div class="about-project-list" style="border-left-color:var(--teal);background:rgba(227,239,235,.35)">
+      body: `<div class="report-highlight" style="margin-top:0"><b>${ai && ai.headline ? "AI 研判：" : "数据说明："}</b>${esc(ai && ai.headline ? ai.headline : "本简报仅汇总公开热榜中可获取的事件信息，情感与立场分析待评论样本接入。")}</div>
+        ${meta.length ? `<p style="margin-top:12px;color:var(--muted);font-size:10px;line-height:1.9">${esc(meta.join(" · "))}</p>` : ""}
+        <p style="margin-top:12px;color:var(--muted);font-size:10.5px;line-height:1.95">${esc(event.summary || "暂无摘要。")}</p>
+        ${suggestions.length ? `<div class="about-project-list" style="border-left-color:var(--teal);background:rgba(227,239,235,.35)">
           <b>建议动作</b>
-          <ul>${event.ai.suggestions.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
-        </div>
+          <ul>${suggestions.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+        </div>` : ""}
         <div class="modal-note">${icon("info")}下载内容为 Markdown 格式，可直接粘贴到 Word 或飞书文档继续编辑。</div>
         <div class="modal-actions">
           <button class="btn btn-ghost" type="button" data-copy>${icon("copy")}复制正文</button>
@@ -2561,15 +2965,15 @@
     });
   }
 
-  function updateAlertBadges() {
-    const pending = MOCK.alerts.filter((a) => (state.alertMap[a.id] || a.status) === "pending").length;
-    const navBadge = document.getElementById("nav-alert-count");
-    const dot = document.getElementById("top-alert-dot");
-    if (navBadge) {
-      navBadge.textContent = pending;
-      navBadge.style.display = pending ? "grid" : "none";
+  async function refreshAlertBadges() {
+    try {
+      const alerts = await API.alerts();
+      state.alertsCache = Array.isArray(alerts) ? alerts : [];
+      setAlertBadges(state.alertsCache);
+    } catch (error) {
+      state.alertsCache = [];
+      setAlertBadges([]);
     }
-    if (dot) dot.hidden = !pending;
   }
 
   function closeMobileNav() {
@@ -2589,10 +2993,16 @@
   function searchMatches(query) {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    const pool = state.eventsCache.length ? state.eventsCache : MOCK.events;
-    return pool.filter((e) =>
-      [e.title, e.summary, e.category, ...(e.keywords || [])].join(" ").toLowerCase().includes(q)
-    ).slice(0, 5);
+    const pool = Array.isArray(state.eventsCache) ? state.eventsCache : [];
+    return pool
+      .filter((e) => {
+        const haystack = [e.title, e.summary, e.category, ...(Array.isArray(e.keywords) ? e.keywords : [])]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(q);
+      })
+      .slice(0, 5);
   }
 
   function paintSearchPop(query) {
@@ -2607,7 +3017,7 @@
       searchPop.innerHTML = `<div class="search-pop-label">相关事件</div>` + list.map((e) => `
         <button class="search-result" type="button" data-event-id="${e.id}">
           <span class="sr-icon">${icon("flame")}</span>
-          <span style="min-width:0"><b>${esc(e.title)}</b><span>${esc(e.category)} · 声量 ${fmtHeat(e.heat)} · ${esc(e.time)}</span></span>
+          <span style="min-width:0"><b>${esc(e.title)}</b><span>${esc(e.category || "未分类")} · ${heatText(e)}${e.time ? ` · ${esc(e.time)}` : ""}</span></span>
         </button>`).join("");
     }
     searchPop.hidden = false;
@@ -2688,19 +3098,19 @@
 
   window.addEventListener("hashchange", router);
 
-  API.onModeChange((mode) => {
+  API.onModeChange((mode, error) => {
     const chip = document.getElementById("demo-chip");
     if (!chip) return;
     if (mode === "live") {
-      chip.innerHTML = `<span style="background:var(--green)"></span>实时数据`;
-      chip.title = "已连接后端实时接口";
+      chip.innerHTML = `<span style="background:var(--green)"></span>公开热榜`;
+      chip.title = "已连接数据服务，数据来自公开热榜 API";
     } else {
-      chip.innerHTML = `<span></span>演示数据`;
-      chip.title = "当前为演示数据，接入后端后自动切换";
+      chip.innerHTML = `<span style="background:var(--gold)"></span>接口异常`;
+      chip.title = error || "数据服务暂不可用，页面显示为空态";
     }
   });
 
-  updateAlertBadges();
+  refreshAlertBadges();
   updateImportBadge();
   const syncTimeEl = document.getElementById("sync-time");
   if (syncTimeEl) syncTimeEl.textContent = `${latestHour()} 整点`;

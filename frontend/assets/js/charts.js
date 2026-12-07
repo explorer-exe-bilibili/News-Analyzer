@@ -56,15 +56,17 @@
     const totalColor = opts.totalColor || "#1f6f6b";
     const negativeColor = opts.negativeColor || "#c4452c";
     const gid = `gl-grad-${++uid}`;
-    const max = niceMax(Math.max(...data.total, ...data.negative) * 1.08);
+    const hasNegative = opts.negativeSeries === true && Array.isArray(data.negative) && data.negative.length === n;
+    const values = hasNegative ? data.total.concat(data.negative) : data.total;
+    const max = niceMax(Math.max(...values) * 1.08);
 
     const xAt = (i) => pad.l + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
     const yAt = (v) => pad.t + (1 - v / max) * plotH;
 
     const totalPts = data.total.map((v, i) => ({ x: xAt(i), y: yAt(v) }));
-    const negPts = data.negative.map((v, i) => ({ x: xAt(i), y: yAt(v) }));
+    const negPts = hasNegative ? data.negative.map((v, i) => ({ x: xAt(i), y: yAt(v) })) : [];
     const totalPath = smoothPath(totalPts);
-    const negPath = smoothPath(negPts);
+    const negPath = hasNegative ? smoothPath(negPts) : "";
     const areaPath = `${totalPath} L${xAt(n - 1).toFixed(2)},${(pad.t + plotH).toFixed(2)} L${pad.l.toFixed(2)},${(pad.t + plotH).toFixed(2)} Z`;
 
     const ticks = 4;
@@ -107,7 +109,7 @@
 
     el.innerHTML = `
       <div class="chart-canvas">
-        <svg viewBox="0 0 ${width} ${height}" class="line-svg" role="img" aria-label="${opts.ariaLabel || "声量与负面声量走势图"}">
+        <svg viewBox="0 0 ${width} ${height}" class="line-svg" role="img" aria-label="${opts.ariaLabel || "监测声量走势图"}">
           <defs>
             <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${totalColor}" stop-opacity=".20"/>
@@ -119,12 +121,12 @@
           <g class="chart-x">${xLabels}</g>
           <path class="chart-area" d="${areaPath}" fill="url(#${gid})"/>
           <path class="chart-line line-total" d="${totalPath}" fill="none" stroke="${totalColor}" stroke-width="2.4" stroke-linecap="round"/>
-          <path class="chart-line line-negative" d="${negPath}" fill="none" stroke="${negativeColor}" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round" opacity=".86"/>
+          ${hasNegative ? `<path class="chart-line line-negative" d="${negPath}" fill="none" stroke="${negativeColor}" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round" opacity=".86"/>` : ""}
           ${markers}
           <g class="chart-hover" visibility="hidden">
             <line class="hover-line" y1="${pad.t}" y2="${pad.t + plotH}" stroke="rgba(16,28,44,.22)" stroke-width="1" stroke-dasharray="3 3"/>
             <circle class="hover-dot dot-total" r="4.5" fill="#fff" stroke="${totalColor}" stroke-width="2.2"/>
-            <circle class="hover-dot dot-neg" r="3.6" fill="#fff" stroke="${negativeColor}" stroke-width="2"/>
+            ${hasNegative ? `<circle class="hover-dot dot-neg" r="3.6" fill="#fff" stroke="${negativeColor}" stroke-width="2"/>` : ""}
           </g>
           <rect class="chart-hit" x="${pad.l}" y="${pad.t}" width="${plotW}" height="${plotH}" fill="transparent"/>
         </svg>
@@ -148,12 +150,14 @@
       hoverLine.setAttribute("x2", x);
       dotTotal.setAttribute("cx", x);
       dotTotal.setAttribute("cy", yAt(data.total[idx]));
-      dotNeg.setAttribute("cx", x);
-      dotNeg.setAttribute("cy", yAt(data.negative[idx]));
+      if (dotNeg) {
+        dotNeg.setAttribute("cx", x);
+        dotNeg.setAttribute("cy", yAt(data.negative[idx]));
+      }
       tip.innerHTML = `
         <span class="tt-label">${data.labels[idx]}</span>
-        <span class="tt-row"><i style="background:${totalColor}"></i>${opts.totalName || "全网声量"}<b>${data.total[idx]} 万</b></span>
-        <span class="tt-row"><i style="background:${negativeColor}"></i>${opts.negativeName || "负面声量"}<b>${data.negative[idx]} 万</b></span>`;
+        <span class="tt-row"><i style="background:${totalColor}"></i>${opts.totalName || "监测声量"}<b>${data.total[idx]} 万</b></span>
+        ${hasNegative ? `<span class="tt-row"><i style="background:${negativeColor}"></i>${opts.negativeName || "负面声量"}<b>${data.negative[idx]} 万</b></span>` : ""}`;
       tip.hidden = false;
       const scale = canvas.getBoundingClientRect().width / width;
       const px = x * scale;

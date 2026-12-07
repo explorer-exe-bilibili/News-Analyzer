@@ -3,10 +3,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101c2c">
-  <meta name="description" content="观澜 GUANLAN —— 面向人文社科的网络热点舆情智能洞察平台。热点聚合、情感识别、立场分析与态势研判。">
+  <meta name="description" content="观澜 GUANLAN —— 面向人文社科的网络热点舆情观察工具。公开热榜聚合、标题情感估计与态势提示。">
   <title>观澜 GUANLAN · 舆情态势洞察</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b4452f'/%3E%3Cpath d='M14 38c6-6 12-6 18 0s12 6 18 0M14 26c6-6 12-6 18 0s12 6 18 0' fill='none' stroke='%23f7f2e7' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=1.2.3">
+  <link rel="stylesheet" href="assets/css/style.css?v=1.3.0">
 </head>
 <body>
   <div class="app-shell">
@@ -32,16 +32,16 @@
         <a class="nav-item" href="#/events" data-route="events">
           <svg class="icon" aria-hidden="true"><use href="#i-flame"></use></svg>
           <span>热点事件</span>
-          <span class="nav-count" id="nav-event-count">24</span>
+          <span class="nav-count" id="nav-event-count" hidden>0</span>
         </a>
         <a class="nav-item" href="#/alerts" data-route="alerts">
           <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
           <span>预警中心</span>
-          <span class="nav-badge" id="nav-alert-count">2</span>
+          <span class="nav-badge" id="nav-alert-count" hidden>0</span>
         </a>
         <a class="nav-item" href="#/reports" data-route="reports">
           <svg class="icon" aria-hidden="true"><use href="#i-doc"></use></svg>
-          <span>AI 简报</span>
+          <span>舆情简报</span>
         </a>
         <p class="nav-label nav-label-spaced">数据</p>
         <a class="nav-item" href="#/import" data-route="import">
@@ -51,7 +51,7 @@
         </a>
         <a class="nav-item" href="#/sources" data-route="sources">
           <svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>
-          <span>数据与模型</span>
+          <span>数据与信源</span>
         </a>
       </nav>
 
@@ -59,10 +59,10 @@
         <div class="monitor-card">
           <div class="monitor-head">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <strong>监测运行中</strong>
-            <span class="monitor-live">LIVE</span>
+            <strong>热榜监测中</strong>
+            <span class="monitor-live">HOURLY</span>
           </div>
-          <p>6 个信源 · 日均 12.8 万条</p>
+          <p>公开热榜 · 每小时整点同步</p>
           <div class="monitor-meta">
             <span>最近同步</span>
             <span id="sync-time">23:00 整点</span>
@@ -73,7 +73,7 @@
           <span>关于观澜</span>
           <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
         </button>
-        <p class="sidebar-version">v1.2 · 专业导论实践</p>
+        <p class="sidebar-version">v1.3 · 专业导论实践</p>
       </div>
     </aside>
 
@@ -93,22 +93,22 @@
             <kbd>⌘ K</kbd>
             <div class="search-pop" id="search-pop" hidden=""></div>
           </div>
-          <button class="demo-chip" id="demo-chip" type="button" data-modal="about" title="当前为演示数据，接入后端后自动切换">
-            <span></span>演示数据
+          <button class="demo-chip" id="demo-chip" type="button" data-modal="about" title="数据来源：公开热榜 API">
+            <span></span>公开热榜
           </button>
           <a class="top-upload" href="#/import" title="上传评论 CSV">
             <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
             <span>导入评论</span>
           </a>
-          <a class="icon-btn alert-btn" href="#/alerts" aria-label="预警中心，2 条待处置">
+          <a class="icon-btn alert-btn" href="#/alerts" aria-label="预警中心">
             <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
-            <span class="alert-dot" id="top-alert-dot"></span>
+            <span class="alert-dot" id="top-alert-dot" hidden></span>
           </a>
           <div class="user-chip">
             <span class="avatar">林</span>
             <span class="user-copy">
               <strong>林知遥</strong>
-              <em>人文学院 · 管理员</em>
+              <em>人文学院 · 只读</em>
             </span>
           </div>
         </div>
@@ -121,7 +121,7 @@
         <span class="footer-dot">·</span>
         <span>让每一次舆论潮汐，都有迹可循。</span>
         <span class="footer-spacer"></span>
-        <span class="footer-note">演示数据 · 仅用于教学展示</span>
+        <span class="footer-note">数据来源：公开热榜 + 人工导入样本</span>
         <button class="footer-link" type="button" data-modal="about">项目说明</button>
       </footer>
     </div>
@@ -176,11 +176,10 @@
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"></path></symbol>
   </svg>
 
-  <script src="assets/js/config.js?v=1.2.3"></script>
-  <script src="assets/js/data.js?v=1.2.3"></script>
-  <script src="assets/js/api.js?v=1.2.3"></script>
-  <script src="assets/js/charts.js?v=1.2.3"></script>
-  <script src="assets/js/app.js?v=1.2.3"></script>
+  <script src="assets/js/config.js?v=1.3.0"></script>
+  <script src="assets/js/api.js?v=1.3.0"></script>
+  <script src="assets/js/charts.js?v=1.3.0"></script>
+  <script src="assets/js/app.js?v=1.3.0"></script>
 
 
 </body></html>

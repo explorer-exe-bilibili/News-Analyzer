@@ -2,15 +2,15 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 文档版本 | v1.0 |
+| 文档版本 | v1.1 |
 | 更新日期 | 2026-12-06 |
-| 对应前端 | v1.2.3（`frontend/assets/js/config.js` 中的 `APP_VERSION`） |
+| 对应前端 | v1.3.0（阶段一：移除演示数据与不可得指标） |
 | 对接方式 | HTTP + JSON（UTF-8），前端为纯静态站点 |
 | 后端现状 | `server/` 为 C++（CMake + vcpkg）工程，目前仅打印版本信息，尚未提供 HTTP 服务与 `/api/*` 接口 |
 
 > 本文档以**前端现有代码的实际依赖**为准，定义后端需要提供的接口、字段与行为。前端不包含任何服务端逻辑，后端按本文实现即可完成联调。
 >
-> 前端侧代码位置：数据访问层 [`frontend/assets/js/api.js`](../frontend/assets/js/api.js)，接口配置 [`frontend/assets/js/config.js`](../frontend/assets/js/config.js)，页面与字段消费 [`frontend/assets/js/app.js`](../frontend/assets/js/app.js)，演示数据 [`frontend/assets/js/data.js`](../frontend/assets/js/data.js)。
+> 前端侧代码位置：数据访问层 [`frontend/assets/js/api.js`](../frontend/assets/js/api.js)，接口配置 [`frontend/assets/js/config.js`](../frontend/assets/js/config.js)，页面与字段消费 [`frontend/assets/js/app.js`](../frontend/assets/js/app.js)。阶段一已删除内置演示数据文件。
 
 ---
 
@@ -40,14 +40,13 @@
 
 ### 1.3 联调前置
 
-1. 打开 [`frontend/assets/js/config.js`](../frontend/assets/js/config.js)，将 `USE_MOCK` 改为 `false`（默认 `true` 时**不会发出任何网络请求**，所有页面走演示数据）。
+1. 前端已移除内置演示数据与 `USE_MOCK` 开关：页面会直接请求后端接口，接口失败时显示空态或错误提示，不会出现示例数据。
 2. 确认 `API_BASE` 与 `TIMEOUT`：
 
 ```js
 window.GUANLAN_CONFIG = {
   API_BASE: "",      // 同域留空；跨域填完整地址，例如 "https://api.example.com"
-  USE_MOCK: false,   // 联调时必须为 false
-  TIMEOUT: 6000,     // 常规接口超时（毫秒）
+  TIMEOUT: 8000,     // 常规接口超时（毫秒）
   // ...
 };
 ```
@@ -111,10 +110,10 @@ python -m http.server 8080
 
 | 字段 | 单位 | 说明 |
 | --- | --- | --- |
-| `overview.volume`、`overview.scanned` | **条** | 前端按「万条」格式化（`1286420` → `128.6 万条`） |
-| `event.heat` | **条** | 前端格式化为 `128.6万` |
+| `overview.volume`、`overview.scanned` | **条** | 前端按千分位展示（`1286420` → `1,286,420`） |
+| `event.heat` | **条** | 前端格式化为 `128.6万`；缺失时展示排名 `#12` |
 | `source.count` | **条** | 前端格式化为 `48.9万` |
-| `trend.total[]`、`trend.negative[]`、`trend.peak`、`trend.sum` | **万条** | 图表与提示框直接标「万」 |
+| `trend.total[]`、`trend.peak`、`trend.sum` | **万条** | 图表与提示框直接标「万」 |
 
 > 注意 `event.heat` 是「条」而 `trend.*` 是「万条」，两者口径不同，不要混用。
 
@@ -133,7 +132,8 @@ python -m http.server 8080
 | A7 | `GET` | `/api/reports` | AI 简报页归档列表 | **必需** |
 | A8 | `POST` | `/api/analysis/comments` | 上传评论 CSV（multipart） | **必需** |
 | A9 | `GET` | `/api/analysis/jobs/{jobId}` | 上传后轮询分析进度 | **必需** |
-| R1 | `POST` | `/api/reports/generate` | 生成简报（前端目前已预留，当前为本地模拟） | 可选 |
+| A10 | `GET` | `/api/keywords?range=24h\|7d\|30d` | 总览页「高频关键词」，按时间范围请求 | **必需** |
+| R1 | `POST` | `/api/reports/generate` | 生成简报（前端当前未调用，简报页本地汇总） | 可选 |
 | R2 | `PATCH` | `/api/alerts/{id}` | 预警状态流转（前端目前存 `localStorage`） | 可选 |
 | R3 | `GET` | `/api/hot-topics` | 公开热搜榜快照（前端目前用事件列表代替） | 可选 |
 
@@ -143,7 +143,7 @@ python -m http.server 8080
 
 | 页面（Hash 路由） | 请求的接口 | 关键字段 |
 | --- | --- | --- |
-| `#/dashboard` | A1 / A2 / A6 | `overview.*`、`trend`、事件热度排序、`sources` |
+| `#/dashboard` | A1 / A2 / A6 / A10 | `overview.*`、`trend`、事件热度排序、`sources`、`keywords` |
 | `#/events` | A2 | 事件列表（前端本地筛选/排序） |
 | `#/events/:id` | A2 / A3 / A4 | 事件完整对象、`comments`、`trend`、`related` |
 | `#/alerts` | A5 | 预警等级、状态、指标 |
@@ -161,19 +161,19 @@ python -m http.server 8080
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `volume` | number | 是 | 监测窗口内全网声量（条） |
-| `volumeDelta` | number | 是 | 较昨日变化（百分比，可带负号），前端自动加 `%` |
-| `negative` | number | 是 | 负面占比（0–100，可含 1 位小数） |
-| `negativeDelta` | number | 是 | 负面占比较昨日变化（百分点，可带负号），前端取绝对值并加 `pp` |
+| `volume` | number | 是 | 监测声量（条）：监测窗口内抓取到的热榜条目总量 |
+| `volumeDelta` | number | 否 | 较上一周期变化（百分比）；前端当前不展示 |
+| `negative` | number | 是 | 负面占比（0–100，可含 1 位小数），基于标题估计 |
+| `negativeDelta` | number | 否 | 负面占比变化（百分点）；前端当前不展示 |
 | `active` | number | 是 | 活跃议题数 |
-| `activeDelta` | number | 是 | 活跃议题较昨日变化（个） |
-| `health` | number | 是 | 舆情健康度（0–100 的整数） |
-| `healthLabel` | string | 是 | 健康度标签，如 `总体平稳` |
+| `activeDelta` | number | 否 | 活跃议题变化（个）；前端当前不展示 |
+| `health` | number | 否 | 舆情健康度（0–100）；缺失时显示「待评估」 |
+| `healthLabel` | string | 否 | 健康度标签，如 `总体平稳`；缺失时显示「待评估」 |
 | `positive` | number | 是 | 正面占比（0–100） |
 | `neutral` | number | 是 | 中性占比（0–100） |
-| `scanned` | number | 是 | 解析内容总条数（条） |
+| `scanned` | number | 是 | 本次抓取条数（条），用于首屏文案 |
 | `pendingAlerts` | number | 是 | 待处置预警数（用于顶栏与首屏文案） |
-| `trend` | Trend | 是 | **必须与请求的 `range` 对应** |
+| `trend` | Trend | 是 | **必须与请求的 `range` 对应**；缺失时趋势卡显示空态 |
 
 `positive + neutral + negative` 建议等于 100，前端不会校验，但环形图会按实际值归一化。
 
@@ -182,13 +182,13 @@ python -m http.server 8080
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `labels` | string[] | 是 | 横轴标签，按时间升序。`24h` 为 24 个 `HH:00`；`7d` 为 7 个 `MM/DD`；`30d` 为 30 个 `MM/DD` |
-| `total` | number[] | 是 | 全网声量（万条），长度与 `labels` 一致 |
-| `negative` | number[] | 是 | 负面声量（万条），长度与 `labels` 一致 |
+| `total` | number[] | 是 | 监测声量（万条），长度与 `labels` 一致 |
+| `negative` | number[] | 否 | 负面序列（万条）；当前前端不绘制该曲线，可不返回 |
 | `peak` | number | 是 | `total` 的最大值（万条） |
 | `peakIndex` | number | 是 | 峰值在数组中的下标（0 起） |
 | `sum` | number | 是 | `total` 之和（万条） |
 
-> 三个数组长度必须一致，否则图表会错位。`peak` 不必由前端计算，但必须与 `total[peakIndex]` 一致。
+> `labels` 与 `total` 长度必须一致，否则图表会错位；若返回 `negative`，长度也必须一致。`peak` 不必由前端计算，但必须与 `total[peakIndex]` 一致。
 
 ### 4.3 Event（事件）
 
@@ -198,24 +198,25 @@ python -m http.server 8080
 | --- | --- | --- | --- |
 | `id` | string | 是 | 事件唯一标识，URL 安全（建议英文 slug，如 `phone-class`） |
 | `title` | string | 是 | 事件标题 |
-| `category` | string | 是 | 分类。建议使用固定枚举：`教育` / `文化` / `科技` / `社会`（分类筛选按钮只包含这四项，其他值可展示但无法筛选） |
-| `risk` | string | 是 | 风险等级中文：`高` / `中` / `低`（前端展示为「高风险」等） |
-| `riskLevel` | string | 是 | 风险等级代码：`high` / `medium` / `low`（用于 CSS 与红色描边） |
-| `heat` | number | 是 | 全网声量（条） |
-| `heatDelta` | number | 是 | 热度变化百分比（可带负号），前端自动加 `%` |
-| `sentiment` | object | 是 | `{ positive, neutral, negative }`，三者均为 0–100 的数字 |
-| `stance` | object | 是 | `{ support, neutral, question }`，三者均为 0–100 的数字 |
-| `sources` | string[] | 是 | 平台名称数组，至少 1 项；首项用于热点榜展示 |
-| `time` | string | 是 | 相对时间，格式见 2.3 |
-| `firstSeen` | string | 是 | 首发时间展示文本 |
-| `summary` | string | 是 | 事件摘要（列表与详情都会展示） |
-| `keywords` | string[] | 是 | 关键词，建议 3–6 个；详情页做标签，简报取第 2 个作为叙事框架 |
-| `ai` | object | 是 | 见 4.3.1 |
-| `metrics` | object | 是 | 见 4.3.2 |
-| `timeline` | array | 是 | 见 4.3.3 |
-| `comments` | array | 详情必填 | 代表性评论，见 4.3.4。列表接口可省略以减小体积 |
+| `category` | string | 否 | 分类。固定枚举：`科技` / `娱乐` / `社会` / `财经` / `体育` / `教育` / `健康` / `国际`；缺失时不显示分类标签 |
+| `risk` | string | 否 | 风险等级中文：`高` / `中` / `低`；缺失时不显示风险徽标 |
+| `riskLevel` | string | 否 | 风险等级代码：`high` / `medium` / `low`（用于 CSS 与红色描边） |
+| `heat` | number | 否 | 监测热度（条）；缺失时前端回退展示 `rank` |
+| `rank` | number | 否 | 热榜排名（1 起）。与 `heat` 至少有其一，用于排序与宽度展示 |
+| `heatDelta` | number | 否 | 热度变化百分比；前端当前不展示 |
+| `sentiment` | object | 否 | `{ positive, neutral, negative }`，0–100 的数字；缺失时隐藏情感条并显示「情感待估计」 |
+| `stance` | object | 否 | `{ support, neutral, question }`，0–100 的数字；缺失时立场区显示空态 |
+| `sources` | string[] | 否 | 平台名称数组；首项用于热点榜展示 |
+| `time` | string | 否 | 相对时间，格式见 2.3；缺失时「按最新」排序会把该事件排到最后 |
+| `firstSeen` | string | 否 | 首发时间展示文本 |
+| `summary` | string | 否 | 事件摘要；缺失时详情页不显示导语 |
+| `keywords` | string[] | 否 | 关键词；缺失时详情页关键词区显示空态 |
+| `ai` | object | 否 | AI 研判（阶段二接入）；缺失时展示「AI 研判待接入」 |
+| `metrics` | object | 否 | 见 4.3.2；缺失时详情页不显示指标卡 |
+| `timeline` | array | 否 | 见 4.3.3；缺失时议题演化显示空态 |
+| `comments` | array | 否 | 代表性评论，见 4.3.4；缺失或空数组时显示「暂无评论样本」 |
 | `related` | string[] | 否 | 关联事件 id 数组；前端会用 `/api/events` 过滤，建议 1–3 个且确实存在 |
-| `trend` | Trend | 否 | 详情接口可内联 24h 趋势；不返回时前端会用演示数据生成器伪造，**真实联调请务必返回** |
+| `trend` | Trend | 否 | 详情接口可内联 24h 趋势；缺失时详情趋势卡显示空态（不再生成假数据） |
 
 #### 4.3.1 `ai` 对象
 
@@ -232,10 +233,10 @@ python -m http.server 8080
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `speed` | string | 是 | 传播速度，如 `3.2×`（前端原样展示，不再加单位） |
-| `platforms` | number | 是 | 覆盖平台数 |
-| `kols` | number | 是 | 参与意见领袖数 |
-| `mood` | string | 是 | 平均情绪值，如 `-0.21`（原样展示） |
+| `platforms` | number | 否 | 覆盖平台数；缺失时不展示该指标 |
+| `mood` | string | 否 | 平均情绪值（标题估计），如 `-0.21`；缺失时不展示 |
+
+> `speed`（传播速度）与 `kols`（意见领袖）已从前端移除：热榜数据不提供作者与传播速度，返回也会被忽略。
 
 #### 4.3.3 `timeline[]` 元素
 
@@ -291,7 +292,7 @@ python -m http.server 8080
     "confidence": 91,
     "responseWindow": "24 小时"
   },
-  "metrics": { "speed": "3.2×", "platforms": 4, "kols": 18, "mood": "-0.21" },
+  "metrics": { "platforms": 4, "mood": "-0.21" },
   "timeline": [
     { "day": -1, "time": "21:10", "label": "首发", "desc": "学生匿名投稿，称课堂开始统一收手机。" },
     { "day": 0, "time": "10:30", "label": "峰值", "desc": "一段教师回应视频流出，声量达到峰值。" }
@@ -336,6 +337,7 @@ python -m http.server 8080
 
 ```json
 {
+  "lastSync": "22:00",
   "sources": [
     {
       "name": "微博",
@@ -375,7 +377,7 @@ python -m http.server 8080
 | | `share` | number | 是 | 占比（0–100），用于进度条宽度 |
 | | `status` | string | 是 | 状态文本，如 `正常` |
 | | `latency` | string | 是 | 延迟展示文本，如 `1.2s` |
-| | `tone` | string | 是 | 配色键：`weibo` / `douyin` / `xhs` / `zhihu` / `news` / `bili`；未知值会显示为灰色 |
+| | `tone` | string | 是 | 配色键：`weibo` / `douyin` / `baidu` / `zhihu` / `cctv` / `bili`；未知值会显示为灰色 |
 | `pipeline[]` | `n` | string | 是 | 序号，`01`、`02`… |
 | | `title` | string | 是 | 步骤名 |
 | | `tech` | string | 是 | 技术说明 |
@@ -388,7 +390,9 @@ python -m http.server 8080
 
 `icon` 可用值（来自 `index.html` 的图标 sprite）：`target`、`heart`、`sparkles`、`shield`、`globe`、`zap`、`users`（内部映射为 `user`）、`trend-up`、`message`、`layers`、`flame`、`clock`。使用不存在的名字将渲染为空图标。
 
-> `sources` 数组为空时总览页信源区为空；`pipeline` / `models` 缺失时前端会回退到演示数据，因此建议都返回。
+> 顶层可选字段 `lastSync`（最近同步时间展示文本，如 `22:00`）会显示在「数据与信源」页的同步状态里；缺失时显示 `—`。
+>
+> `sources` 数组为空时总览页信源区为空；`pipeline` / `models` 缺失时显示空态（不再回退演示数据）。
 
 ### 4.6 Report（简报归档）
 
@@ -420,7 +424,7 @@ python -m http.server 8080
 ]
 ```
 
-> 数组**至少返回 1 条**：简报页默认选中第 1 条，空数组会导致页面渲染异常。建议按日期倒序排列。
+> 数组可以为空：简报页会显示「暂无简报」空态。建议按日期倒序排列，便于归档展示。
 
 ### 4.7 Analysis Job（分析任务）
 
@@ -430,7 +434,7 @@ python -m http.server 8080
 | `progress` | number | 是 | 0–100，驱动进度条 |
 | `stage` | string | 否 | 当前阶段展示文本，如 `情感识别`；缺省显示「分析中」 |
 | `sampleCount` | number | `done` 时必填 | 有效评论条数，用于「已分析 N 条」与评论展示数量 |
-| `message` | string | `failed` 时必填 | 失败原因（当前前端会降级为演示分析、不会展示，保留供日志与后续前端改造） |
+| `message` | string | `failed` 时必填 | 失败原因，前端会展示在上传区 |
 
 ---
 
@@ -477,9 +481,9 @@ python -m http.server 8080
 
 **前端行为**
 
-- 若请求失败或超时（6s），该接口的数据回退为演示数据（页面其他接口不受影响）。
-- 若响应缺少 `trend`，前端会用演示趋势补位（数据不一致，联调时请避免）。
-- 切换范围会重新请求一次，并用返回值刷新峰值、累计值与图表。
+- 若请求失败或超时（8s），该接口对应的区块显示空态/错误提示（页面其他接口不受影响）。
+- 若响应缺少 `trend`，趋势卡显示「暂无趋势数据」空态。
+- 切换范围会重新请求一次，并用返回值刷新峰值、累计值与图表；无数据时显示「数据积累中」。
 
 ---
 
@@ -491,7 +495,7 @@ python -m http.server 8080
 
 **响应**：Event 数组（见 4.3）。列表项可以省略 `comments` / `trend` / `timeline`，但建议返回完整对象，减少详情页二次请求的差异。
 
-> 数组**至少返回 1 个事件**：总览页会用热度最高的第 1 条生成 AI 研判卡片，空数组会导致该页渲染异常。
+> 数组可以为空：总览页会自动隐藏热点榜与 AI 卡片并显示空态；事件列表页显示「暂无事件数据」。
 
 ```json
 [
@@ -518,7 +522,7 @@ python -m http.server 8080
       "confidence": 91,
       "responseWindow": "24 小时"
     },
-    "metrics": { "speed": "3.2×", "platforms": 4, "kols": 18, "mood": "-0.21" },
+    "metrics": { "platforms": 4, "mood": "-0.21" },
     "timeline": [
       { "day": 0, "time": "10:30", "label": "峰值", "desc": "一段教师回应视频流出。" }
     ],
@@ -529,9 +533,9 @@ python -m http.server 8080
 
 **前端行为**
 
-- 首屏按 `heat` 降序取前 5 条做热点榜、第 1 条做 AI 研判卡片。
-- 分类筛选使用固定枚举 `教育 / 文化 / 科技 / 社会`；「高风险」统计基于 `risk === "高"`。
-- 排序：热度（`heat` 降序）、最新（解析 `time`）、风险（`高 > 中 > 低`，同级按 `heat`）。
+- 首屏按 `heat`（缺失时按 `rank`）降序取前 5 条做热点榜、第 1 条做 AI 研判卡片。
+- 分类筛选使用固定枚举 `科技 / 娱乐 / 社会 / 财经 / 体育 / 教育 / 健康 / 国际`；「高风险」统计基于 `risk === "高"`。
+- 排序：热度（`heat` 降序，缺失时按 `rank` 升序）、最新（解析 `time`）、风险（`高 > 中 > 低`）。
 
 ---
 
@@ -545,7 +549,7 @@ python -m http.server 8080
 | --- | --- | --- |
 | `id` | string | 事件 id，前端已 URL 编码 |
 
-**响应**：单个 Event（见 4.3），详情场景下：`comments`、`timeline`、`stance`、`keywords`、`related` 必填；`trend` 建议返回 24h 数据。
+**响应**：单个 Event（见 4.3）。`comments`、`timeline`、`stance`、`keywords`、`related`、`trend` 均可选；缺失时对应区块显示空态。
 
 ```json
 {
@@ -571,7 +575,7 @@ python -m http.server 8080
     "confidence": 91,
     "responseWindow": "24 小时"
   },
-  "metrics": { "speed": "3.2×", "platforms": 4, "kols": 18, "mood": "-0.21" },
+  "metrics": { "platforms": 4, "mood": "-0.21" },
   "timeline": [
     { "day": -1, "time": "21:10", "label": "首发", "desc": "学生匿名投稿。" },
     { "day": 0, "time": "10:30", "label": "峰值", "desc": "一段教师回应视频流出。" }
@@ -619,13 +623,13 @@ python -m http.server 8080
 因此后端需要保证：
 
 1. 分析完成前：`comments` 可以返回空数组 `[]`，前端会显示锁定卡片，不展示评论。
-2. 分析完成后：该事件的详情响应必须包含真实 `comments`（建议按点赞数取前 10–20 条），否则前端会回退到演示评论，出现「数据是假的」观感。
+2. 分析完成后：该事件的详情响应必须包含真实 `comments`（建议按点赞数取前 10–20 条），否则代表观点区显示「暂无评论样本」，不会生成示例评论。
 3. `related` 中的 id 必须存在于 `/api/events`，否则会被忽略。
 
 **错误处理**
 
-- 事件不存在：返回 `404`。前端会先尝试用同名演示事件兜底；若演示数据中也没有该 id，则显示「页面暂时无法加载」。
-- 后端 5xx：前端回退演示数据中的同名事件（如有）并提示模式切换，不会白屏。
+- 事件不存在：返回 `404`，前端显示「页面暂时无法加载」。
+- 后端 5xx / 超时：前端显示错误提示，不回退任何示例数据。
 
 ---
 
@@ -675,7 +679,7 @@ python -m http.server 8080
     "owner": "林知遥",
     "metrics": [
       { "label": "负面增幅", "value": "+42%" },
-      { "label": "传播速度", "value": "4.6×" }
+      { "label": "排名跃升", "value": "+18" }
     ]
   }
 ]
@@ -760,7 +764,7 @@ user,platform,time,text,likes
 { "message": "CSV 缺少 text 列" }
 ```
 
-> 当前前端版本在 `api.uploadComments` 中会捕获上传异常并**静默回退为演示分析**，不会把 `message` 展示给用户。保留该字段便于后端日志与后续前端改造；联调时请以控制台警告和上传完成后的「演示分析」标签判断后端是否真正生效（见第 10 节）。
+> 上传失败会直接把错误展示在上传区，并保留「重新尝试」按钮；前端不再模拟上传或分析进度。
 
 **限制**
 
@@ -824,20 +828,49 @@ queued → parsing → analyzing → done
 - 只识别 `done` 与 `failed`，其余状态继续轮询。
 - `progress` 直接驱动进度条；`stage` 显示为当前阶段。
 - `done` 后把 `{ eventId, fileName, rowCount, sampleCount, jobId, mode, completedAt, status }` 写入 `localStorage`，解锁该事件详情页。
-- 轮询期间若请求异常且已超过 3 秒，或轮询 120 次仍未完成，前端会**自动切换为演示分析**并标记成功（`mode: "mock"`）。联调时如果看到「演示分析」标签，说明后端任务接口没有正常返回。
-- 若 `status === "failed"`，前端当前会把它当作请求异常处理，并在约 3 秒后**静默转为演示分析**（显示「演示分析」并解锁），`message` 不会展示给用户。联调时请以控制台警告与「演示分析」标签识别（见第 10 节）。
+- 轮询期间请求异常（非 2xx / 超时 / JSON 解析失败）会立即抛错，在上传区展示错误并保留重试按钮，不会转为本地模拟。
+- 若 `status === "failed"`，前端展示 `message` 并保持未解锁。
+- 轮询 120 次仍未完成时显示「分析超时，请稍后重试」。
 
-**建议**：任务应在 60 秒内完成（前端最多轮询约 84 秒，超时会转为演示分析）。若分析耗时更长，请与前端约定延长轮询上限，或改为「任务列表 / 手动刷新」模式，避免前端误判为后端不可用。
+**建议**：任务应在 60 秒内完成（前端最多轮询约 84 秒）。若分析耗时更长，请与前端约定延长轮询上限，或改为「任务列表 / 手动刷新」模式。
 
 ---
 
-### 5.10 预留接口
+### 5.10 `GET /api/keywords`
+
+总览页「高频关键词」。前端在总览页加载与切换时间范围时调用。
+
+**Query**
+
+| 参数 | 类型 | 必填 | 取值 |
+| --- | --- | --- | --- |
+| `range` | string | 是 | `24h` / `7d` / `30d` |
+
+**响应**：关键词数组，按权重降序：
+
+```json
+[
+  { "word": "公共空间", "weight": 100 },
+  { "word": "新专业", "weight": 86 }
+]
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `word` | string | 是 | 关键词文本 |
+| `weight` | number | 是 | 相对权重（0–100），用于字号；不代表全网讨论量 |
+
+> 数组可以为空，前端显示「暂无关键词数据」空态。建议只返回热榜标题中抽取的词，避免宣称覆盖全网。
+
+---
+
+### 5.11 预留接口
 
 以下接口前端配置中已预留，但当前页面逻辑没有调用，后端可按优先级延后实现。
 
 #### R1 `POST /api/reports/generate`（可选）
 
-前端 `api.js` 已实现调用逻辑（`API.generateReport`），但简报页当前用本地模拟生成。若后端实现，建议：
+前端当前未调用该接口（`api.js` 未实现 `generateReport`），简报页在浏览器本地汇总。若后端实现，建议：
 
 **请求**
 
@@ -851,7 +884,7 @@ queued → parsing → analyzing → done
 { "ok": true, "report": { "id": "r-20261206", "title": "今日舆情日报" } }
 ```
 
-超时：前端对该请求使用 `TIMEOUT * 2`（默认 12 秒）。若 12 秒内无法生成，建议改成异步任务 + 轮询，再与前端约定新接口。
+超时：若后端 12 秒内无法生成，建议改成异步任务 + 轮询，再与前端约定新接口。
 
 #### R2 `PATCH /api/alerts/{id}`（可选）
 
@@ -1042,22 +1075,21 @@ server {
 
 ## 8. 错误处理与降级
 
-### 8.1 前端降级策略
+### 8.1 前端错误策略
 
-`api.js` 对每个请求都做了保底：
+前端不内置演示数据，也没有 mock 回退：
 
 ```text
-请求成功（2xx + 合法 JSON） → 使用后端数据，顶栏切换为「实时数据」
+请求成功（2xx + 合法 JSON） → 使用后端数据，顶栏显示「公开热榜」
 请求失败（网络错误 / 超时 / 非 2xx / JSON 解析失败）
-    → 使用内置演示数据，顶栏显示「演示数据」，控制台输出一次警告
+    → 对应区块显示空态或错误提示，顶栏切换为「接口异常」
 ```
 
 含义：
 
-- **任何接口失败都不会白屏**，演示仍可继续。
-- 缺点：后端故障会被「演示数据」掩盖。联调时请打开控制台查看 `[观澜] 实时接口不可用` 警告，或观察顶栏右侧的数据来源徽标。
-- `USE_MOCK: true` 时完全不发请求，属于纯演示模式。
-- 上传与分析任务例外：失败时不会展示错误，而是回退为本地模拟分析并标记 `mode: "mock"`（见 5.8、5.9 与第 10 节）。
+- 页面不会白屏，拿不到的区块显示空态，不会混入示例内容。
+- 上传与分析失败会展示后端的 `message`，并保留重试按钮。
+- 顶栏右侧徽标可快速判断当前数据源状态。
 
 ### 8.2 推荐状态码
 
@@ -1074,7 +1106,7 @@ server {
 
 - 不要用 `200` 返回 `{ "error": ... }`——前端会把它当正常数据，导致字段缺失报错。
 - 不要返回 `204`（空响应）：`res.json()` 会抛错并触发回退。
-- 错误响应体里的 `message` 前端当前**不会展示**：上传失败与任务失败都会静默回退演示分析（见第 10 节）。保留该字段便于后端日志与后续前端改造。
+- 上传与分析任务失败时前端会展示 `message`；其余接口的 `message` 主要用于调试，不作为页面文案。
 
 ### 8.3 内容与合规
 
@@ -1113,10 +1145,11 @@ curl.exe -i "http://127.0.0.1:8080/api/events/phone-class"
 # 事件趋势
 curl.exe -i "http://127.0.0.1:8080/api/events/phone-class/trend?range=7d"
 
-# 预警 / 信源 / 简报
+# 预警 / 信源 / 简报 / 关键词
 curl.exe -i "http://127.0.0.1:8080/api/alerts"
 curl.exe -i "http://127.0.0.1:8080/api/sources"
 curl.exe -i "http://127.0.0.1:8080/api/reports"
+curl.exe -i "http://127.0.0.1:8080/api/keywords?range=24h"
 
 # 上传评论 CSV
 curl.exe -i -F "eventId=phone-class" -F "file=@frontend/docs/comments_sample.csv" "http://127.0.0.1:8080/api/analysis/comments"
@@ -1130,16 +1163,16 @@ curl.exe -i -X OPTIONS "http://127.0.0.1:8080/api/analysis/comments" -H "Origin:
 
 ### 9.3 验收清单
 
-- [ ] `config.js` 中 `USE_MOCK: false`，页面顶栏显示「实时数据」
-- [ ] 控制台没有 `[观澜] 实时接口不可用` 警告
-- [ ] 总览：指标数字与后端一致；切换 24h / 7d / 30d，图表与峰值、累计值同步变化
-- [ ] 事件列表：分类筛选、按热度/最新/风险排序、关键词搜索正常
-- [ ] 事件详情：标题、摘要、指标、AI 研判、时间线正常；未上传评论时显示锁定卡片
-- [ ] 上传示例 CSV：进度条推进；完成后显示「评论洞察已解锁」，刷新页面仍解锁（`localStorage`）
-- [ ] 解锁后详情页展示的是**后端真实评论**，不是演示评论
+- [ ] 页面顶栏显示「公开热榜」，未出现「接口异常」
+- [ ] 停止后端后刷新页面：只出现空态/错误提示，不出现任何示例内容
+- [ ] 总览：指标数字与后端一致；切换今日 / 近 7 日 / 近 30 日，图表与峰值、累计值同步变化；无数据时显示「数据积累中」
+- [ ] 事件列表：分类筛选（8 类）、按热度/最新/风险排序、关键词搜索正常
+- [ ] 事件详情：标题、分类、排名/热度、时间线正常；无评论时显示「暂无评论样本」
+- [ ] 上传示例 CSV：进度条推进；失败时展示后端 `message` 并保留重试按钮
+- [ ] 解锁后详情页展示的是**后端真实评论**，不是示例评论
 - [ ] 预警：三种等级、三种状态、指标展示正常；「去处置」能跳到对应事件
-- [ ] 数据与模型页：信源卡片、处理链路、能力矩阵正常
-- [ ] 简报页：归档列表可切换，复制 / 下载 Markdown 正常
+- [ ] 数据与信源页：信源卡片、处理链路、分析能力矩阵正常
+- [ ] 简报页：归档列表可切换，复制 / 下载 Markdown 正常；无归档时显示空态
 - [ ] 所有接口 JSON 解析无误（数字不是字符串、数组不是 `null`）
 - [ ] 中文无乱码；上传 GBK 编码 CSV 也能分析
 - [ ] 移动端（宽度 < 768px）侧栏抽屉、卡片布局正常
@@ -1148,27 +1181,31 @@ curl.exe -i -X OPTIONS "http://127.0.0.1:8080/api/analysis/comments" -H "Origin:
 
 ## 10. 当前前端与契约的已知差异
 
-以下问题属于前端侧待办，**后端无需为此调整接口**，但联调时可能造成误解，先在此记录：
+阶段一（v1.3.0）已完成的减法：
 
-| # | 现象 | 原因 / 位置 | 计划 |
+- 移除内置演示数据与全部 mock 回退：接口失败只显示空态或错误提示，页面不再混入示例内容。
+- 移除不可得指标：全网声量、扫描量、意见领袖、传播速度、健康度基线、24h 负面曲线、日均采集量、平均延迟、解析成功率；总览改为「监测声量 / 本次抓取条数」。
+- 事件分类对齐上游 8 类：科技 / 娱乐 / 社会 / 财经 / 体育 / 教育 / 健康 / 国际。
+- 信源配色改为「百度热搜 / 央视新闻」，移除小红书与新闻客户端。
+- 预警角标改为读取 `/api/alerts`；高频关键词改为 `/api/keywords`；情感分布统一标注「基于热榜标题的情绪估计」。
+
+仍属第二阶段（前端已有占位或本地实现）：
+
+| # | 项 | 当前状态 | 计划 |
 | --- | --- | --- | --- |
-| 1 | 顶栏预警角标始终按演示数据计算 | [`app.js` 的 `updateAlertBadges`](../frontend/assets/js/app.js) 读取 `MOCK.alerts` | 改为使用 `/api/alerts` 返回数据 |
-| 2 | 总览「高频关键词」不随接口变化 | [`app.js` 的 `dashboardPage`](../frontend/assets/js/app.js) 读 `MOCK.keywords` | 后续把关键词加入 overview 或单独接口 |
-| 3 | 总览情感图例使用固定比例 | [`app.js`](../frontend/assets/js/app.js) 中 `palette` 写死 | 改为 `overview` 的 `positive/neutral/negative` |
-| 4 | 简报「生成新简报」不会请求后端 | `runGeneration` 为纯前端模拟；`API.generateReport` 未被调用 | 待 R1 确定后接入 |
-| 5 | 解锁后不重新拉取事件 | 分析完成只写 `localStorage`，评论仍用进入页面时的响应 | 可接受；后端按 5.3 保证解锁后 `comments` 有数据 |
-| 6 | 上传失败与分析任务失败会静默降级为演示分析 | `api.uploadComments` 捕获上传异常后转 `simulateUpload`；`pollAnalysis` 在异常 / `failed` 超过 3 秒后转 `simulateAnalysis` | 当前会把后端 4xx/5xx 显示成「演示分析 + 成功」，联调时请观察控制台警告；前端待改为直接展示错误并保留重试 |
-| 7 | 预警状态不持久化到后端 | 只写 `localStorage`（`guanlan-alerts`） | 待 R2 |
+| 1 | 评论 CSV 导入与分析任务 | 页面与上传/轮询调用保留；后端未就绪时展示错误 | 第二阶段联调真实任务 |
+| 2 | AI 研判 | 后端返回 `ai` 时展示，否则显示「AI 研判待接入」 | 接入模型后填充 |
+| 3 | 简报生成 | 浏览器本地汇总，未调用 `POST /api/reports/generate` | 接入 R1 |
+| 4 | 简报本地生成不持久化 | 刷新后仅保留后端归档 | 后端保存 |
+| 5 | 预警状态 | 只写 `localStorage`，未回传后端 | 接入 R2 |
 
-> 这些差异不影响后端按本文档实现；前端会在联调前逐项修正并同步更新文档。
-
----
+> 这些差异不影响后端按本文档实现；前端会在第二阶段逐项接入并同步更新文档。
 
 ## 11. 附录
 
-### 11.1 演示数据参考
+### 11.1 数据参考
 
-- 事件、评论、预警、信源、简报的完整结构见 [`frontend/assets/js/data.js`](../frontend/assets/js/data.js)。
+- 字段完整定义见本文第 4 节；阶段一已移除内置演示数据（原 `data.js`），页面只使用后端返回值。
 - 评论 CSV 示例见 [`frontend/docs/comments_sample.csv`](../frontend/docs/comments_sample.csv)。
 - 界面截图见 `frontend/docs/*.png`。
 
@@ -1176,19 +1213,21 @@ curl.exe -i -X OPTIONS "http://127.0.0.1:8080/api/analysis/comments" -H "Origin:
 
 | 项 | 值 | 位置 |
 | --- | --- | --- |
-| 请求超时 | 6000 ms（报告生成 12000 ms，上传 60000 ms） | `config.js` / `api.js` |
+| 请求超时 | 8000 ms（上传 60000 ms） | `config.js` / `api.js` |
 | 轮询间隔 / 次数 | 700 ms × 120 次 | `api.js` |
 | 上传限制 | 10 MB / 100,000 行 | `app.js` |
 | `localStorage` 键 | `guanlan-alerts`（预警状态）、`guanlan-watch`（重点监测）、`guanlan-analysis`（评论解锁） | `app.js` |
-| 分类枚举 | 教育 / 文化 / 科技 / 社会 | `app.js` |
+| 分类枚举 | 科技 / 娱乐 / 社会 / 财经 / 体育 / 教育 / 健康 / 国际 | `app.js` |
 | 风险枚举 | 高 / 中 / 低 ↔ high / medium / low | `data.js` |
-| 立场枚举 | support / neutral / question | `data.js` |
-| 预警等级 | red / orange / yellow | `CSS` / `data.js` |
+| 立场枚举 | support / neutral / question | `app.js` |
+| 预警等级 | red / orange / yellow | `CSS` / `app.js` |
+| 信源配色 | weibo / douyin / baidu / zhihu / cctv / bili | `app.js` / `style.css` |
 
 ### 11.3 变更记录
 
 | 版本 | 日期 | 说明 |
 | --- | --- | --- |
+| v1.1 | 2026-12-06 | 阶段一：移除演示回退与不可得指标，新增 `/api/keywords`，更新字段必填性、信源配色与验收清单 |
 | v1.0 | 2026-12-06 | 首版：基于前端 v1.2.3 的实际依赖整理接口契约 |
 
 ---
