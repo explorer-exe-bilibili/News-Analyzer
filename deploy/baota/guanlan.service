@@ -1,0 +1,19 @@
+[Unit]
+Description=Guanlan News Analyzer Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www
+Group=www
+WorkingDirectory=/www/wwwroot/guanlan
+Environment=PLUGFOUNDRY_DATA_DIR=/www/wwwroot/guanlan/data
+ExecStart=/www/wwwroot/guanlan/News-Analyzer-server
+Restart=always
+RestartSec=3
+StandardOutput=append:/www/wwwroot/guanlan/data/logs/stdout.log
+StandardError=append:/www/wwwroot/guanlan/data/logs/stderr.log
+
+[Install]
+WantedBy=multi-user.target

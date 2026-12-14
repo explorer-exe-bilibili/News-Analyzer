@@ -12,22 +12,11 @@ namespace core {
     /**
      * @brief 用户数据目录；Windows 在 %LOCALAPPDATA% 下，Linux 在 ~ 下。
      *
-     * 环境变量 `PLUGFOUNDRY_DATA_DIR` 非空时会覆盖默认位置（见 getDataPath），
+     * 环境变量 `NEWS_ANALYZER_DATA_DIR`（兼容旧名 `PLUGFOUNDRY_DATA_DIR`）非空时会覆盖默认位置（见 getDataPath），
      * 自检模式（`--test-plugin`）与便携模式都靠它把日志/配置/插件目录隔离出去。
      * 旧变量 `PLUGIN_SHOT_DATA_DIR` 只作兼容回退（新变量优先）。
      */
     extern std::string dataPath;
-
-    /**
-     * @brief 数据目录迁移/回退的提示文本；空串 = 无需提示。
-     *
-     * getDataPath() 在日志系统初始化之前执行，迁移过程中的 WARN/INFO 只能先攒在
-     * 这里，由 main 在 Host::Logging::init() 之后按级别输出。
-     */
-    extern std::string dataPathNotice;
-
-    /** @brief dataPathNotice 是否应按 WARN 级别输出（迁移失败回退旧目录时为 true）。 */
-    extern bool dataPathNoticeIsWarning;
 
     /**
      * @brief 解析当前可执行文件路径并写入 appPath。

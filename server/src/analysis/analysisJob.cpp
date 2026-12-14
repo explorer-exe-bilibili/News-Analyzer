@@ -1,0 +1,75 @@
+#include "analysis/analysisJob.h"
+
+#include <algorithm>
+#include <string>
+
+namespace{
+
+constexpr int kMaxProgress=100;
+
+}  // namespace
+
+const char* analysisJob::statusText(jobStatus value){
+    switch(value){
+        case jobStatus::queued: return "queued";
+        case jobStatus::parsing: return "parsing";
+        case jobStatus::analyzing: return "analyzing";
+        case jobStatus::done: return "done";
+        case jobStatus::failed: return "failed";
+    }
+    return "queued";
+}
+
+nlohmann::json analysisJob::build() const{
+    nlohmann::json result;
+    result["jobId"]=id;
+    result["eventId"]=eventId;
+    result["status"]=statusText(status);
+    result["progress"]=progress;
+    if(!stage.empty()){ result["stage"]=stage; }
+    if(rowCount>0){ result["rowCount"]=rowCount; }
+    if(status==jobStatus::done){ result["sampleCount"]=sampleCount; }
+    if(status==jobStatus::failed){ result["message"]=message.empty()?"分析失败":message; }
+    return result;
+}
+
+const std::string& analysisJob::getId() const{ return id; }
+const std::string& analysisJob::getEventId() const{ return eventId; }
+const std::string& analysisJob::getBatchId() const{ return batchId; }
+jobStatus analysisJob::getStatus() const{ return status; }
+int analysisJob::getProgress() const{ return progress; }
+int analysisJob::getRowCount() const{ return rowCount; }
+void analysisJob::setRowCount(int count){ rowCount=count; }
+
+void analysisJob::init(const std::string& jobId,const std::string& targetEventId,
+                       const std::string& corpusBatchId,const std::string& sourceFileName){
+    id=jobId;
+    eventId=targetEventId;
+    batchId=corpusBatchId;
+    fileName=sourceFileName;
+    status=jobStatus::queued;
+    progress=0;
+    stage="排队中";
+    message.clear();
+    rowCount=0;
+    sampleCount=0;
+}
+
+void analysisJob::advance(jobStatus next,int nextProgress,const std::string& nextStage){
+    status=next;
+    progress=std::max(0,std::min(kMaxProgress,nextProgress));
+    stage=nextStage;
+}
+
+void analysisJob::finish(int validSamples){
+    status=jobStatus::done;
+    progress=kMaxProgress;
+    stage="生成评论洞察";
+    sampleCount=validSamples;
+    message.clear();
+}
+
+void analysisJob::fail(const std::string& reason){
+    status=jobStatus::failed;
+    message=reason.empty()?"分析失败":reason;
+}
