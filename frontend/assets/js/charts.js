@@ -57,6 +57,8 @@
     const negativeColor = opts.negativeColor || "#c4452c";
     const gid = `gl-grad-${++uid}`;
     const hasNegative = opts.negativeSeries === true && Array.isArray(data.negative) && data.negative.length === n;
+    const unit = opts.unit || "条";
+    const formatValue = (v) => `${Math.round(Number(v) || 0).toLocaleString("zh-CN")} ${unit}`;
     const values = hasNegative ? data.total.concat(data.negative) : data.total;
     const max = niceMax(Math.max(...values) * 1.08);
 
@@ -156,8 +158,8 @@
       }
       tip.innerHTML = `
         <span class="tt-label">${data.labels[idx]}</span>
-        <span class="tt-row"><i style="background:${totalColor}"></i>${opts.totalName || "监测声量"}<b>${data.total[idx]} 万</b></span>
-        ${hasNegative ? `<span class="tt-row"><i style="background:${negativeColor}"></i>${opts.negativeName || "负面声量"}<b>${data.negative[idx]} 万</b></span>` : ""}`;
+        <span class="tt-row"><i style="background:${totalColor}"></i>${opts.totalName || "监测声量"}<b>${formatValue(data.total[idx])}</b></span>
+        ${hasNegative ? `<span class="tt-row"><i style="background:${negativeColor}"></i>${opts.negativeName || "负面声量"}<b>${formatValue(data.negative[idx])}</b></span>` : ""}`;
       tip.hidden = false;
       const scale = canvas.getBoundingClientRect().width / width;
       const px = x * scale;

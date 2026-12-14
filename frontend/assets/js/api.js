@@ -11,10 +11,11 @@
   let lastError = "";
 
   class ApiError extends Error {
-    constructor(message, status) {
+    constructor(message, status, data) {
       super(message);
       this.name = "ApiError";
       this.status = status || 0;
+      this.data = data || null;
     }
   }
 
@@ -75,8 +76,9 @@
 
     if (!res.ok) {
       const message = body && body.message ? body.message : `接口请求失败（HTTP ${res.status}）`;
-      setMode("offline", message);
-      throw new ApiError(message, res.status);
+      if (res.status >= 500) setMode("offline", message);
+      else setMode("live");
+      throw new ApiError(message, res.status, body);
     }
 
     setMode("live");
@@ -122,6 +124,14 @@
 
     reports() {
       return request(CFG.ENDPOINTS.reports);
+    },
+
+    refreshHotNews() {
+      return request(CFG.ENDPOINTS.hotNewsRefresh, { method: "POST" });
+    },
+
+    hotNewsStatus() {
+      return request(CFG.ENDPOINTS.hotNewsStatus);
     },
 
     /* ---------- 评论 CSV 上传与异步分析（第二阶段联调，当前不模拟） ---------- */

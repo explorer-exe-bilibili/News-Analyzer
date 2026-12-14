@@ -59,8 +59,8 @@ http://127.0.0.1:8080
 | 页面 | 路由 | 能演示什么 |
 | --- | --- | --- |
 | 态势总览 | `#/dashboard` | 监测声量、24h/7d/30d 声量走势、**真实公开案例**、标题情感估计、热点榜、信源分布、关键词 |
-| 热点事件 | `#/events` | 8 类分类筛选、按热度/最新/风险排序、关键词搜索、**高风险醒目标识**、事件卡片 |
-| 事件详情 | `#/events/phone-class` | 声量走势与关键节点、AI 研判（接入后）、议题演化；评论洞察需导入评论样本后解锁 |
+| 热点事件 | `#/events` | 8 类分类筛选、按排名/最新/风险排序、关键词搜索、**高风险醒目标识**、事件卡片、触发热榜刷新 |
+| 事件详情 | `#/events/phone-class` | 在榜走势与关键节点、AI 研判（接入后）、议题演化；评论洞察需导入评论样本后解锁 |
 | 预警中心 | `#/alerts` | 红/橙/黄三级预警、状态流转（待处置 → 观察中 → 已关闭）、预警规则配置弹窗 |
 | 舆情简报 | `#/reports` | 简报归档、简报预览、生成流程、复制 / 下载 Markdown / 打印 |
 | 数据导入 | `#/import` | 选择事件、拖拽上传评论 CSV、字段校验与预览、上传/分析进度条、已导入数据管理（第二阶段联调） |
@@ -171,7 +171,9 @@ window.GUANLAN_CONFIG = {
 | GET | `/api/overview?range=24h` | 总览指标 + 趋势 |
 | GET | `/api/events` | 事件数组 |
 | GET | `/api/events/:id` | 单个事件（可含 `comments`、`trend`、`related`） |
-| GET | `/api/events/:id/trend?range=7d` | 单个事件的趋势 |
+| GET | `/api/events/:id/trend?range=7d` | 单个事件的趋势（在榜次数） |
+| POST | `/api/hotnews/refresh` | 触发热榜刷新，返回 `{ status: "accepted" }` |
+| GET | `/api/hotnews` | 刷新状态 `{ updatedAt, refreshing, cooldown, platforms }` |
 | GET | `/api/keywords?range=24h` | 高频关键词数组 |
 | GET | `/api/alerts` | 预警数组 |
 | GET | `/api/sources` | `{ sources, pipeline, models, lastSync? }` |

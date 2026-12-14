@@ -9,9 +9,9 @@ window.GUANLAN_CONFIG = {
 
   /* 请替换为你们小组的真实信息，会显示在「关于观澜」中 */
   TEAM: {
-    college: "人文学院",
+    college: "人工智能专业",
     members: "2 人小组 · 前端 / 后端",
-    course: "专业导论实践",
+    course: "AI+专业大作业",
     teacher: "任课教师",
     contactEmail: "guanlan.project@example.com",
   },
@@ -27,6 +27,8 @@ window.GUANLAN_CONFIG = {
     generateReport: "/api/reports/generate",
     sources: "/api/sources",
     hotTopics: "/api/hot-topics",
+    hotNewsStatus: "/api/hotnews",
+    hotNewsRefresh: "/api/hotnews/refresh",
     uploadComments: "/api/analysis/comments",
     analysisJob: (id) => `/api/analysis/jobs/${encodeURIComponent(id)}`,
   },

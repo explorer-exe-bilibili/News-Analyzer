@@ -506,7 +506,7 @@
     view.classList.remove("page-enter");
     void view.offsetWidth;
     view.classList.add("page-enter");
-    document.title = page.title || "观澜 GUANLAN · 舆情态势洞察";
+    document.title = page.title || "观澜 GUANLAN · 新闻热点分析";
     if (page.mount) page.mount();
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     setAlertBadges(state.alertsCache);
@@ -669,14 +669,14 @@
     const trendBody = trend
       ? `
       <div class="trend-meta">
-        <span>峰值 <b id="trend-peak">${Number(trendPeak).toFixed(1)} 万</b> · <span id="trend-peak-time">${esc(trend.labels[peakIndex] || "—")}</span></span>
-        <span>累计 <b id="trend-sum">${Number(trendSum).toFixed(1)} 万</b></span>
+        <span>峰值 <b id="trend-peak">${Math.round(trendPeak)} 条</b> · <span id="trend-peak-time">${esc(trend.labels[peakIndex] || "—")}</span></span>
+        <span>累计 <b id="trend-sum">${Math.round(trendSum)} 条</b></span>
         <span class="peak-note"><i></i>仅展示监测声量</span>
       </div>
       <div id="trend-chart" class="trend-chart"></div>
       <div class="chart-legend">
         <span><i style="background:#1f6f6b"></i>监测声量</span>
-        <span style="margin-left:auto">单位：万条</span>
+        <span style="margin-left:auto">单位：条</span>
       </div>`
       : emptyBlock("暂无趋势数据", overviewError ? overviewError.message : "后端尚未返回该时间范围的趋势数据");
 
@@ -844,6 +844,7 @@
           Charts.lineChart($("#trend-chart"), trend, {
             height: 306,
             totalName: "监测声量",
+            unit: "条",
             ariaLabel: "监测声量走势图",
           });
         }
@@ -879,6 +880,7 @@
               Charts.lineChart(chart, nextTrend, {
                 height: 306,
                 totalName: "监测声量",
+                unit: "条",
                 ariaLabel: "监测声量走势图",
               });
               const peakIndexNext = isNum(nextTrend.peakIndex) && nextTrend.labels[nextTrend.peakIndex] != null
@@ -886,9 +888,9 @@
                 : nextTrend.total.indexOf(Math.max(...nextTrend.total));
               const peak = isNum(nextTrend.peak) ? nextTrend.peak : Math.max(...nextTrend.total);
               const sum = isNum(nextTrend.sum) ? nextTrend.sum : nextTrend.total.reduce((a, b) => a + b, 0);
-              if ($("#trend-peak")) $("#trend-peak").textContent = `${Number(peak).toFixed(1)} 万`;
+              if ($("#trend-peak")) $("#trend-peak").textContent = `${Math.round(peak)} 条`;
               if ($("#trend-peak-time")) $("#trend-peak-time").textContent = nextTrend.labels[peakIndexNext] || "—";
-              if ($("#trend-sum")) $("#trend-sum").textContent = `${Number(sum).toFixed(1)} 万`;
+              if ($("#trend-sum")) $("#trend-sum").textContent = `${Math.round(sum)} 条`;
             } catch (error) {
               state.range = previous;
               $$("[data-range]", view).forEach((b) => b.classList.toggle("active", b.dataset.range === previous));
@@ -962,7 +964,7 @@
         <div class="events-tools">
           <span class="select-wrap">
             <select id="event-sort" aria-label="排序方式">
-              <option value="heat" ${state.eventSort === "heat" ? "selected" : ""}>按热度</option>
+              <option value="heat" ${state.eventSort === "heat" ? "selected" : ""}>按排名</option>
               <option value="latest" ${state.eventSort === "latest" ? "selected" : ""}>按最新</option>
               <option value="risk" ${state.eventSort === "risk" ? "selected" : ""}>按风险</option>
             </select>
@@ -1025,13 +1027,21 @@
           refreshBtn.disabled = true;
           refreshBtn.innerHTML = `${icon("refresh")}刷新中…`;
           try {
+            await API.refreshHotNews();
+            for (let i = 0; i < 30; i++) {
+              await new Promise((resolve) => setTimeout(resolve, 2000));
+              const st = await API.hotNewsStatus();
+              if (!st.refreshing) break;
+            }
             const next = await API.events();
             state.eventsCache = Array.isArray(next) ? next : [];
             setEventCount(state.eventsCache.length);
             paint();
             toast(`已刷新，共 ${state.eventsCache.length} 个事件`, { title: "同步完成" });
           } catch (error) {
-            toast(error.message || "事件列表刷新失败", { type: "error", title: "刷新失败" });
+            if (error.status === 409) toast("已有刷新任务进行中，请稍候");
+            else if (error.status === 429) toast(`刷新过于频繁，请 ${error.data?.retryAfter || 60} 秒后重试`);
+            else toast(error.message || "事件列表刷新失败", { type: "error", title: "刷新失败" });
           } finally {
             refreshBtn.disabled = false;
             refreshBtn.innerHTML = `${icon("refresh")}刷新`;
@@ -1073,7 +1083,7 @@
   }
 
   function eventResultsHTML(list, total) {
-    const sortLabel = { heat: "按热度", latest: "按最新", risk: "按风险" }[state.eventSort];
+    const sortLabel = { heat: "按排名", latest: "按最新", risk: "按风险" }[state.eventSort];
     const line = `<div class="result-line">
       <span>共 <b>${list.length}</b> 个事件${state.eventCategory !== "全部" ? ` · ${state.eventCategory}` : ""}${state.eventQuery ? ` · 搜索“${esc(state.eventQuery)}”` : ""}</span>
       <span>${sortLabel} · 数据更新于 ${latestHour()} · 每小时整点同步</span>
@@ -1175,7 +1185,9 @@
     const hasStance = Boolean(stance && isNum(stance.support) && isNum(stance.neutral) && isNum(stance.question));
     const watched = state.watch.includes(event.id);
     const analysis = analysisFor(event.id);
-    const unlocked = Boolean(analysis);
+    const serverCorpus = event.corpus && isNum(event.corpus.count) ? event.corpus.count : 0;
+    const serverComments = Array.isArray(event.comments) ? event.comments.length : 0;
+    const unlocked = Boolean(analysis) || serverCorpus > 0 || serverComments > 0;
     const ai = event.ai || null;
     const aiInsights = ai && Array.isArray(ai.insights) ? ai.insights : [];
     const aiSuggestions = ai && Array.isArray(ai.suggestions) ? ai.suggestions : [];
@@ -1196,18 +1208,19 @@
     if (sources.length) metaItems.push(`<span>${icon("globe")}覆盖 ${sources.length} 个平台</span>`);
     if (event.category) metaItems.push(`<span>${icon("target")}${esc(event.category)}议题</span>`);
 
-    const sampleNote = analysis && isNum(analysis.sampleCount) ? `${fmtNum(analysis.sampleCount)} 条样本` : "样本量：暂无";
+    const sampleCount = analysis && isNum(analysis.sampleCount) ? analysis.sampleCount : serverCorpus;
+    const sampleNote = sampleCount ? `${fmtNum(sampleCount)} 条样本` : "样本量：暂无";
 
     const trendBody = trend
       ? `<div class="trend-meta">
-          <span>峰值 <b id="detail-peak">${Number(peak).toFixed(1)} 万</b> · <span id="detail-peak-time">${esc(trend.labels[peakIndex] || "—")}</span></span>
-          <span>累计 <b id="detail-sum">${Number(sum).toFixed(1)} 万</b></span>
-          <span class="peak-note"><i></i>仅展示监测声量</span>
+          <span>峰值 <b id="detail-peak">${Math.round(peak)} 次</b> · <span id="detail-peak-time">${esc(trend.labels[peakIndex] || "—")}</span></span>
+          <span>累计 <b id="detail-sum">${Math.round(sum)} 次</b></span>
+          <span class="peak-note"><i></i>仅统计在榜次数</span>
         </div>
         <div id="detail-trend"></div>
         <div class="chart-legend">
-          <span><i style="background:#1f6f6b"></i>监测声量</span>
-          <span style="margin-left:auto">单位：万条</span>
+          <span><i style="background:#1f6f6b"></i>在榜次数</span>
+          <span style="margin-left:auto">单位：次</span>
         </div>`
       : emptyBlock("暂无趋势数据", "后端尚未返回该事件的趋势数据。");
 
@@ -1293,7 +1306,7 @@
         <div class="detail-tags">
           ${event.category ? `<span class="pill pill-cat">${esc(event.category)}</span>` : ""}
           ${event.risk ? `<span class="risk-badge ${esc(event.riskLevel || "")}"><i></i>${esc(riskLabel(event.risk))}</span>` : ""}
-          <span class="verified">${icon("info")}${unlocked ? `已导入评论样本${analysis && isNum(analysis.sampleCount) ? ` · ${fmtNum(analysis.sampleCount)} 条` : ""}` : "公开热榜事件 · 评论样本待导入"}</span>
+          <span class="verified">${icon("info")}${unlocked ? `已导入评论样本${sampleCount ? ` · ${fmtNum(sampleCount)} 条` : ""}` : "公开热榜事件 · 评论样本待导入"}</span>
         </div>
         <h1>${esc(event.title)}</h1>
         ${event.summary ? `<p class="detail-lede">${esc(event.summary)}</p>` : ""}
@@ -1310,8 +1323,8 @@
           <section class="card detail-chart-card">
             <div class="card-head">
               <div>
-                <div class="eyebrow">Monitored Volume</div>
-                <h2>声量走势与关键节点</h2>
+                <div class="eyebrow">Appearance Count</div>
+                <h2>在榜走势与关键节点</h2>
               </div>
               ${
                 trend
@@ -1328,7 +1341,7 @@
 
           ${unlocked ? "" : lockedInsightHTML(event)}
           <div id="comment-insight" class="${unlocked ? "" : "is-hidden"}">
-          ${unlocked ? analysisStatusHTML(analysis) : ""}
+          ${unlocked && analysis ? analysisStatusHTML(analysis) : ""}
           <section class="card structure-card">
             <div class="card-head">
               <div>
@@ -1435,9 +1448,9 @@
                 : next.total.indexOf(Math.max(...next.total));
               const nextPeak = isNum(next.peak) ? next.peak : Math.max(...next.total);
               const nextSum = isNum(next.sum) ? next.sum : next.total.reduce((a, b) => a + b, 0);
-              if ($("#detail-peak")) $("#detail-peak").textContent = `${Number(nextPeak).toFixed(1)} 万`;
+              if ($("#detail-peak")) $("#detail-peak").textContent = `${Math.round(nextPeak)} 次`;
               if ($("#detail-peak-time")) $("#detail-peak-time").textContent = next.labels[nextPeakIndex] || "—";
-              if ($("#detail-sum")) $("#detail-sum").textContent = `${Number(nextSum).toFixed(1)} 万`;
+              if ($("#detail-sum")) $("#detail-sum").textContent = `${Math.round(nextSum)} 次`;
             } catch (error) {
               toast(error.message || "趋势数据加载失败", { type: "error", title: "加载失败" });
             }
@@ -1552,9 +1565,10 @@
     ].filter((m) => !compact || m.label !== "回落");
     Charts.lineChart($("#detail-trend"), trend, {
       height: 300,
-      totalName: "监测声量",
+      totalName: "在榜次数",
+      unit: "次",
       markers,
-      ariaLabel: "事件声量走势图",
+      ariaLabel: "事件在榜走势图",
     });
   }
 
@@ -2063,7 +2077,7 @@
   function runGeneration(modal, close, range) {
     const steps = [
       ["汇总热榜数据", "读取当前时间范围内的公开热榜条目"],
-      ["整理重点事件", "按热度/排名整理重点事件与分类"],
+      ["整理重点事件", "按排名整理重点事件与分类"],
       ["核对指标口径", "汇总监测声量、标题情感估计与预警"],
       ["排版简报初稿", "生成可复制、可下载的简报文本"],
     ];
@@ -2866,13 +2880,13 @@
       ariaLabel: "关于观澜",
       body: `<div class="about-hero">
         <span class="brand-seal">观</span>
-        <div><h2>观澜 GUANLAN</h2><p>面向人文社科的网络热点观察工具</p></div>
+        <div><h2>观澜 GUANLAN</h2><p>面向新闻热点分析的前端平台</p></div>
       </div>
       <div class="about-grid">
-        <div><span>项目方向</span><b>公开数据 + 人文社科观察</b></div>
+        <div><span>项目方向</span><b>公开数据 + AI 分析</b></div>
         <div><span>小组构成</span><b>${esc(team.members || "2 人小组")}</b></div>
-        <div><span>所属学院</span><b>${esc(team.college || "人文学院")}</b></div>
-        <div><span>课程 / 版本</span><b>${esc(team.course || "专业导论实践")} · v${esc(CFG.APP_VERSION || "1.0")}</b></div>
+        <div><span>所属学院</span><b>${esc(team.college || "人工智能专业")}</b></div>
+        <div><span>课程 / 版本</span><b>${esc(team.course || "AI+专业大作业")} · v${esc(CFG.APP_VERSION || "1.0")}</b></div>
       </div>
       <p class="about-desc">观澜把公开热榜整理成可追踪的事件列表与可复核的简报，帮助研究者观察议题出现、扩散与回落。系统只呈现拿得到的数据：拿不到的内容显示为空态，不做推断性补全。</p>
       <div class="about-project-list">
@@ -2888,7 +2902,7 @@
       <div class="about-tech">
         <span>HTML5</span><span>CSS3</span><span>Vanilla JS</span><span>SVG Charts</span><span>Hash Router</span><span>JSON API</span><span>CSV Upload</span>
       </div>
-      <p class="about-desc" style="font-size:10px;color:var(--muted-2);margin-top:12px">${esc(team.college || "人文学院")} · ${esc(team.course || "专业导论实践")}小组作业。平台名称、团队信息与接口地址可在配置文件中修改。</p>
+      <p class="about-desc" style="font-size:10px;color:var(--muted-2);margin-top:12px">${esc(team.college || "人工智能专业")} · ${esc(team.course || "AI+专业大作业")}小组作业。平台名称、团队信息与接口地址可在配置文件中修改。</p>
       <div class="modal-actions"><button class="btn btn-primary" type="button" data-ok>知道了</button></div>`,
       onMount(modal, close) {
         $("[data-ok]", modal).addEventListener("click", close);
