@@ -18,7 +18,7 @@ if not defined VSINSTALL (
 )
 call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat" >nul
 pushd "%ROOT%\server"
-cmake --preset release || goto :fail
+cmake --preset release --fresh || goto :fail
 cmake --build build\Windows --config Release || goto :fail
 popd
 echo [OK] Build finished.

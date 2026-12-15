@@ -38,10 +38,13 @@ public:
 
     /**
      * @brief 热榜出现一条标题：命中已有事件则更新（updated），否则新建（created）。
+     * @param content 热榜正文（可空）；入库前折叠空白并按 UTF-8 字符截断为摘要。
+     * @param url 原文链接（可空）；source 上游来源标记（可空）。摘要/链接/来源仅在事件里为空时补。
      * @param[out] eventId 命中的事件 id（新建时为新 id）。
      */
     ingestResult ingest(const std::string& rawTitle, const std::string& platform, int rank,
-                        const std::string& time, std::string& eventId);
+                        const std::string& time, const std::string& content, const std::string& url,
+                        const std::string& source, std::string& eventId);
 
     /** @brief 事件数组（已 build）；withinDays <= 0 表示全部。排序交给调用方。 */
     nlohmann::json list(int withinDays) const;

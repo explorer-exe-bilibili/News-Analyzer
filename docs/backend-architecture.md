@@ -139,7 +139,7 @@ POST /api/analysis/comments (multipart)
 | --- | --- | --- | --- |
 | `config.json` | 版本 + 配置项数组 | 部署脚本 / 手工修改 | 缺失键在内存按默认值补齐，不自动写回 |
 | `hotnews.json` | 各平台最新条目 + `history` 历史点 | 热榜线程 | 临时文件 + `rename` |
-| `events.json` | 事件库（别名、平台、排名历史、语料批次） | 热榜线程 / 退出时 | 临时文件 + `rename` |
+| `events.json` | 事件库（别名、平台、排名历史、语料批次，以及可选的摘要、原文链接、上游来源） | 热榜线程 / 退出时 | 临时文件 + `rename` |
 | `duplicates.log` | 相似度 0.60~0.90 的待确认记录（TSV） | 热榜线程 | 追加写 |
 | `corpus/<eventId>/<platform>.jsonl` | 评论，一行一条，只追加 | 分析线程 | `append` + `flush` |
 | `uploads/<jobId>.csv` | 上传的原始文件 | 上传请求 | 直接写 |
@@ -177,13 +177,18 @@ POST /api/analysis/comments (multipart)
       "firstSeen": "2026-12-13 21:10:00",
       "lastSeen": "2026-12-14 16:30:00",
       "rankHistory": [ { "time": "2026-12-14 16:30:00", "platform": "weibo", "rank": 3 } ],
-      "corpusIds": ["b_job_20261214_001"]
+      "corpusIds": ["b_job_20261214_001"],
+      "summary": "多所高校试点“无手机课堂”，……",
+      "url": "https://example.com/news/123",
+      "source": "weibo"
     }
   ]
 }
 ```
 
 `firstSeen` / `lastSeen` 在 `events.json` 中保存原始时间戳（`YYYY-MM-DD HH:MM:SS`）；接口输出时 `buildCard` 会把 `firstSeen` 转成展示文本（`今天 HH:mm` / `昨天 HH:mm` / `M月D日 HH:mm`），`lastSeen` 则用于计算相对时间 `time`。
+
+`summary` / `url` / `source` 来自热榜条目的 `content` / `url` / `source`，均为可选字段：`content` 经折叠空白并按 UTF-8 字符边界截断为约 160 字后写入 `summary`；合并进已有事件时只在字段为空时补齐，不覆盖已有值。旧版 `events.json` 缺少这些字段时按空串加载，接口省略无值字段（`source` 仅落盘、不对外输出）。
 
 ### 5.3 语料 JSONL
 

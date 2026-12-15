@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <climits>
+#include <cmath>
 #include <cstdio>
 #include <ctime>
 #include <iomanip>
@@ -14,6 +15,7 @@
 #include "api/manager.h"
 #include "event/eventManager.h"
 #include "util/titleAnalyzer.h"
+#include "util/titleMatcher.h"
 
 namespace builder{
 namespace{
@@ -101,6 +103,176 @@ api::fileApi* fileStore(){
 
 struct rankEntry{ int rank; nlohmann::json value; };
 
+/** @brief 关联事件权重与阈值：关键词 Jaccard 相似度 0.65 + 标题 2-gram Jaccard 相似度 0.35。 */
+constexpr double kRelatedKeywordWeight=0.65;
+constexpr double kRelatedTitleWeight=0.35;
+constexpr double kRelatedMinScore=0.12;       // 综合分低于此值不认为是关联事件
+constexpr double kRelatedTitleOnly=0.34;      // 无共享关键词时，标题相似度需达到此值
+constexpr std::size_t kRelatedLimit=2;        // 详情最多返回 2 个关联事件 id
+
+std::string textField(const nlohmann::json& object,const char* key){
+    const auto value=object.find(key);
+    return (value!=object.end() && value->is_string())?value->get<std::string>():std::string();
+}
+
+/** @brief 时间戳相对今天本地日期零点的整数天数差：0 今天、-1 昨天、-2 前天。 */
+int dayOffsetFromToday(std::time_t stamp){
+    const std::time_t now=std::time(nullptr);
+    std::tm stampDay{};
+    std::tm nowDay{};
+#ifdef _WIN32
+    localtime_s(&stampDay,&stamp);
+    localtime_s(&nowDay,&now);
+#else
+    localtime_r(&stamp,&stampDay);
+    localtime_r(&now,&nowDay);
+#endif
+    stampDay.tm_hour=stampDay.tm_min=stampDay.tm_sec=0;
+    nowDay.tm_hour=nowDay.tm_min=nowDay.tm_sec=0;
+    stampDay.tm_isdst=-1;
+    nowDay.tm_isdst=-1;
+    const double seconds=std::difftime(std::mktime(&stampDay),std::mktime(&nowDay));
+    return static_cast<int>(std::llround(seconds/86400.0));
+}
+
+std::string hourMinute(std::time_t stamp){
+    std::tm tm{};
+#ifdef _WIN32
+    localtime_s(&tm,&stamp);
+#else
+    localtime_r(&stamp,&tm);
+#endif
+    char buffer[8]={};
+    std::snprintf(buffer,sizeof(buffer),"%02d:%02d",tm.tm_hour,tm.tm_min);
+    return std::string(buffer);
+}
+
+/**
+ * @brief 由 rankHistory（及事件 platforms 兜底）生成议题演化节点，按时间升序。
+ * 规则：最早一条=首发；rank 最小（名次最高）的一条=峰值（与首发同条不重复）；
+ *      后续首次出现的新平台=扩散；最后一条若未被前面节点占用则标为回落（名次较此前最佳下滑）或最新。
+ *       同一条历史记录只生成一个节点，优先级 首发 > 峰值 > 扩散 > 最新/回落。
+ */
+nlohmann::json buildTimeline(const nlohmann::json& item){
+    struct point{ std::time_t stamp; std::string platform; int rank; };
+    std::vector<point> points;
+    if(const auto history=item.find("rankHistory"); history!=item.end() && history->is_array()){
+        for(const auto& entry:*history){
+            if(!entry.is_object()){ continue; }
+            const std::time_t stamp=parseTime(entry.value("time",std::string()));
+            if(stamp<=0){ continue; }
+            points.push_back({stamp,entry.value("platform",std::string()),entry.value("rank",0)});
+        }
+    }
+    std::stable_sort(points.begin(),points.end(),[](const point& left,const point& right){
+        return left.stamp<right.stamp;
+    });
+
+    std::string fallbackPlatform;
+    if(const auto platforms=item.find("platforms"); platforms!=item.end() && platforms->is_array() && !platforms->empty() &&
+       platforms->front().is_string()){
+        fallbackPlatform=platforms->front().get<std::string>();
+    }
+    // 旧事件可能没有 rankHistory：用 firstSeen + platforms 兜底出至少一个首发节点。
+    if(points.empty()){
+        const std::time_t first=parseTime(textField(item,"firstSeen"));
+        if(first>0){ points.push_back({first,fallbackPlatform,0}); }
+    }
+    if(points.empty()){ return nlohmann::json::array(); }
+    for(auto& entry:points){ if(entry.platform.empty()){ entry.platform=fallbackPlatform; } }
+
+    const std::size_t count=points.size();
+    std::vector<std::string> labels(count);
+    labels[0]="首发";
+
+    // 峰值：rank 最小（数字越小名次越高）的第一条有效记录
+    std::size_t peakIndex=count;
+    int bestRank=0;
+    for(std::size_t i=0;i<count;++i){
+        if(points[i].rank<=0){ continue; }
+        if(peakIndex==count || points[i].rank<bestRank){ peakIndex=i; bestRank=points[i].rank; }
+    }
+    if(peakIndex<count && peakIndex!=0){ labels[peakIndex]="峰值"; }
+
+    // 扩散：从第二条起，首次出现的新平台
+    std::vector<std::string> seenPlatforms;
+    if(!points[0].platform.empty()){ seenPlatforms.push_back(points[0].platform); }
+    for(std::size_t i=1;i<count;++i){
+        const std::string& platform=points[i].platform;
+        if(platform.empty()){ continue; }
+        if(std::find(seenPlatforms.begin(),seenPlatforms.end(),platform)==seenPlatforms.end()){
+            if(labels[i].empty()){ labels[i]="扩散"; }
+            seenPlatforms.push_back(platform);
+        }
+    }
+
+    // 最新 / 回落：最后一条若已被首发/峰值/扩散占用，则不重复生成
+    if(count>1 && labels[count-1].empty()){
+        int priorBest=0;
+        for(std::size_t i=0;i+1<count;++i){
+            if(points[i].rank>0 && (priorBest==0 || points[i].rank<priorBest)){ priorBest=points[i].rank; }
+        }
+        labels[count-1]=(points[count-1].rank>0 && priorBest>0 && points[count-1].rank>priorBest)?"回落":"最新";
+    }
+
+    nlohmann::json timeline=nlohmann::json::array();
+    for(std::size_t i=0;i<count;++i){
+        if(labels[i].empty()){ continue; }
+        std::string platform=platformDisplay(points[i].platform);
+        if(platform.empty()){ platform="热榜"; }
+        std::string desc=platform;
+        if(points[i].rank>0){ desc+=" · 排名 #"+std::to_string(points[i].rank); }
+        timeline.push_back(nlohmann::json{{ "day",dayOffsetFromToday(points[i].stamp) },
+                                          { "time",hourMinute(points[i].stamp) },
+                                          { "label",labels[i] },
+                                          { "desc",desc }});
+    }
+    return timeline;
+}
+
+/**
+ * @brief 关联事件：与其它事件比较关键词集合 Jaccard 相似度（共享词数 / 并集大小）与标题 2-gram 相似度，
+ *        加权得分降序取前 2 个；同分按 id 升序保证稳定。至少共享一个关键词，或标题足够相似才入选。
+ */
+nlohmann::json buildRelated(const nlohmann::json& current){
+    struct candidate{ double score; std::string id; };
+    nlohmann::json related=nlohmann::json::array();
+    const std::string selfId=textField(current,"id");
+    const std::string title=textField(current,"title");
+    if(selfId.empty() || title.empty()){ return related; }
+
+    const std::vector<std::string> ownKeywords=analysis::titleAnalyzer::analyze(title).keywords;
+    const nlohmann::json all=eventManager::getInstance().list(0);
+    if(!all.is_array()){ return related; }
+
+    std::vector<candidate> candidates;
+    for(const auto& other:all){
+        if(!other.is_object()){ continue; }
+        const std::string otherId=textField(other,"id");
+        if(otherId.empty() || otherId==selfId){ continue; }
+        const std::string otherTitle=textField(other,"title");
+        if(otherTitle.empty()){ continue; }
+        const std::vector<std::string> otherKeywords=analysis::titleAnalyzer::analyze(otherTitle).keywords;
+        int common=0;
+        for(const auto& word:ownKeywords){
+            if(std::find(otherKeywords.begin(),otherKeywords.end(),word)!=otherKeywords.end()){ ++common; }
+        }
+        const std::size_t unionSize=ownKeywords.size()+otherKeywords.size()-static_cast<std::size_t>(common);
+        const double keywordScore=(common>0 && unionSize>0)?static_cast<double>(common)/static_cast<double>(unionSize):0.0;
+        const double titleScore=matcher::similarity(title,otherTitle);
+        if(common==0 && titleScore<kRelatedTitleOnly){ continue; }
+        const double score=kRelatedKeywordWeight*keywordScore+kRelatedTitleWeight*titleScore;
+        if(score<kRelatedMinScore){ continue; }
+        candidates.push_back({score,otherId});
+    }
+    std::sort(candidates.begin(),candidates.end(),[](const candidate& left,const candidate& right){
+        if(left.score!=right.score){ return left.score>right.score; }
+        return left.id<right.id;
+    });
+    for(std::size_t i=0;i<candidates.size() && i<kRelatedLimit;++i){ related.push_back(candidates[i].id); }
+    return related;
+}
+
 }  // namespace
 
 eventsBuilder& eventsBuilder::getInstance(){
@@ -155,6 +327,12 @@ nlohmann::json eventsBuilder::buildCard(const nlohmann::json& item)const{
     if(!lastSeen.empty()){ card["time"]=relativeText(lastSeen); }
     if(!firstSeen.empty()){ card["firstSeen"]=firstSeenText(firstSeen); }
 
+    // 摘要与原文链接来自热榜条目；没有来源正文/链接的事件不带这两个字段。
+    const std::string summary=textField(item,"summary");
+    if(!summary.empty()){ card["summary"]=summary; }
+    const std::string url=textField(item,"url");
+    if(!url.empty()){ card["url"]=url; }
+
     if(api::fileApi* files=fileStore()){
         const nlohmann::json stats=files->stats(card.value("id",std::string()));
         if(stats.is_object() && !stats.empty()){
@@ -190,6 +368,9 @@ nlohmann::json eventsBuilder::buildDetail(const std::string& eventId)const{
     if(eventManager::getInstance().find(eventId,item)!=ReturnStatus::ok){ return nlohmann::json(); }
     nlohmann::json card=buildCard(item);
     card["comments"]=buildComments(eventId);
+    // 议题演化与关联事件只进详情，不进列表。
+    card["timeline"]=buildTimeline(item);
+    card["related"]=buildRelated(item);
 
     // 有语料时按评论聚合情感与立场，前端沿用现有渲染（缺字段显示空态）。
     if(card["comments"].is_array() && !card["comments"].empty()){

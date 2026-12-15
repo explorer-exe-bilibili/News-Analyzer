@@ -24,6 +24,9 @@ nlohmann::json event::build() const{
     result["lastSeen"]=lastSeen;
     result["rankHistory"]=rankHistory.is_array()?rankHistory:nlohmann::json::array();
     result["corpusIds"]=corpusIds;
+    if(!summary.empty()){ result["summary"]=summary; }
+    if(!url.empty()){ result["url"]=url; }
+    if(!source.empty()){ result["source"]=source; }
     return result;
 }
 
@@ -45,6 +48,9 @@ event event::fromJson(const nlohmann::json& item){
     }
     const auto history=item.find("rankHistory");
     result.rankHistory=(history!=item.end() && history->is_array())?*history:nlohmann::json::array();
+    if(const auto value=item.find("summary"); value!=item.end() && value->is_string()){ result.summary=value->get<std::string>(); }
+    if(const auto value=item.find("url"); value!=item.end() && value->is_string()){ result.url=value->get<std::string>(); }
+    if(const auto value=item.find("source"); value!=item.end() && value->is_string()){ result.source=value->get<std::string>(); }
     if(result.aliases.empty() && !result.title.empty()){ result.aliases.push_back(result.title); }
     return result;
 }
@@ -81,12 +87,19 @@ bool event::hasAlias(const std::string& rawTitle) const{
     return std::find(aliases.begin(),aliases.end(),rawTitle)!=aliases.end();
 }
 
+void event::fillMetadata(const std::string& valueSummary,const std::string& valueUrl,const std::string& valueSource){
+    if(summary.empty() && !valueSummary.empty()){ summary=valueSummary; }
+    if(url.empty() && !valueUrl.empty()){ url=valueUrl; }
+    if(source.empty() && !valueSource.empty()){ source=valueSource; }
+}
+
 void event::addCorpusId(const std::string& batchId){
     if(batchId.empty() || std::find(corpusIds.begin(),corpusIds.end(),batchId)!=corpusIds.end()){ return; }
     corpusIds.push_back(batchId);
 }
 
 void event::mergeFrom(const event& other){
+    fillMetadata(other.summary,other.url,other.source);
     appendUnique(aliases,other.aliases);
     appendUnique(platforms,other.platforms);
     appendUnique(corpusIds,other.corpusIds);

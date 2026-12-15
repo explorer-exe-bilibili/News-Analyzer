@@ -110,7 +110,7 @@ python -m http.server 8080
 
 > `event.time` 若不符合上述格式，列表「按最新」会把该事件排到最后（解析失败返回固定大值），但不会报错。
 >
-> `event.firstSeen` 与 `event.time` 都由后端转成展示文本；`alert.time`、`timeline[].time`、`report.*` 当前无数据源（见 5.5 / 5.7），先保持约定即可。
+> `event.firstSeen` 与 `event.time` 都由后端转成展示文本；`timeline[].time` 由 `rankHistory` 中的时间生成（`HH:mm`）；`alert.time`、`report.*` 当前无数据源（见 5.5 / 5.7），先保持约定即可。
 
 ### 2.4 单位
 
@@ -223,13 +223,14 @@ python -m http.server 8080
 | `sources` | string[] | 否 | 平台展示名数组（如 `微博` / `B 站` / `央视新闻`），按事件出现过的平台去重 |
 | `time` | string | 否 | 相对时间，格式见 2.3，由 `lastSeen` 计算 |
 | `firstSeen` | string | 否 | 首发时间展示文本：`今天 HH:mm` / `昨天 HH:mm`，更早为 `M月D日 HH:mm`（格式见 2.3） |
-| `summary` | string | 否 | 事件摘要；当前不返回 |
+| `summary` | string | 否 | 事件摘要：取热榜正文清洗后的文本（换行/连续空白折叠为单个空格并去首尾空白，最多保留前 160 个字符，超出按 UTF-8 字符边界截断并追加 `…`）；来源无正文时（如百度）不返回。列表与详情均返回 |
+| `url` | string | 否 | 原文链接，来自热榜条目 `url`；无值时不返回。列表与详情均返回 |
 | `keywords` | string[] | 否 | 标题抽词（≤5 个） |
 | `ai` | object | 否 | AI 研判（见 4.3.1）；**当前不返回**，前端展示「AI 研判待接入」 |
 | `metrics` | object | 否 | 仅详情返回 `{ platforms }`，见 4.3.2；列表不返回 |
-| `timeline` | array | 否 | 议题演化（见 4.3.3）；当前不返回 |
+| `timeline` | array | 否 | 仅详情返回，议题演化节点（见 4.3.3），由 `rankHistory` 生成、按时间升序；列表不返回 |
 | `comments` | array | 否 | 仅详情返回，代表性评论（见 4.3.4），最多 200 条、按 `likes` 降序；无语料时 `[]` |
-| `related` | string[] | 否 | 关联事件 id 数组；当前不返回 |
+| `related` | string[] | 否 | 仅详情返回，最多 2 个其它事件 id，按关键词 Jaccard 相似度（0.65）与标题 2-gram Jaccard 相似度（0.35）加权从高到低排序（同分按 id 升序）；至少共享一个关键词或标题足够相似才入选；无关联时为 `[]`；列表不返回 |
 | `corpus` | object | 否 | `{ count, platforms }`：该事件已导入的语料条数与各平台条数（`platforms` 为 `{平台码: 条数}`）；无语料时不返回 |
 | `trend` | Trend | 否 | 仅详情内联 24h 趋势；`rankHistory` 为空时 `{}` |
 
@@ -265,12 +266,14 @@ python -m http.server 8080
 | --- | --- | --- | --- |
 | `day` | number | 是 | 相对天数：`0` 今天、`-1` 昨天、`-2` 前天；更早的值会渲染为 `M/D` |
 | `time` | string | 是 | `HH:mm` |
-| `label` | string | 是 | 节点标签，如 `首发` / `扩散` / `峰值` / `回应` / `转向`；`峰值` 会高亮 |
+| `label` | string | 是 | 节点标签：`首发` / `峰值` / `扩散` / `最新` / `回落`（`峰值` 会高亮；`回应` / `转向` 为预留标签） |
 | `desc` | string | 是 | 节点说明 |
 
 数组顺序按「从早到晚」渲染。
 
-> 当前后端不返回 `timeline`（议题演化暂无数据源），前端显示空态；字段约定保留，供第二阶段接入。
+> 后端由 `rankHistory` 生成 `timeline`，按时间升序：最早一条为 `首发`；`rank` 最小（名次最高）的一条为 `峰值`，若与首发是同一条则不重复；后续首次出现的新平台为 `扩散`；最后一条若未被前述节点占用，则名次较此前最佳名次下滑时标为 `回落`，否则标为 `最新`。每条历史记录最多生成一个节点（优先级 `首发` > `峰值` > `扩散` > `最新` / `回落`）；`rankHistory` 为空时回退用 `firstSeen` 生成 `首发`，单点事件至少 1 个节点。
+>
+> `day` 为节点时间相对**今天本地日期零点**的整数天数差（`0` 今天、`-1` 昨天、`-2` 前天，更早为更小的负整数）；`desc` 写平台展示名与排名，如 `微博 · 排名 #3`。
 
 #### 4.3.4 `comments[]` 元素
 
@@ -301,7 +304,16 @@ python -m http.server 8080
   "sources": ["微博", "知乎", "B 站"],
   "time": "2 小时前",
   "firstSeen": "昨天 21:10",
+  "summary": "多所高校试点“无手机课堂”，……",
+  "url": "https://example.com/news/123",
   "corpus": { "count": 1284, "platforms": { "weibo": 860, "zhihu": 424 } },
+  "timeline": [
+    { "day": -1, "time": "21:10", "label": "首发", "desc": "微博 · 排名 #8" },
+    { "day": 0, "time": "09:15", "label": "峰值", "desc": "微博 · 排名 #3" },
+    { "day": 0, "time": "11:30", "label": "扩散", "desc": "知乎 · 排名 #5" },
+    { "day": 0, "time": "14:02", "label": "回落", "desc": "微博 · 排名 #6" }
+  ],
+  "related": ["e-20261214-007", "e-20261213-021"],
   "comments": [
     {
       "user": "青石巷口",
@@ -520,7 +532,7 @@ python -m http.server 8080
 
 前端当前**不发送任何参数**（分类 / 关键词筛选与排序都在浏览器端完成），因此默认只返回近 3 天活跃事件。
 
-**响应**：Event 数组（见 4.3），按最新排名（`rank`）升序，`rank` 缺失的排最后。列表项只含卡片字段（`id` / `title` / `category` / `keywords` / `rank` / `sources` / `time` / `firstSeen` / `corpus`），不含 `comments` / `trend` / `metrics`（详情接口才返回）。
+**响应**：Event 数组（见 4.3），按最新排名（`rank`）升序，`rank` 缺失的排最后。列表项只含卡片字段（`id` / `title` / `category` / `keywords` / `rank` / `sources` / `time` / `firstSeen` / `summary` / `url` / `corpus`），不含 `comments` / `trend` / `metrics` / `timeline` / `related`（详情接口才返回）。
 
 > 数组可以为空：总览页会自动隐藏热点榜与 AI 卡片并显示空态；事件列表页显示「暂无事件数据」。
 
@@ -535,6 +547,8 @@ python -m http.server 8080
     "sources": ["微博", "知乎", "B 站"],
     "time": "2 小时前",
     "firstSeen": "昨天 21:10",
+    "summary": "多所高校试点“无手机课堂”，……",
+    "url": "https://example.com/news/123",
     "corpus": { "count": 1284, "platforms": { "weibo": 860, "zhihu": 424 } }
   }
 ]
@@ -558,7 +572,7 @@ python -m http.server 8080
 | --- | --- | --- |
 | `id` | string | 事件 id，前端已 URL 编码 |
 
-**响应**：单个 Event（见 4.3），额外包含 `comments`（最多 200 条，按 `likes` 降序）与内联 24h `trend`；`sources` 非空时附带 `metrics{platforms}`。`timeline`、`stance`、`ai`、`related` 当前不返回，对应区块显示空态。
+**响应**：单个 Event（见 4.3），额外包含 `comments`（最多 200 条，按 `likes` 降序）、内联 24h `trend`、`timeline`（议题演化）与 `related`（最多 2 个关联事件 id）；`sources` 非空时附带 `metrics{platforms}`。`stance`、`ai` 当前不返回，对应区块显示空态。
 
 ```json
 {
@@ -570,7 +584,16 @@ python -m http.server 8080
   "sources": ["微博", "知乎", "B 站"],
   "time": "2 小时前",
   "firstSeen": "昨天 21:10",
+  "summary": "多所高校试点“无手机课堂”，……",
+  "url": "https://example.com/news/123",
   "corpus": { "count": 1284, "platforms": { "weibo": 860, "zhihu": 424 } },
+  "timeline": [
+    { "day": -1, "time": "21:10", "label": "首发", "desc": "微博 · 排名 #8" },
+    { "day": 0, "time": "09:15", "label": "峰值", "desc": "微博 · 排名 #3" },
+    { "day": 0, "time": "11:30", "label": "扩散", "desc": "知乎 · 排名 #5" },
+    { "day": 0, "time": "14:02", "label": "回落", "desc": "微博 · 排名 #6" }
+  ],
+  "related": ["e-20261214-007", "e-20261213-021"],
   "comments": [
     {
       "user": "青石巷口",
@@ -616,7 +639,7 @@ python -m http.server 8080
 
 1. 分析完成前：`comments` 返回空数组 `[]`，前端显示锁定卡片，不展示评论。
 2. 分析完成后：详情响应从语料库读取真实 `comments`（最多 200 条、按点赞降序），否则代表观点区显示「暂无评论样本」。
-3. `related` 当前不返回；前端会忽略缺失的关联事件。
+3. `related` 由详情接口返回（最多 2 个其它事件 id，无关联时为 `[]`）；前端据此渲染关联事件。
 
 **错误处理**
 
@@ -1223,7 +1246,7 @@ curl.exe -i -X OPTIONS "http://127.0.0.1:8080/api/analysis/comments" -H "Origin:
 - [ ] 停止后端后刷新页面：只出现空态/错误提示，不出现任何示例内容
 - [ ] 总览：指标数字与后端一致（`volume` / `scanned` 为整数「条」）；切换今日 / 近 7 日 / 近 30 日，图表与峰值、累计值同步变化；无数据时显示「数据积累中」
 - [ ] 事件列表：分类筛选（8 类）、按排名 / 最新排序、关键词搜索正常；默认只返回近 3 天事件（`withinDays`）
-- [ ] 事件详情：标题、分类、排名、平台来源正常；无 `timeline` 时议题演化显示空态；无评论时显示「暂无评论样本」
+- [ ] 事件详情：标题、分类、排名、平台来源、`summary` / `url`（有值时）、`timeline`、`related` 正常；无评论时显示「暂无评论样本」
 - [ ] 上传示例 CSV：进度条推进；失败时展示后端 `message` 并保留重试按钮
 - [ ] 解锁后详情页展示的是**后端真实评论**，不是示例评论
 - [ ] 预警：`/api/alerts` 返回 `[]` 时页面显示空态，不报错；接入数据源后再验收等级 / 状态 / 指标

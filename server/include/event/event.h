@@ -20,6 +20,9 @@ class event{
     std::string lastSeen;
     nlohmann::json rankHistory;          // [{time, platform, rank}]
     std::vector<std::string> corpusIds;  // 绑定过的语料批次，用于展示来源
+    std::string summary;                 // 热榜正文清洗后的摘要（可空）
+    std::string url;                     // 热榜原文链接（可空）
+    std::string source;                  // 上游来源标记（可空）
 public:
     event() = default;
     ~event() = default;
@@ -37,6 +40,9 @@ public:
     const std::string& getLastSeen() const{ return lastSeen; }
     const nlohmann::json& getRankHistory() const{ return rankHistory; }
     const std::vector<std::string>& getCorpusIds() const{ return corpusIds; }
+    const std::string& getSummary() const{ return summary; }
+    const std::string& getUrl() const{ return url; }
+    const std::string& getSource() const{ return source; }
 
     void setId(const std::string& value){ id=value; }
     void setTitle(const std::string& value);
@@ -47,8 +53,10 @@ public:
     bool addAlias(const std::string& rawTitle);
     /** @brief 是否已有这个标题变体（原始字符串比较）。 */
     bool hasAlias(const std::string& rawTitle) const;
+    /** @brief 摘要/原文链接/来源为空时才补，已有内容不覆盖。 */
+    void fillMetadata(const std::string& valueSummary,const std::string& valueUrl,const std::string& valueSource);
     /** @brief 记录一次语料绑定；重复批次忽略。 */
     void addCorpusId(const std::string& batchId);
-    /** @brief 人工合并：把 other 的别名/平台/历史并入本事件（firstSeen 取早、lastSeen 取晚）。 */
+    /** @brief 人工合并：把 other 的别名/平台/历史并入本事件（firstSeen 取早、lastSeen 取晚，元数据为空才补）。 */
     void mergeFrom(const event& other);
 };

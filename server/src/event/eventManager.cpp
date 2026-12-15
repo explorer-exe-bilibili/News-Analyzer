@@ -19,6 +19,71 @@
 namespace{
 
 constexpr int kActiveDays=3;   // 相似度只和最近 3 天出现过的事件比较
+constexpr std::size_t kSummaryMaxChars=160;  // 摘要最多保留的正文字符数（超出追加省略号）
+
+bool isAsciiWhitespace(unsigned char ch){
+    return ch==' ' || ch=='\t' || ch=='\n' || ch=='\r' || ch=='\f' || ch=='\v';
+}
+
+/** @brief UTF-8 首字节对应的字节宽度；非法字节按 1 字节处理。 */
+std::size_t utf8Width(unsigned char lead){
+    if((lead>>5)==0x6){ return 2; }
+    if((lead>>4)==0xE){ return 3; }
+    if((lead>>3)==0x1E){ return 4; }
+    return 1;
+}
+
+/**
+ * @brief 热榜正文清洗为摘要：空白（含换行、连续空格、全角空格）折叠为单个空格并 trim，
+ *        超过 kSummaryMaxChars 个 UTF-8 字符时按字符边界截断并追加 "…"。
+ */
+std::string summarizeContent(const std::string& content){
+    std::string collapsed;
+    collapsed.reserve(content.size());
+    bool hasText=false;
+    bool pendingSpace=false;
+    for(std::size_t i=0;i<content.size();){
+        const unsigned char lead=static_cast<unsigned char>(content[i]);
+        if(lead<0x80){
+            if(isAsciiWhitespace(lead)){
+                if(hasText){ pendingSpace=true; }
+            }
+            else{
+                if(pendingSpace){ collapsed.push_back(' '); pendingSpace=false; }
+                collapsed.push_back(static_cast<char>(lead));
+                hasText=true;
+            }
+            ++i;
+            continue;
+        }
+        // 全角空格 U+3000 同样按空白折叠
+        if(i+2<content.size() && lead==0xE3 && static_cast<unsigned char>(content[i+1])==0x80 &&
+           static_cast<unsigned char>(content[i+2])==0x80){
+            if(hasText){ pendingSpace=true; }
+            i+=3;
+            continue;
+        }
+        std::size_t width=utf8Width(lead);
+        if(i+width>content.size()){ width=content.size()-i; }
+        if(pendingSpace){ collapsed.push_back(' '); pendingSpace=false; }
+        collapsed.append(content,i,width);
+        hasText=true;
+        i+=width;
+    }
+
+    std::size_t chars=0;
+    std::size_t cut=collapsed.size();
+    for(std::size_t i=0;i<collapsed.size();){
+        if(chars>=kSummaryMaxChars){ cut=i; break; }
+        const unsigned char lead=static_cast<unsigned char>(collapsed[i]);
+        std::size_t width=utf8Width(lead);
+        if(i+width>collapsed.size()){ width=collapsed.size()-i; }
+        i+=width;
+        ++chars;
+    }
+    if(cut<collapsed.size()){ collapsed.resize(cut); collapsed+="…"; }
+    return collapsed;
+}
 
 std::string nowString(){
     const std::time_t now=std::time(nullptr);
@@ -90,11 +155,13 @@ std::string eventManager::nextIdLocked(){
 }
 
 ingestResult eventManager::ingest(const std::string& rawTitle,const std::string& platform,int rank,
-                                   const std::string& time,std::string& eventId){
+                                   const std::string& time,const std::string& content,const std::string& url,
+                                   const std::string& source,std::string& eventId){
     if(rawTitle.empty()){ return ingestResult::error; }
     const std::string key=matcher::normalize(rawTitle);
     if(key.empty()){ return ingestResult::error; }
     const std::string stamp=time.empty()?nowString():time;
+    const std::string summary=summarizeContent(content);
 
     std::lock_guard<std::mutex> lock(mtx);
 
@@ -103,6 +170,7 @@ ingestResult eventManager::ingest(const std::string& rawTitle,const std::string&
         if(const auto found=eventMap.find(alias->second); found!=eventMap.end()){
             found->second->touch(platform,rank,stamp);
             found->second->addAlias(rawTitle);
+            found->second->fillMetadata(summary,url,source);
             eventId=found->first;
             return ingestResult::updated;
         }
@@ -124,6 +192,7 @@ ingestResult eventManager::ingest(const std::string& rawTitle,const std::string&
         auto& target=eventMap[bestId];
         target->touch(platform,rank,stamp);
         target->addAlias(rawTitle);
+        target->fillMetadata(summary,url,source);
         aliasIndex[key]=bestId;
         eventId=bestId;
         spdlog::debug("事件合并 {:.2f}: {} -> {}",best,rawTitle,bestId);
@@ -139,6 +208,7 @@ ingestResult eventManager::ingest(const std::string& rawTitle,const std::string&
     created->setId(eventId);
     created->setTitle(rawTitle);
     created->touch(platform,rank,stamp);
+    created->fillMetadata(summary,url,source);
     aliasIndex[key]=eventId;
     eventMap[eventId]=std::move(created);
     return ingestResult::created;

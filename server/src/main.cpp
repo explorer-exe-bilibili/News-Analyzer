@@ -97,6 +97,8 @@ void initLogging(){
         file->set_level(spdlog::level::trace);
         auto logger=std::make_shared<spdlog::logger>("console",spdlog::sinks_init_list{console,file});
         logger->set_level(spdlog::level::trace);
+        // 部署排查看 data/logs/log.txt：info 及以上立即落盘，避免进程被杀时丢失缓冲日志。
+        logger->flush_on(spdlog::level::info);
         spdlog::set_default_logger(logger);
     }
     catch(const std::exception& error){
@@ -125,7 +127,15 @@ void syncEventsFromHotNews(){
             std::string stamp=item.value("publish_time",std::string());
             if(stamp.empty()){ stamp=fallbackStamp; }
             std::string eventId;
-            const auto result=manager.ingest(title,code,rank,stamp,eventId);
+            // content/url 在上游可能缺失或为 null，按字符串安全取值。
+            auto stringField=[&item](const char* key){
+                const auto value=item.find(key);
+                return (value!=item.end() && value->is_string())?value->get<std::string>():std::string();
+            };
+            const std::string content=stringField("content");
+            const std::string url=stringField("url");
+            const std::string source=stringField("source");
+            const auto result=manager.ingest(title,code,rank,stamp,content,url,source,eventId);
             if(result==ingestResult::created){ ++created; }
             else if(result==ingestResult::updated){ ++updated; }
         }
