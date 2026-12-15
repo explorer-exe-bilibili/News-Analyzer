@@ -28,3 +28,6 @@ logs/
 # 部署打包产物
 dist/
 dist_test/
+
+# 评论采集原始证据（含平台用户属地等，不提交）
+demo/comments/collect-baidu-cctv/evidence/
