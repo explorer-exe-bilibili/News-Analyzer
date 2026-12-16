@@ -131,7 +131,22 @@ curl -s "http://127.0.0.1:8080/api/hotnews"
 | 上传返回 400 | 文件为空 / 超过 10 MB / 缺 `eventId` | 按接口文档检查表单字段与大小 |
 | 前端显示「接口异常」 | `/api` 请求失败或返回非 JSON | 用 `curl -i` 检查状态码与 `Content-Type` |
 
-## 9. 相关文档
+## 9. GitHub Actions 自动构建
+
+[.github/workflows/build.yml](../.github/workflows/build.yml) 在 push 到 `main`、PR、tag `v*` 或手动 `workflow_dispatch` 时并行构建两个平台（路径过滤：`server/`、`frontend/`、`deploy/`、workflow 文件）：
+
+| 平台 | Runner | 工件（Actions → 该 run → Artifacts） | 内容 |
+| --- | --- | --- | --- |
+| Windows x64 | `windows-latest` + MSVC + Ninja | `News-Analyzer-windows-x64` | 同 `dist/`：`News-Analyzer-server.exe` + 全部 DLL + `frontend/` + `data/config.json` + `启动.bat` / `停止.bat` |
+| Linux x64 | `ubuntu-24.04` + GCC + Ninja | `News-Analyzer-linux-x64.tar.gz` | `News-Analyzer-server` + `frontend/` + `deploy/` + `LICENSE` |
+
+- 依赖按 `server/vcpkg.json` manifest 安装，`server/vcpkg-configuration.json` 的 baseline 固定版本；`actions/cache` 缓存 vcpkg 仓库与二进制缓存，首次约 10–30 分钟，之后较快；
+- 工件保留 14 天，可在该次 run 的 Artifacts 区下载；
+- Windows 包解压后双击 `启动.bat`；Linux 包解压后 `chmod +x News-Analyzer-server`，按 §4 设置数据目录，按 `deploy/baota/README.md` 的 systemd / 宝塔方式运行；
+- Linux 版在 Ubuntu 24.04（glibc 2.39）上构建，目标机需同版本或更新；`x64-linux` triplet 静态链接，不依赖 vcpkg 的 .so；
+- 手动触发：仓库 **Actions → Build Server → Run workflow**。
+
+## 10. 相关文档
 
 - 接口契约：[`docs/api-integration.md`](../docs/api-integration.md)
 - 后端架构与数据流：[`docs/backend-architecture.md`](../docs/backend-architecture.md)

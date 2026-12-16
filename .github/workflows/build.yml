@@ -1,0 +1,147 @@
+name: Build Server
+
+# 触发：push 到 main、push tag v*、PR、手动。路径过滤只对 server / frontend / deploy / 本文件。
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "server/**"
+      - "frontend/**"
+      - "deploy/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+    paths:
+      - "server/**"
+      - "frontend/**"
+      - "deploy/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-server-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VCPKG_DISABLE_METRICS: "1"
+
+jobs:
+  build-windows:
+    name: Windows x64 (MSVC, Release)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-cache
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache vcpkg and its binary cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            vcpkg
+            vcpkg-cache
+          key: vcpkg-windows-${{ hashFiles('server/vcpkg.json', 'server/vcpkg-configuration.json') }}
+          restore-keys: vcpkg-windows-
+
+      - name: Set up vcpkg
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+          if (-not (Test-Path (Join-Path $env:VCPKG_ROOT 'vcpkg.exe'))) {
+            if (Test-Path $env:VCPKG_ROOT) { Remove-Item -Recurse -Force $env:VCPKG_ROOT }
+            # 完整克隆：vcpkg-configuration.json 的 baseline 需要有该提交的历史
+            git clone https://github.com/microsoft/vcpkg.git $env:VCPKG_ROOT
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & (Join-Path $env:VCPKG_ROOT 'bootstrap-vcpkg.bat')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Configure and build (Release)
+        shell: cmd
+        run: call deploy\windows\build.bat
+
+      - name: Package Windows dist
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File deploy/windows/deploy.ps1 -NoBuild -NoStart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem dist | Select-Object Name, Length
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: News-Analyzer-windows-x64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  build-linux:
+    name: Linux x64 (GCC, Release)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-cache
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential ninja-build pkg-config autoconf automake libtool \
+            bison flex curl zip unzip tar
+
+      - name: Cache vcpkg and its binary cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            vcpkg
+            vcpkg-cache
+          key: vcpkg-linux-${{ hashFiles('server/vcpkg.json', 'server/vcpkg-configuration.json') }}
+          restore-keys: vcpkg-linux-
+
+      - name: Set up vcpkg
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          if [ ! -x vcpkg/vcpkg ]; then
+            rm -rf vcpkg
+            # 完整克隆：baseline 提交需要在 vcpkg 历史中
+            git clone https://github.com/microsoft/vcpkg.git vcpkg
+          fi
+          ./vcpkg/bootstrap-vcpkg.sh
+
+      - name: Configure and build (Release)
+        working-directory: server
+        run: |
+          cmake --preset release
+          cmake --build build/Linux --config Release
+          ls -lh build/Linux/bin/News-Analyzer-server
+
+      - name: Package Linux tarball
+        run: |
+          set -euo pipefail
+          STAGE=News-Analyzer-linux-x64
+          rm -rf stage
+          mkdir -p "stage/$STAGE"
+          cp "server/build/Linux/bin/News-Analyzer-server" "stage/$STAGE/"
+          cp -r frontend "stage/$STAGE/frontend"
+          cp -r deploy "stage/$STAGE/deploy"
+          cp LICENSE "stage/$STAGE/"
+          tar -czf "$STAGE.tar.gz" -C stage "$STAGE"
+          ls -lh "$STAGE.tar.gz"
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: News-Analyzer-linux-x64
+          path: News-Analyzer-linux-x64.tar.gz
+          if-no-files-found: error
+          retention-days: 14
