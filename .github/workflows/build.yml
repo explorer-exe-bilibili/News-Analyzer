@@ -61,6 +61,16 @@ jobs:
           }
           & (Join-Path $env:VCPKG_ROOT 'bootstrap-vcpkg.bat')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # vcpkg-configuration.json 的 baseline 不一定在上游 master 历史里（本仓库是 1880fad…），
+          # git clone 不带该提交会导致 Configure 报 `git show ...:versions/baseline.json` 失败；
+          # 按 SHA 单独抓取（GitHub 允许按可达 SHA fetch，约几秒）。
+          $baseline = (Get-Content server/vcpkg-configuration.json -Raw | ConvertFrom-Json).'default-registry'.baseline
+          git -C $env:VCPKG_ROOT cat-file -e "$baseline^{commit}" 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "Fetching baseline commit $baseline"
+            git -C $env:VCPKG_ROOT fetch --depth 1 origin $baseline
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
 
       - name: Configure and build (Release)
         shell: cmd
@@ -98,6 +108,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential ninja-build pkg-config autoconf automake libtool \
             bison flex curl zip unzip tar
+          ninja --version
+          cmake --version | head -1
 
       - name: Cache vcpkg and its binary cache
         uses: actions/cache@v4
@@ -117,6 +129,12 @@ jobs:
             git clone https://github.com/microsoft/vcpkg.git vcpkg
           fi
           ./vcpkg/bootstrap-vcpkg.sh
+          # baseline 提交不一定在上游 master 历史中（本仓库是 1880fad…），按 SHA 单独抓取
+          BASELINE=$(python3 -c "import json;print(json.load(open('server/vcpkg-configuration.json'))['default-registry']['baseline'])")
+          if ! git -C vcpkg cat-file -e "$BASELINE^{commit}" 2>/dev/null; then
+            echo "Fetching baseline commit $BASELINE"
+            git -C vcpkg fetch --depth 1 origin "$BASELINE"
+          fi
 
       - name: Configure and build (Release)
         working-directory: server
