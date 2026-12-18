@@ -163,3 +163,78 @@ jobs:
           path: News-Analyzer-linux-x64.tar.gz
           if-no-files-found: error
           retention-days: 14
+
+  build-linux-arm64:
+    name: Linux arm64 (GCC, Release)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-cache
+      VCPKG_TARGET_TRIPLET: arm64-linux
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential ninja-build pkg-config autoconf automake libtool \
+            bison flex curl zip unzip tar
+          ninja --version
+          cmake --version | head -1
+
+      - name: Cache vcpkg and its binary cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            vcpkg
+            vcpkg-cache
+          key: vcpkg-linux-arm64-${{ hashFiles('server/vcpkg.json', 'server/vcpkg-configuration.json') }}
+          restore-keys: vcpkg-linux-arm64-
+
+      - name: Set up vcpkg
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          if [ ! -x vcpkg/vcpkg ]; then
+            rm -rf vcpkg
+            # 完整克隆：baseline 提交需要在 vcpkg 历史中
+            git clone https://github.com/microsoft/vcpkg.git vcpkg
+          fi
+          ./vcpkg/bootstrap-vcpkg.sh
+          # baseline 提交不一定在上游 master 历史中（本仓库是 1880fad…），按 SHA 单独抓取
+          BASELINE=$(python3 -c "import json;print(json.load(open('server/vcpkg-configuration.json'))['default-registry']['baseline'])")
+          if ! git -C vcpkg cat-file -e "$BASELINE^{commit}" 2>/dev/null; then
+            echo "Fetching baseline commit $BASELINE"
+            git -C vcpkg fetch --depth 1 origin "$BASELINE"
+          fi
+
+      - name: Configure and build (Release)
+        working-directory: server
+        run: |
+          cmake --preset release
+          cmake --build build/Linux --config Release
+          ls -lh build/Linux/bin/News-Analyzer-server
+
+      - name: Package Linux tarball
+        run: |
+          set -euo pipefail
+          STAGE=News-Analyzer-linux-arm64
+          rm -rf stage
+          mkdir -p "stage/$STAGE"
+          cp "server/build/Linux/bin/News-Analyzer-server" "stage/$STAGE/"
+          cp -r frontend "stage/$STAGE/frontend"
+          cp -r deploy "stage/$STAGE/deploy"
+          cp LICENSE "stage/$STAGE/"
+          tar -czf "$STAGE.tar.gz" -C stage "$STAGE"
+          ls -lh "$STAGE.tar.gz"
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: News-Analyzer-linux-arm64
+          path: News-Analyzer-linux-arm64.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
