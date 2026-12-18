@@ -46,8 +46,10 @@
 ### 3.1 热榜采集 → 事件库
 
 ```text
-hotNewsApi::startWorker()                  # 后台线程：启动 1 秒后首刷，之后每 hotNewsCacheMinutes 分钟
-  └─ refresh(force)                       # force=false 时跳过仍新鲜的平台（TTL = cacheMinutes）
+hotNewsApi::startWorker()                  # 后台线程：启动 1 秒后首刷（缓存未过期跳过），之后每小时整点 +1 秒强制刷新
+  └─ refresh(force)                       # 整点/手动 force=true 忽略 TTL；启动首刷 force=false 跳过仍新鲜的平台（TTL = cacheMinutes）
+
+> 整点调度：`startWorker()` 启动 1 秒后首刷（缓存未过期跳过），之后每小时整点 +1 秒强制刷新；手动刷新随时插队。`history` 同一整点小时只保留最后一条（手动刷新会覆盖该小时点），所以 24h/7d 趋势每个时间桶最多 1 个快照。
        ├─ 逐平台 GET {hotNewsBaseUrl}{hotNewsPath}?platform=<code>
        │    ├─ 失败：meta[code].error 记录原因，保留旧数据
        │    └─ 成功：规范化条目 → cache[code]；统计 count / negative / keywords → meta[code]
@@ -307,3 +309,15 @@ main.cpp handler → 校验 multipart 与 file 字段
 - 部署总览：[`deploy/README.md`](../deploy/README.md)
 - Windows 一键部署：[`deploy/windows/README.md`](../deploy/windows/README.md)
 - Ubuntu + 宝塔：[`deploy/baota/README.md`](../deploy/baota/README.md)
+
+
+## 第16周新增模块（2026-12-19）
+
+- `server/include/ai/aiClient.h` / `src/ai/aiClient.cpp`：OpenAI 兼容 chat 客户端（`AIBaseUrl` 自动补 `/chat/completions`，默认 opencode go 的 OpenAI 入口）；`chat()` 非流式，`chatStream()` 走 SSE 增量；带超时、`AIRetry`（默认 8）指数退避 + 抖动、JSON 提取 `extractJson()`；`enabled()` 由 `AIKeyEnv` 指向的环境变量是否有值决定（系统里 `OPENCODE_API_KEY`）。opencode.ai 主机自动带 `x-opencode-session` 头与自报 UA。
+- `server/include/ai/eventAi.h` / `src/ai/eventAi.cpp`：`eventAiService`，15 个 worker（`AIEventConcurrency`，默认 15）从同一队列取事件，按 rank 取前 `AIEventTopN`（默认 20；-1=全部；0=关）；缓存 `data/ai/eventInsights.json`（`{model,updatedAt,items}`，ai 对象外加 source/generatedAt）；模型失败写 `source=rules` 规则模板，下一轮整点 schedule 重试；`progress()` 供 `GET /api/ai/status`。
+- `server/include/ai/commentAnalyst.h` / `src/ai/commentAnalyst.cpp`：评论批量流式分析（`AICommentBatch` 60/批，`AICommentTimeoutSec` 60/次，`AICommentBudgetSec` 300 总预算，重试沿用 AIRetry 8）。流式响应是 JSON，要求 summary 在第一个字段，服务端 `partialSummary()` 边收边抽 `summary` 文本回调；成功返回 labels（逐条 sentiment/score/stance）与 insight（summary/keywords/positive/neutral/negative/source=model）。失败/超预算返回 ok=false，调用方保留规则版并标 source=rules。
+- `analysisJob` 新增 `streamText`（A9 可选字段）与 `insight`；`analysisManager::process()` 在写语料前调用模型（成功覆盖规则 score/stance 并写 labelSource=model；失败或不启用写 labelSource=rules + 规则模板 insight）。
+- `server/include/builder/reportService.h` / `src/builder/reportService.cpp`：简报生成与归档。`data/reports.json` = `{updatedAt,items:[report...]}`；`POST /api/reports/generate` 模板式生成（overview+events+keywords，不调模型）→ 插入 items 头部、保存、返回 `{ok:true,report}`；`GET /api/reports` 返回 items 数组；report 额外 createdAt/summary/sections。
+- `main.cpp`：startup 顺序新增 reportService.init / eventAiService.init；hot 成功时 eventAi.start → setRefreshHook(整点刷新回调里先 syncEventsFromHotNews 再 eventAiService.schedule) → hot.startWorker → 立刻 schedule；新增路由 `GET /api/ai/status`、`POST /api/reports/generate`；`GET /api/reports` 改真实；退出 stop eventAi。`eventsBuilder::buildCard` 末尾并入 eventAiService.get(id)（有则 card.ai）。
+- `defaultConfig.cpp` 新默认值：AIBaseUrl=https://opencode.ai/inference/go/openai/v1、AIModel=deepseek-v4.1-flash、AIKeyEnv=OPENCODE_API_KEY、AITimeoutSec=60、AIRetry=8、AIMaxTokens=1024、AIVerifySSL=true、AIEventTopN=20、AIEventConcurrency=15、AICommentEnabled=true、AICommentBatch=60、AICommentTimeoutSec=60、AICommentBudgetSec=300。
+- 调度：`hotNewsApi::startWorker` 改为启动 1 秒后首刷（缓存未过期跳过），之后每整点 +1 秒强制刷新；手动请求随时插队；`history` 同一本地小时只留一条。

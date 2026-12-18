@@ -19,7 +19,7 @@ namespace api{
 /**
  * @brief 公开热榜数据源（news.orz.ai）：拉取、缓存、历史快照、后台刷新。
  *
- * 线程模型：后台线程按 hotNewsCacheMinutes 自动刷新；HTTP 请求只读内存快照，永不阻塞网络。
+ * 线程模型：后台线程每小时整点强制刷新一次（启动 1 秒后首刷，缓存未过期则跳过）；HTTP 请求只读内存快照，永不阻塞网络。
  * 手动刷新由 POST /api/hotnews/refresh 触发，冷却 hotNewsManualCooldownSec 秒，
  * 冷却期内返回 429 + 剩余秒数，不重复打上游。
  */
@@ -81,7 +81,7 @@ public:
     /** @brief 拉取单个平台；失败保留上一次数据。 */
     bool refreshPlatform(const std::string& platform);
 
-    /** @brief 后台刷新线程：启动 1 秒后刷一次，之后每 hotNewsCacheMinutes 分钟一次。 */
+    /** @brief 后台刷新线程：启动 1 秒后首刷（缓存未过期跳过），之后每小时整点（+1 秒）强制刷新；手动请求随时插队。 */
     void startWorker();
     void stopWorker();
 

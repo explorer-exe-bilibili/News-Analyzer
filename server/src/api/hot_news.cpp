@@ -44,6 +44,36 @@ std::time_t parseTime(const std::string& text){
     return std::mktime(&tm);
 }
 
+/**
+ * @brief 距离下一个本地整点（hh:00:00）的秒数，含 +1 秒偏移。
+ * 偏 1 秒是为了让整点快照的 updatedAt 落在 hh:00:0x，而不是 hh:59:59。
+ */
+/** @brief 两个时间戳是否落在同一个本地整点小时（用于同小时 history 只留最后一条）。 */
+bool sameLocalHour(std::time_t left,std::time_t right){
+    std::tm l{};
+    std::tm r{};
+#ifdef _WIN32
+    localtime_s(&l,&left);
+    localtime_s(&r,&right);
+#else
+    localtime_r(&left,&l);
+    localtime_r(&right,&r);
+#endif
+    return l.tm_year==r.tm_year && l.tm_mon==r.tm_mon && l.tm_mday==r.tm_mday && l.tm_hour==r.tm_hour;
+}
+
+long long secondsToNextHour(){
+    const std::time_t now=std::time(nullptr);
+    std::tm tm{};
+#ifdef _WIN32
+    localtime_s(&tm,&now);
+#else
+    localtime_r(&now,&tm);
+#endif
+    const long long elapsed=static_cast<long long>(tm.tm_min)*60+tm.tm_sec;
+    return 3600-elapsed+1;
+}
+
 std::string configValue(const std::string& key,const std::string& fallback){
     const std::string value=core::Config::getInstance().get(key).toString();
     return value.empty()?fallback:value;
@@ -305,8 +335,12 @@ bool hotNewsApi::refresh(bool force){
             }
         }
         trimCounts(keywords,30);
-        history.push_back(nlohmann::json{{"time",updatedAt},{"total",total},
-                                          {"negative",negative},{"keywords",keywords}});
+        nlohmann::json entry=nlohmann::json{{"time",updatedAt},{"total",total},
+                                              {"negative",negative},{"keywords",keywords}};
+        // 整点调度 + 手动刷新可能落在同一小时：同一整点小时只留最后一条历史快照，避免趋势翻倍。
+        const std::time_t previous=history.empty()?0:parseTime(history.back().value("time",std::string()));
+        if(previous>0 && sameLocalHour(previous,updatedEpoch)){ history.back()=entry; }
+        else{ history.push_back(entry); }
         const std::time_t newest=std::time(nullptr);
         nlohmann::json kept=nlohmann::json::array();
         for(const auto& entry:history){
@@ -335,15 +369,41 @@ bool hotNewsApi::refresh(bool force){
 void hotNewsApi::startWorker(){
     if(running.exchange(true)){ return; }
     worker=std::thread([this](){
+        // 调度：启动首刷 → 之后每小时整点（+1 秒）强制刷新；手动请求随时插队，不改变整点节奏。
+        // 首刷用 refresh(false)：新部署无缓存会立即抓取；重启时缓存未过期（< cacheMinutes）则跳过。
         {
             std::unique_lock<std::mutex> lock(workerMtx);
             workerCv.wait_for(lock,std::chrono::seconds(1),[this]{ return !running.load() || forceRequested.load(); });
         }
+        bool first=true;
         while(running.load()){
-            refresh(forceRequested.exchange(false));
-            std::unique_lock<std::mutex> lock(workerMtx);
-            workerCv.wait_for(lock,std::chrono::minutes(std::max(1,cacheMinutes)),
-                              [this]{ return !running.load() || forceRequested.load(); });
+            if(forceRequested.exchange(false)){
+                first=false;
+                refresh(true);
+                continue;
+            }
+            if(first){
+                first=false;
+                refresh(false);
+                continue;
+            }
+            bool boundary=false;
+            {
+                std::unique_lock<std::mutex> lock(workerMtx);
+                const long long waitSec=secondsToNextHour();
+                spdlog::info("hotNews 等待下一个整点刷新：{} 秒后",waitSec);
+                const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(waitSec);
+                while(running.load() && !forceRequested.load()){
+                    if(std::chrono::steady_clock::now()>=deadline){ boundary=true; break; }
+                    workerCv.wait_until(lock,deadline,[this]{ return !running.load() || forceRequested.load(); });
+                }
+            }
+            if(!running.load()){ break; }
+            if(forceRequested.exchange(false)){ refresh(true); continue; }
+            if(boundary){
+                spdlog::info("hotNews 整点刷新开始");
+                refresh(true);
+            }
         }
         spdlog::info("hotNews 后台线程退出");
     });

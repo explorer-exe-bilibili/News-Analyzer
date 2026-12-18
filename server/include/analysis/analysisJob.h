@@ -31,6 +31,8 @@ class analysisJob{
     int sampleCount = 0;     // done 时的有效条数
     std::string createdAt;
     std::string finishedAt;
+    std::string streamText;                              // 评论 AI：流式「观点摘要」当前文本（A9 的 streamText）
+    nlohmann::json insight;                              // 评论洞察：{summary,keywords,positive,neutral,negative,source}
 public:
     analysisJob() = default;
     ~analysisJob() = default;
@@ -41,6 +43,11 @@ public:
     const std::string& getId() const;
     const std::string& getEventId() const;
     const std::string& getBatchId() const;
+    /** @brief 流式观点摘要：AI 回调里全量替换当前文本；空串表示清空。 */
+    void setStreamText(const std::string& text);
+    void clearStreamText();
+    /** @brief 写入评论洞察结果（模型版或规则降级版）。 */
+    void setInsight(const nlohmann::json& value);
     jobStatus getStatus() const;
     int getProgress() const;
     int getRowCount() const;

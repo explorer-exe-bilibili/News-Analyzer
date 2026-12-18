@@ -138,7 +138,7 @@ python -m http.server 8080
 | A6 | `GET` | `/api/sources` | 总览页信源分布、数据与模型页 | **必需** |
 | A7 | `GET` | `/api/reports` | AI 简报页归档列表 | **必需** |
 | A8 | `POST` | `/api/analysis/comments` | 上传评论 CSV（multipart） | **必需** |
-| A9 | `GET` | `/api/analysis/jobs/{jobId}` | 上传后轮询分析进度 | **必需** |
+| A9 | `GET` | `/api/analysis/jobs/{jobId}` | 上传后轮询分析进度（第16周新增可选字段 `streamText` / `insight`） | **必需** |
 | A10 | `GET` | `/api/keywords?range=24h\|7d\|30d` | 总览页「高频关键词」，按时间范围请求 | **必需** |
 | R1 | `POST` | `/api/reports/generate` | 生成简报（前端当前未调用，简报页本地汇总） | 可选 |
 | R2 | `PATCH` | `/api/alerts/{id}` | 预警状态流转（前端目前存 `localStorage`） | 可选 |
@@ -249,7 +249,7 @@ python -m http.server 8080
 | `confidence` | number | 是 | 置信度（0–100 整数），前端加 `%` |
 | `responseWindow` | string | 是 | 建议响应窗口，如 `24 小时` |
 
-> 当前后端不返回 `ai`，前端展示「AI 研判待接入」；字段约定保留，供第二阶段接入。
+> 第16周已实现：`ai` 由事件 AI 后台服务生成并缓存（data/ai/eventInsights.json），按 TopN 配置（默认 20，-1=全部，0=关闭）覆盖排名靠前事件；另附扩展字段 `source`（`model` / `rules`）与 `generatedAt`。没有缓存的事件仍不返回 `ai`，前端显示「AI 研判待接入」。
 
 #### 4.3.2 `metrics` 对象
 
@@ -457,7 +457,7 @@ python -m http.server 8080
 ]
 ```
 
-> 当前实现：暂无数据源，`GET /api/reports` 恒返回 `[]`（HTTP 200）；数组为空时简报页显示「暂无简报」空态。建议按日期倒序排列，便于归档展示。
+> 第16周已实现：`POST /api/reports/generate` 生成并归档到 `data/reports.json`；`GET /api/reports` 返回真实归档数组（新→旧）。每条 Report 在 §4.6 字段之外可带 `createdAt`、`summary`、`sections:[{title,text}]`。数组为空时仍是「暂无简报」空态。
 
 ### 4.7 Analysis Job（分析任务）
 
@@ -475,6 +475,8 @@ python -m http.server 8080
 ---
 
 ## 5. 接口详细定义
+
+| O3 | `GET` | `/api/ai/status` | 事件 AI 研判进度（进度条轮询，第16周新增） | 可选 |
 
 ### 5.1 `GET /api/overview`
 
@@ -722,7 +724,7 @@ python -m http.server 8080
 
 ### 5.7 `GET /api/reports`
 
-简报页归档列表。当前暂无数据源，恒返回空数组 `[]`（HTTP 200），页面显示「暂无简报」空态。返回 Report 数组（见 4.6），建议按日期倒序。
+简报页归档列表。第16周已实现：返回 Report 数组（见 4.6，新的在前），由 `POST /api/reports/generate` 生成并持久化。
 
 **前端行为**
 
@@ -810,7 +812,9 @@ user,platform,time,text,likes
 
 ### 5.9 `GET /api/analysis/jobs/{jobId}`
 
-轮询分析进度。前端在上传成功后立即开始轮询，**间隔 700ms，最多 120 次（约 84 秒）**。
+轮询分析进度。前端在上传成功后立即开始轮询，**间隔 700ms**。
+
+> 第16周起：评论 AI 流式分析的最长时间为 `AICommentBudgetSec`（默认 300 秒），前端轮询上限需放宽到约 330 秒（不再是 84 秒）。轮询期间 `analyzing` 响应会带可选的 `streamText`（流式「观点摘要」，逐步增长）；`done` 响应会带 `insight`：`{summary, keywords[], positive, neutral, negative, source:"model"|"rules"}`。评论对象新增可选 `labelSource`（`model` / `rules`）。
 
 **响应**
 
@@ -893,13 +897,33 @@ queued → parsing → analyzing → done
 
 ---
 
+### 5.10.1 `GET /api/ai/status`（第16周新增）
+
+事件 AI 研判进度，供前端进度条。建议在事件列表/总览页每 2~5 秒轮询（`pending` 与 `running` 都为 0 时停止）。
+
+```json
+{ "enabled": true, "model": "deepseek-v4.1-flash", "topN": 20, "total": 20, "done": 7, "degraded": 1, "running": 8, "pending": 4, "failed": 0, "updatedAt": "2026-12-19 10:03:20" }
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `enabled` | AI 是否启用（AIBaseUrl 与 AIKeyEnv 指向的环境变量是否就绪） |
+| `model` | 当前模型名 |
+| `topN` | AIEventTopN 配置（-1=全部，0=关闭） |
+| `total` | 本轮候选事件数 |
+| `done` | 已得到模型版研判的候选数 |
+| `degraded` | 模型失败、已写规则模板版（`source=rules`）的候选数（下次整点会重试） |
+| `running` / `pending` | 正在请求 / 队列等待的事件数 |
+| `failed` | 本轮剩余未成功数（= total - done - degraded - running - pending） |
+| `updatedAt` | 最近一次 worker 完成时间 |
+
 ### 5.11 预留接口
 
 以下接口前端配置中已预留，但当前页面逻辑没有调用，后端可按优先级延后实现。
 
 #### R1 `POST /api/reports/generate`（可选）
 
-前端当前未调用该接口（`api.js` 未实现 `generateReport`），简报页在浏览器本地汇总；后端也未实现该路由（返回 `404`）。若后端实现，建议：
+**已实现（2026-12-19）**：同步生成、模板式（不调模型，很快返回）；请求体字段 `focus`/`style` 可省略且当前忽略。成功 200 `{ "ok": true, "report": { ...完整 Report 对象... } }`；非法 range → 400 `{"message":"range 只支持 24h / 7d / 30d"}`。前端需要把本地四步模拟改为调用本接口，生成后重新 GET /api/reports 取归档。
 
 **请求**
 
@@ -1317,3 +1341,13 @@ curl.exe -i -X OPTIONS "http://127.0.0.1:8080/api/analysis/comments" -H "Origin:
 ---
 
 **维护约定**：接口路径、字段或状态枚举变更时，先更新本文档，再同步前后端实现；`frontend/README.md` 中「接口约定」为速览版，以本文档为准。
+
+
+## 12. 第16周增量（2026-12-19）
+
+- **事件 AI 研判**：Event 可选 `ai` 字段已实装（见 4.3.1）；另带 `source` (model/rules) 与 `generatedAt`。后台按 TopN（`AIEventTopN`，默认 20，-1=全部，0=关）生成，`AIEventConcurrency` 默认 15；GET 只读缓存。
+- **`GET /api/ai/status`**（新增 O3）：事件 AI 进度，字段见 5.10.1。
+- **评论 AI 流式分析**：A9 响应 `analyzing` 期带 `streamText`（观点摘要流式文本），`done` 时带 `insight` `{summary, keywords[], positive, neutral, negative, source}`；评论对象带 `labelSource`（`model` / `rules`）。轮询上限放宽到约 330 秒。
+- **R1 `POST /api/reports/generate`** 与 **`GET /api/reports`** 已实现（见 5.11 R1 / 5.7）；归档在 `data/reports.json`。
+- **整点调度**：hotNews 改为每小时整点 +1 秒强制刷新（启动首刷；手动刷新 60 秒冷却照旧）；`history` 同一整点小时只保留最后一条（手动刷新覆盖该小时点）。
+- **新增可选配置**：`AIBaseUrl`（默认 https://opencode.ai/inference/go/openai/v1）、`AIModel`（默认 deepseek-v4.1-flash）、`AIKeyEnv`（默认 OPENCODE_API_KEY）、`AITimeoutSec` 60、`AIRetry` 8、`AIMaxTokens` 1024、`AIVerifySSL` true、`AIEventTopN` 20、`AIEventConcurrency` 15、`AICommentEnabled` true、`AICommentBatch` 60、`AICommentTimeoutSec` 60、`AICommentBudgetSec` 300。

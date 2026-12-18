@@ -17,6 +17,9 @@
 #include "api.h"
 #include "core/base.h"
 #include "core/config.h"
+#include "ai/aiClient.h"
+#include "ai/eventAi.h"
+#include "builder/reportService.h"
 
 using json=nlohmann::json;
 
@@ -168,12 +171,19 @@ int main(){
     }
 
     eventManager::getInstance().load();
+    builder::reportService::getInstance().init();
+    ai::eventAiService::getInstance().init();
 
     auto& hot=api::hotNewsApi::getInstance();
     if(hot.init()){
-        hot.setRefreshHook(syncEventsFromHotNews);
+        ai::eventAiService::getInstance().start();
+        hot.setRefreshHook([](){
+            syncEventsFromHotNews();
+            ai::eventAiService::getInstance().schedule();
+        });
         if(eventManager::getInstance().size()==0){ syncEventsFromHotNews(); }
         hot.startWorker();
+        ai::eventAiService::getInstance().schedule();
     }
     else{
         spdlog::warn("热榜不可用，接口将返回空数据");
@@ -233,7 +243,7 @@ int main(){
 
     // 暂无数据源：返回空数组，前端已有空态
     svr.Get("/api/alerts",[](const httplib::Request&,httplib::Response& res){ sendJson(res,json::array()); });
-    svr.Get("/api/reports",[](const httplib::Request&,httplib::Response& res){ sendJson(res,json::array()); });
+    svr.Get("/api/reports",[](const httplib::Request&,httplib::Response& res){ sendJson(res,builder::reportService::getInstance().list()); });
 
     svr.Get("/api/sources",[](const httplib::Request&,httplib::Response& res){
         sendJson(res,builder::sourcesBuilder::getInstance().build());
@@ -259,6 +269,23 @@ int main(){
         sendJson(res,json{{"status","accepted"},{"updatedAt",hot.getUpdatedAt()}},202);
     });
 
+    svr.Get("/api/ai/status",[](const httplib::Request&,httplib::Response& res){
+        sendJson(res,ai::eventAiService::getInstance().progress());
+    });
+
+    svr.Post("/api/reports/generate",[](const httplib::Request& req,httplib::Response& res){
+        nlohmann::json request=nlohmann::json::object();
+        if(!req.body.empty()){
+            request=nlohmann::json::parse(req.body,nullptr,false);
+            if(request.is_discarded()){ sendJson(res,message("请求体不是合法 JSON"),400); return; }
+            if(!request.is_object()){ sendJson(res,message("请求体必须是 JSON 对象"),400); return; }
+        }
+        nlohmann::json report;
+        std::string error;
+        const auto status=builder::reportService::getInstance().generate(request,report,error);
+        if(status!=ReturnStatus::ok){ sendJson(res,message(error.empty()?"简报生成失败":error),400); return; }
+        sendJson(res,nlohmann::json{{"ok",true},{"report",report}});
+    });
     svr.Post("/api/analysis/comments",[](const httplib::Request& req,httplib::Response& res){
         if(!req.is_multipart_form_data()){ sendJson(res,message("请使用 multipart/form-data 上传"),400); return; }
         if(!req.form.has_file("file")){ sendJson(res,message("缺少 file 字段"),400); return; }
@@ -299,6 +326,7 @@ int main(){
 
     analysisManager::getInstance().stop();
     api::hotNewsApi::getInstance().stopWorker();
+    ai::eventAiService::getInstance().stop();
     eventManager::getInstance().save();
     return served?0:1;
 }

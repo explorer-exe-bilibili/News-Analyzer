@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "api/file.h"
+#include "ai/eventAi.h"
 #include "api/manager.h"
 #include "event/eventManager.h"
 #include "util/titleAnalyzer.h"
@@ -341,6 +342,8 @@ nlohmann::json eventsBuilder::buildCard(const nlohmann::json& item)const{
             card["corpus"]=nlohmann::json{{"count",total},{"platforms",stats}};
         }
     }
+    const nlohmann::json ai=ai::eventAiService::getInstance().get(card.value("id",std::string()));
+    if(ai.is_object() && !ai.empty()){ card["ai"]=ai; }
     return card;
 }
 

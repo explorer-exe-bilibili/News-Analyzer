@@ -17,6 +17,7 @@
 #include <spdlog/spdlog.h>
 
 #include "analysis/csvParser.h"
+#include "ai/commentAnalyst.h"
 #include "api/file.h"
 #include "api/manager.h"
 #include "core/base.h"
@@ -58,6 +59,23 @@ std::string platformCode(const std::string& name){
     if(name=="央视"||name=="央视新闻"||name=="cctv"){ return "cctv"; }
     if(name=="小红书"||name=="xhs"){ return "xhs"; }
     return "other";
+}
+
+nlohmann::json ruleInsight(const std::vector<nlohmann::json>& enriched){
+    int positive=0,neutral=0,negative=0;
+    for(const auto& item:enriched){
+        const double score=item.value("score",0.0);
+        if(score>=0.30){ ++positive; }
+        else if(score<=-0.30){ ++negative; }
+        else{ ++neutral; }
+    }
+    nlohmann::json out;
+    out["summary"]="规则版分析：共 "+std::to_string(enriched.size())+" 条评论，正面 "+std::to_string(positive)+
+                   " 条、中立 "+std::to_string(neutral)+" 条、负面 "+std::to_string(negative)+" 条。";
+    out["keywords"]=nlohmann::json::array();
+    out["positive"]=positive; out["neutral"]=neutral; out["negative"]=negative;
+    out["source"]="rules";
+    return out;
 }
 
 }  // namespace
@@ -158,6 +176,21 @@ void analysisManager::process(const std::string& jobId){
         const auto found=jobs.find(jobId);
         if(found!=jobs.end()){ found->second->finish(samples); }
     };
+    auto setJobStream=[this,jobId](const std::string& text){
+        std::lock_guard<std::mutex> lock(mtx);
+        const auto found=jobs.find(jobId);
+        if(found!=jobs.end()){ found->second->setStreamText(text); }
+    };
+    auto clearJobStream=[this,jobId](){
+        std::lock_guard<std::mutex> lock(mtx);
+        const auto found=jobs.find(jobId);
+        if(found!=jobs.end()){ found->second->clearStreamText(); }
+    };
+    auto setJobInsight=[this,jobId](const nlohmann::json& value){
+        std::lock_guard<std::mutex> lock(mtx);
+        const auto found=jobs.find(jobId);
+        if(found!=jobs.end()){ found->second->setInsight(value); }
+    };
 
     std::string eventId;
     std::string batchId;
@@ -206,6 +239,41 @@ void analysisManager::process(const std::string& jobId){
     update(jobStatus::analyzing,55,"情感识别");
     auto* files=api::apiManager::getInstance().getApi<api::fileApi>(api::apiManager::apiNames::file);
     if(files==nullptr){ fail("本地语料模块未注册"); return; }
+
+    // 评论模型分析（流式）：成功则覆盖规则版 score/stance，并把观点摘要写进 A9 的 streamText/insight；
+    // 失败/超时/超预算保持规则版，并标注 source="rules"。
+    if(ai::commentAnalyst::getInstance().enabled()){
+        update(jobStatus::analyzing,55,"AI 情感与立场分析（流式生成中）");
+        nlohmann::json inputs=nlohmann::json::array();
+        for(const auto& item:enriched){ inputs.push_back(nlohmann::json{{"text",item.value("text",std::string())}}); }
+        const ai::commentAnalysis result=ai::commentAnalyst::getInstance().analyze(inputs,
+            [&](const std::string& text){ setJobStream(text); },
+            [&](){ clearJobStream(); });
+        if(result.ok){
+            for(const auto& label:result.labels){
+                const int index=label.value("index",-1);
+                if(index<0 || index>=static_cast<int>(enriched.size())){ continue; }
+                enriched[static_cast<std::size_t>(index)]["score"]=label.value("score",0.0);
+                enriched[static_cast<std::size_t>(index)]["stance"]=label.value("stance",std::string("neutral"));
+                enriched[static_cast<std::size_t>(index)]["labelSource"]="model";
+            }
+            setJobInsight(result.insight);
+            const std::string finalSummary=result.insight.value("summary",std::string());
+            if(!finalSummary.empty()){ setJobStream(finalSummary); }
+            spdlog::info("评论 AI 分析成功: {}，{} 条标签",jobId,result.labels.size());
+        }
+        else{
+            setJobInsight(ruleInsight(enriched));
+            clearJobStream();
+            spdlog::warn("评论 AI 分析失败，保留规则版结果: {}（{}）",jobId,result.error);
+        }
+    }
+    else{
+        setJobInsight(ruleInsight(enriched));
+    }
+    for(auto& item:enriched){
+        if(!item.contains("labelSource")){ item["labelSource"]="rules"; }
+    }
 
     std::vector<std::pair<std::string,std::vector<nlohmann::json>>> groups;
     for(auto& item:enriched){

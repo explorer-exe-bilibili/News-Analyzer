@@ -152,3 +152,14 @@ curl -s "http://127.0.0.1:8080/api/hotnews"
 - 后端架构与数据流：[`docs/backend-architecture.md`](../docs/backend-architecture.md)
 - Windows 一键部署：[`deploy/windows/README.md`](windows/README.md)
 - Ubuntu + 宝塔：[`deploy/baota/README.md`](baota/README.md)
+
+
+## 第16周新增：AI 配置与部署注意事项
+
+1. **AI key 只放 systemd 环境变量**：默认 `AIKeyEnv=OPENCODE_API_KEY`，值从该环境变量读取（不写 config.json、不进仓库）。推荐 `systemctl edit guanlan` 写 `[Service]` `Environment=OPENCODE_API_KEY=你的key`，然后 `systemctl daemon-reload && systemctl restart guanlan`；或用 `EnvironmentFile=` 指向仅 root 可读的 env 文件。
+2. 默认模型：`AIBaseUrl=https://opencode.ai/inference/go/openai/v1`，`AIModel=deepseek-v4.1-flash`。opencode go 的控制台 Settings › Privacy 里需要给 DeepSeek V4.1 Flash 开 **Global** 区域（否则可能被隐私设置拦住）。
+3. 服务器需能访问 `https://opencode.ai`；`AIVerifySSL` 默认 true，Ubuntu 请保证装有 `ca-certificates`（若本机测试证书失败可临时在 config.json 设 false 排查）。
+4. 新数据文件：`data/ai/eventInsights.json`（事件 AI 缓存）、`data/reports.json`（简报归档）。升级代码时保留它们；手动删掉 eventInsights.json 会重新生成（要花模型调用）。
+5. 新接口：`GET /api/ai/status`（事件 AI 进度，前端进度条）、`POST /api/reports/generate`、`GET /api/reports` 现在返回真实归档。启动后先 `curl http://127.0.0.1:8080/api/ai/status` 确认 `enabled=true`。
+6. 调度：热榜现在每小时整点 +1 秒刷新一次（启动时缓存过期/为空会立即首刷），手动刷新冷却 60 秒不变；history 同小时只留一条（手动刷新覆盖当小时点）。
+7. 评论分析走流式模型后可能等几分钟（总预算 AICommentBudgetSec 默认 300 秒）；前端轮询上限从 84 秒改到约 330 秒，见 docs/frontend-week16-handoff.md。

@@ -30,6 +30,8 @@ nlohmann::json analysisJob::build() const{
     if(rowCount>0){ result["rowCount"]=rowCount; }
     if(status==jobStatus::done){ result["sampleCount"]=sampleCount; }
     if(status==jobStatus::failed){ result["message"]=message.empty()?"分析失败":message; }
+    if(!streamText.empty()){ result["streamText"]=streamText; }
+    if(insight.is_object() && !insight.empty()){ result["insight"]=insight; }
     return result;
 }
 
@@ -53,6 +55,8 @@ void analysisJob::init(const std::string& jobId,const std::string& targetEventId
     message.clear();
     rowCount=0;
     sampleCount=0;
+    streamText.clear();
+    insight=nlohmann::json();
 }
 
 void analysisJob::advance(jobStatus next,int nextProgress,const std::string& nextStage){
@@ -68,6 +72,10 @@ void analysisJob::finish(int validSamples){
     sampleCount=validSamples;
     message.clear();
 }
+
+void analysisJob::setStreamText(const std::string& text){ streamText=text; }
+void analysisJob::clearStreamText(){ streamText.clear(); }
+void analysisJob::setInsight(const nlohmann::json& value){ insight=value; }
 
 void analysisJob::fail(const std::string& reason){
     status=jobStatus::failed;
