@@ -126,6 +126,14 @@
       return request(CFG.ENDPOINTS.reports);
     },
 
+    generateReport(range = "24h") {
+      return request(CFG.ENDPOINTS.generateReport, { method: "POST", body: { range } });
+    },
+
+    aiStatus() {
+      return request(CFG.ENDPOINTS.aiStatus);
+    },
+
     refreshHotNews() {
       return request(CFG.ENDPOINTS.hotNewsRefresh, { method: "POST" });
     },
@@ -180,19 +188,20 @@
   }
 
   async function pollAnalysis(jobId, onProgress) {
-    for (let i = 0; i < 120; i++) {
+    const deadline = Date.now() + 330000;
+    while (Date.now() < deadline) {
       const data = await request(CFG.ENDPOINTS.analysisJob(jobId));
-      onProgress(Number(data.progress) || 0, data.stage || "分析中");
+      onProgress(Number(data.progress) || 0, data.stage || "分析中", data);
       if (data.status === "done") {
         setMode("live");
         return { ...data, mode: "live" };
       }
       if (data.status === "failed") {
-        throw new ApiError(data.message || "分析失败，请稍后重试");
+        throw new ApiError(data.message || "分析失败，请稍后重试", 200, data);
       }
       await new Promise((resolve) => setTimeout(resolve, 700));
     }
-    throw new ApiError("分析超时，请稍后重试");
+    throw new ApiError("分析超时（超过 5 分钟），请稍后重试");
   }
 
   window.GuanlanAPI = api;

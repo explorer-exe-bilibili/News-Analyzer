@@ -40,6 +40,159 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Week 16: AI progress, streaming summary and rule badges */
+
+.ai-rule-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(47, 125, 93, 0.1);
+  color: var(--teal);
+  font-family: var(--sans);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+.ai-progress {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.ai-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.ai-progress-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-progress-title b {
+  color: var(--teal);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.ai-progress-note {
+  overflow: hidden;
+  color: var(--muted-2);
+  font-size: 8.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-progress-track {
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eee8dc;
+}
+
+.ai-progress-track i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--teal), #4f9a83);
+  transition: width 0.35s ease;
+}
+
+.ai-progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+  color: var(--muted-2);
+  font-size: 8.5px;
+}
+
+.up-stream {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+}
+
+.up-stream-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-2);
+  font-size: 9px;
+}
+
+.up-stream-label .icon {
+  width: 12px;
+  height: 12px;
+  color: var(--teal);
+}
+
+.up-stream p {
+  max-height: 130px;
+  margin: 4px 0 0;
+  overflow-y: auto;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.up-insight {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.up-insight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--teal);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.up-insight-head > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.up-insight-head .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.up-insight p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.up-insight-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
 *,
 *::before,
 *::after {
@@ -8273,5 +8426,4 @@ body {
     order: 3;
   }
 }
-
 

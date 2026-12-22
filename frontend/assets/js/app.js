@@ -77,7 +77,6 @@
     alertFilter: "all",
     reportIndex: 0,
     reportsCache: [],
-    extraReports: [],
     eventsCache: [],
     alertsCache: [],
     sourcesCache: null,
@@ -85,9 +84,11 @@
     alertMap: readJSON("guanlan-alerts", {}),
     watch: readJSON("guanlan-watch", []),
     analysis: readJSON("guanlan-analysis", {}),
+    hotNewsUpdatedAt: "",
   };
 
   let routeSeq = 0;
+  let aiProgressStop = null;
 
   /* ---------------------------------------------------------
      Utilities
@@ -254,10 +255,119 @@
     return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
-  /* 抓取采用整点批处理，避免每次刷新都显示“刚刚”，更接近真实工程口径。 */
-  function latestHour() {
-    const d = new Date();
-    return `${pad(d.getHours())}:00`;
+  function parseServerTime(text) {
+    const match = String(text || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (!match) return null;
+    const date = new Date(
+      Number(match[1]),
+      Number(match[2]) - 1,
+      Number(match[3]),
+      Number(match[4]),
+      Number(match[5]),
+      Number(match[6] || 0)
+    );
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function formatSyncTime(text) {
+    const date = parseServerTime(text);
+    if (!date) return "—";
+    const now = new Date();
+    const hm = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    const sameDay =
+      date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth() &&
+      date.getDate() === now.getDate();
+    return sameDay ? hm : `${date.getMonth() + 1}月${date.getDate()}日 ${hm}`;
+  }
+
+  function updateSyncTimeEl() {
+    const el = document.getElementById("sync-time");
+    if (el) el.textContent = formatSyncTime(state.hotNewsUpdatedAt);
+  }
+
+  function applyHotNewsStatus(status) {
+    if (status && typeof status.updatedAt === "string") state.hotNewsUpdatedAt = status.updatedAt;
+    updateSyncTimeEl();
+  }
+
+  function aiRuleTag(ai) {
+    return ai && ai.source === "rules" ? '<span class="ai-rule-tag">规则版</span>' : "";
+  }
+
+  function aiProgressHTML() {
+    return `<section class="ai-progress" data-ai-progress hidden aria-live="polite" aria-label="AI 研判生成进度">
+      <div class="ai-progress-head">
+        <span class="ai-progress-title"><span class="pulse-dot"></span>AI 研判生成中 <b data-ai-count>—</b></span>
+        <span class="ai-progress-note" data-ai-note></span>
+      </div>
+      <div class="ai-progress-track"><i data-ai-bar></i></div>
+      <div class="ai-progress-meta" data-ai-meta></div>
+    </section>`;
+  }
+
+  function initAiProgress(root) {
+    const box = $("[data-ai-progress]", root);
+    if (!box) return;
+    if (aiProgressStop) aiProgressStop();
+    let stopped = false;
+    let timer = null;
+    const stop = () => {
+      stopped = true;
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    };
+    aiProgressStop = stop;
+    const countEl = $("[data-ai-count]", box);
+    const noteEl = $("[data-ai-note]", box);
+    const barEl = $("[data-ai-bar]", box);
+    const metaEl = $("[data-ai-meta]", box);
+
+    const paint = (status) => {
+      const enabled = Boolean(status && status.enabled && Number(status.topN) > 0);
+      const pending = Number(status && status.pending) || 0;
+      const running = Number(status && status.running) || 0;
+      if (!enabled || (!pending && !running)) {
+        box.hidden = true;
+        stop();
+        return;
+      }
+      const total = Number(status.total) || 0;
+      const done = Number(status.done) || 0;
+      const degraded = Number(status.degraded) || 0;
+      const failed = Number(status.failed) || 0;
+      box.hidden = false;
+      if (countEl) countEl.textContent = `${done}/${total}`;
+      if (noteEl) noteEl.textContent = status.model ? `模型 ${status.model}` : "";
+      if (barEl) {
+        const finished = done + degraded + failed;
+        barEl.style.width = `${total ? Math.min(100, Math.round((finished / total) * 100)) : 0}%`;
+      }
+      if (metaEl) {
+        const parts = [];
+        if (running) parts.push(`进行中 ${running}`);
+        if (pending) parts.push(`排队 ${pending}`);
+        if (degraded) parts.push(`规则版 ${degraded}`);
+        if (failed) parts.push(`失败 ${failed}`);
+        metaEl.textContent = parts.join(" · ");
+      }
+    };
+
+    const poll = async () => {
+      if (stopped) return;
+      try {
+        const status = await API.aiStatus();
+        if (stopped) return;
+        paint(status);
+        if (!box.hidden) timer = setTimeout(poll, 3000);
+      } catch (error) {
+        box.hidden = true;
+        stop();
+      }
+    };
+    poll();
   }
 
   function realCasesHTML() {
@@ -479,6 +589,10 @@
   }
 
   async function router() {
+    if (aiProgressStop) {
+      aiProgressStop();
+      aiProgressStop = null;
+    }
     const seq = ++routeSeq;
     const route = parseRoute();
     setActiveNav(route.name);
@@ -536,11 +650,12 @@
      --------------------------------------------------------- */
 
   async function dashboardPage() {
-    const [overviewRes, eventsRes, sourcesRes, keywordsRes] = await Promise.allSettled([
+    const [overviewRes, eventsRes, sourcesRes, keywordsRes, hotNewsRes] = await Promise.allSettled([
       API.overview(state.range),
       API.events(),
       API.sources(),
       API.keywords(state.range),
+      API.hotNewsStatus(),
     ]);
 
     const overview = overviewRes.status === "fulfilled" ? overviewRes.value : null;
@@ -551,6 +666,7 @@
     const sources = sourceData && Array.isArray(sourceData.sources) ? sourceData.sources : [];
     const keywords = keywordsRes.status === "fulfilled" && Array.isArray(keywordsRes.value) ? keywordsRes.value : [];
     const keywordsError = keywordsRes.status === "rejected" ? keywordsRes.reason : null;
+    applyHotNewsStatus(hotNewsRes.status === "fulfilled" ? hotNewsRes.value : null);
 
     state.eventsCache = events;
     state.sourcesCache = sourceData;
@@ -683,7 +799,7 @@
     const aiCard =
       primary && primary.ai
         ? `<aside class="ai-card" aria-label="AI 态势研判">
-            <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">${isNum(primary.ai.confidence) ? `置信度 ${primary.ai.confidence}%` : "置信度待评估"}</span></div>
+            <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">${isNum(primary.ai.confidence) ? `置信度 ${primary.ai.confidence}%` : "置信度待评估"}${primary.ai.source === "rules" ? " · 规则版" : ""}</span></div>
             <div class="ai-risk-row">${primary.risk ? `<span class="ai-risk ${esc(primary.riskLevel || "")}">${esc(riskLabel(primary.risk))}</span>` : ""}<span>${esc(primary.category || "")}</span></div>
             <h3>${esc(primary.ai.headline || "暂无研判标题")}</h3>
             <p class="ai-card-copy">${esc(primary.ai.summary || "")}</p>
@@ -763,12 +879,14 @@
             <span class="date-meta">${date.month} 月 · ${date.weekday}<br>${date.year}</span>
           </div>
           <div class="hero-rule"></div>
-          <div class="hero-ai"><span class="pulse-dot"></span> 热榜同步于 <b>${latestHour()}</b></div>
+          <div class="hero-ai"><span class="pulse-dot"></span> 热榜同步于 <b>${esc(formatSyncTime(state.hotNewsUpdatedAt))}</b></div>
           <div class="hero-keywords">
             ${(keywords.length ? keywords.slice(0, 3) : []).map((k) => `<button type="button" data-keyword="${esc(k.word)}"># ${esc(k.word)}</button>`).join("")}
           </div>
         </aside>
       </section>
+
+      ${aiProgressHTML()}
 
       <section class="kpi-grid" aria-label="核心指标">${kpis}</section>
 
@@ -915,6 +1033,7 @@
           });
         }
         state.autoOpenGenerate = false;
+        initAiProgress(view);
       },
     };
   }
@@ -937,7 +1056,11 @@
   const EVENT_CATEGORIES = ["全部", "科技", "娱乐", "社会", "财经", "体育", "教育", "健康", "国际"];
 
   async function eventsPage() {
-    const events = await API.events();
+    const [events, hotNews] = await Promise.all([
+      API.events(),
+      API.hotNewsStatus().catch(() => null),
+    ]);
+    applyHotNewsStatus(hotNews);
     state.eventsCache = Array.isArray(events) ? events : [];
     setEventCount(state.eventsCache.length);
     if (!state.eventQuery) state.eventQuery = "";
@@ -956,6 +1079,8 @@
           <button class="btn btn-primary" type="button" data-action="generate-brief">${icon("sparkles")}生成简报</button>
         </div>
       </section>
+
+      ${aiProgressHTML()}
 
       <div class="events-toolbar">
         <div class="filter-chips" role="group" aria-label="事件分类">
@@ -1028,11 +1153,14 @@
           refreshBtn.innerHTML = `${icon("refresh")}刷新中…`;
           try {
             await API.refreshHotNews();
+            let latestStatus = null;
             for (let i = 0; i < 30; i++) {
               await new Promise((resolve) => setTimeout(resolve, 2000));
               const st = await API.hotNewsStatus();
+              latestStatus = st;
               if (!st.refreshing) break;
             }
+            applyHotNewsStatus(latestStatus);
             const next = await API.events();
             state.eventsCache = Array.isArray(next) ? next : [];
             setEventCount(state.eventsCache.length);
@@ -1047,6 +1175,7 @@
             refreshBtn.innerHTML = `${icon("refresh")}刷新`;
           }
         });
+        initAiProgress(view);
       },
     };
   }
@@ -1084,9 +1213,10 @@
 
   function eventResultsHTML(list, total) {
     const sortLabel = { heat: "按排名", latest: "按最新", risk: "按风险" }[state.eventSort];
+    const syncText = formatSyncTime(state.hotNewsUpdatedAt);
     const line = `<div class="result-line">
       <span>共 <b>${list.length}</b> 个事件${state.eventCategory !== "全部" ? ` · ${state.eventCategory}` : ""}${state.eventQuery ? ` · 搜索“${esc(state.eventQuery)}”` : ""}</span>
-      <span>${sortLabel} · 数据更新于 ${latestHour()} · 每小时整点同步</span>
+      <span>${sortLabel} · 数据更新于 ${esc(syncText)}${syncText === "—" ? "" : " · 每小时整点同步"}</span>
     </div>`;
     if (!list.length) {
       if (!total) {
@@ -1124,8 +1254,8 @@
         ${
           event.ai && event.ai.headline
             ? featured
-              ? `<div class="featured-insight"><b>AI 研判</b> · ${esc(event.ai.headline)}</div>`
-              : `<p class="event-ai-line">${icon("sparkles")}<span>${esc(event.ai.headline)}</span></p>`
+              ? `<div class="featured-insight"><b>AI 研判</b>${aiRuleTag(event.ai)} · ${esc(event.ai.headline)}</div>`
+              : `<p class="event-ai-line">${icon("sparkles")}<span>${esc(event.ai.headline)}${aiRuleTag(event.ai)}</span></p>`
             : ""
         }
         ${quick.length ? `<div class="event-quick">${quick.join("")}</div>` : ""}
@@ -1271,7 +1401,7 @@
 
     const aiAside = ai
       ? `<div class="ai-card" aria-label="AI 态势研判">
-          <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">${isNum(ai.confidence) ? `置信度 ${ai.confidence}%` : "置信度待评估"}</span></div>
+          <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">${isNum(ai.confidence) ? `置信度 ${ai.confidence}%` : "置信度待评估"}${ai.source === "rules" ? " · 规则版" : ""}</span></div>
           <div class="ai-risk-row">${event.risk ? `<span class="ai-risk ${esc(event.riskLevel || "")}">${esc(riskLabel(event.risk))}</span>` : ""}<span>${ai.responseWindow ? `建议 ${esc(ai.responseWindow)} 内处置` : "响应窗口待评估"}</span></div>
           <h3>${esc(ai.headline || "暂无研判标题")}</h3>
           <p class="ai-card-copy">${esc(ai.summary || "")}</p>
@@ -1280,7 +1410,7 @@
             ${aiSuggestions.map((s, i) => `<div class="ai-suggest"><span class="num">${String(i + 1).padStart(2, "0")}</span><p>${esc(s)}</p></div>`).join("")}
           </div>` : ""}
           <button class="btn btn-sm btn-accent" type="button" data-action="event-brief" style="width:100%;margin-top:14px">${icon("doc")}生成事件简报</button>
-          <p class="ai-footnote">研判内容由后端生成 · 需人工复核</p>
+          <p class="ai-footnote">${ai.source === "rules" ? "规则模板版" : "研判内容由后端生成"} · 需人工复核</p>
         </div>`
       : `<div class="ai-card" aria-label="AI 研判待接入">
           <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">待接入</span></div>
@@ -1546,7 +1676,7 @@
         <b>评论洞察已解锁</b>
         <span>${esc(analysis.fileName || "评论样本")} · ${isNum(analysis.sampleCount) ? `${fmtNum(analysis.sampleCount)} 条评论` : "样本量暂无"}${analysis.completedAt ? ` · 分析完成于 ${esc(analysis.completedAt)}` : ""}</span>
       </div>
-      <span class="analysis-mode">评论样本分析</span>
+      <span class="analysis-mode">评论样本分析${analysis.source === "rules" ? " · 规则版" : ""}</span>
       <button class="btn btn-sm btn-ghost" type="button" data-action="upload-comments" data-id="${analysis.eventId}">${icon("upload")}重新上传</button>
     </div>`;
   }
@@ -1605,6 +1735,7 @@
           <p class="comment-text">${esc(c.text)}</p>
           <div class="comment-tags">
             <span class="tag ${stanceTag}">${stanceText}</span>
+            ${c.labelSource === "rules" ? `<span class="tag tag-neutral">规则版</span>` : ""}
             ${c.tag ? `<span class="tag tag-neutral">#${esc(c.tag)}</span>` : ""}
             <span class="comment-like">${icon("heart")}${likeText}</span>
             <span class="comment-score">情感 ${scoreText}</span>
@@ -1816,7 +1947,7 @@
     setEventCount(events.length);
     setAlertBadges(alerts);
 
-    const allReports = [...state.extraReports, ...reports];
+    const allReports = reports;
     state.reportsCache = allReports;
     if (state.reportIndex >= allReports.length) state.reportIndex = 0;
     const selected = allReports[state.reportIndex] || null;
@@ -1910,8 +2041,73 @@
     </button>`;
   }
 
+  function reportTextHTML(text) {
+    return esc(String(text == null ? "" : text)).replace(/\r?\n/g, "<br>");
+  }
+
+  function reportSectionsHTML(report) {
+    const sections = (Array.isArray(report.sections) ? report.sections : []).filter(
+      (section) => section && (section.title || section.text)
+    );
+    if (!sections.length) return "";
+    const summary = typeof report.summary === "string" ? report.summary.trim() : "";
+    const summaryIsFirst = Boolean(summary && sections[0] && String(sections[0].text || "").trim() === summary);
+    return `${summary && !summaryIsFirst ? `<div class="report-highlight"><b>摘要：</b>${reportTextHTML(summary)}</div>` : ""}
+      ${sections.map((section, index) => `<section class="report-section">
+        <h3><span>${String(index + 1).padStart(2, "0")}</span>${esc(section.title || "")}</h3>
+        <p>${reportTextHTML(section.text)}</p>
+      </section>`).join("")}`;
+  }
+
+  function reportWithSectionsHTML(report) {
+    const date = dateMeta();
+    const generated = report.createdAt ? formatSyncTime(report.createdAt) : "";
+    return `<article class="report-paper" aria-label="舆情简报预览">
+      <header class="report-masthead">
+        <div class="report-brand">
+          <span class="brand-seal">观</span>
+          <div><strong>观澜 · 舆情简报</strong><span>GUANLAN SITUATION BRIEF</span></div>
+        </div>
+        <div class="report-issue"><b>INTERNAL · 内部研判</b>第 ${esc(String(report.issue || "—"))} 期<br>${esc(report.date || `${date.month}月${Number(date.day)}日`)} · ${esc(report.weekday || date.weekday)}</div>
+      </header>
+      <div class="report-title-block">
+        <h1>${esc(report.title || "今日舆情日报")}</h1>
+        <p class="report-subtitle">${esc(report.period || "今日")} · 公开热榜数据${generated && generated !== "—" ? ` · 生成于 ${esc(generated)}` : ""}</p>
+        <span class="report-ai-badge">${icon("shield")}自动汇总 · 需人工复核</span>
+      </div>
+      <div class="report-body">${reportSectionsHTML(report)}</div>
+      <footer class="report-sign">
+        <div><b>数据来源：</b>公开热榜（微博 / 抖音 / 百度热搜 / 知乎 / 央视新闻 / B 站）+ 人工导入评论样本<br><b>分析方法：</b>热榜聚合 · 排名变化 · 标题情感估计</div>
+        <div style="text-align:right"><span class="sign-mark">观澜</span><br>自动汇总 · 待人工复核</div>
+      </footer>
+    </article>`;
+  }
+
+  function reportSectionsMarkdown(report) {
+    const sections = (Array.isArray(report.sections) ? report.sections : []).filter(
+      (section) => section && (section.title || section.text)
+    );
+    if (!sections.length) return "";
+    const summary = typeof report.summary === "string" ? report.summary.trim() : "";
+    const summaryIsFirst = Boolean(summary && sections[0] && String(sections[0].text || "").trim() === summary);
+    const lines = [
+      `# ${report.title || "观澜 · 舆情简报"}`,
+      "",
+      `**${report.date || ""} ${report.weekday || ""} · ${report.period || ""}**`,
+      "",
+      "> 自动汇总内容，发布前需人工复核。",
+    ];
+    if (summary && !summaryIsFirst) lines.push("", summary);
+    sections.forEach((section) => {
+      lines.push("", `## ${section.title || ""}`, "", String(section.text || ""));
+    });
+    lines.push("", "---", "", "观澜 GUANLAN · 数据来源：公开热榜 + 人工导入样本");
+    return lines.join("\n");
+  }
+
   function reportHTML(report, events, overview, alerts) {
     if (!report) return emptyBlock("暂无简报", "后端尚未返回简报归档，生成后将展示在这里。");
+    if (Array.isArray(report.sections) && report.sections.length) return reportWithSectionsHTML(report);
     const top = (Array.isArray(events) ? events : [])
       .slice()
       .sort((a, b) => eventScore(b) - eventScore(a))
@@ -2022,6 +2218,7 @@
 
   function reportMarkdown(report, events, overview, alerts) {
     if (!report) return "";
+    if (Array.isArray(report.sections) && report.sections.length) return reportSectionsMarkdown(report);
     const top = (Array.isArray(events) ? events : [])
       .slice()
       .sort((a, b) => eventScore(b) - eventScore(a))
@@ -2053,15 +2250,15 @@
           <label class="radio-card"><input type="radio" name="gen-range" value="30d"><span>近 30 日</span></label>
         </div>
       </div>
-      <div class="modal-note">${icon("info")}系统将汇总已接入的公开热榜、标题情感估计与预警信号，生成可复核的简报初稿。生成在浏览器本地完成，不调用模型。</div>
+      <div class="modal-note">${icon("info")}系统将调用后端生成并归档简报，生成后可在左侧归档中查看；模板式汇总，不调用模型，结果需人工复核。</div>
       <div class="modal-actions">
         <button class="btn btn-ghost" type="button" data-cancel>取消</button>
-        <button class="btn btn-primary" type="button" data-start>${icon("doc")}开始汇总</button>
+        <button class="btn btn-primary" type="button" data-start>${icon("doc")}开始生成</button>
       </div>`;
 
     openModal({
       title: "生成舆情简报",
-      subtitle: "选择时间范围，系统将基于已接入的数据汇总初稿。",
+      subtitle: "选择时间范围，由后端生成并归档简报初稿。",
       size: "lg",
       body,
       onMount(modal, close) {
@@ -2074,66 +2271,41 @@
     });
   }
 
-  function runGeneration(modal, close, range) {
-    const steps = [
-      ["汇总热榜数据", "读取当前时间范围内的公开热榜条目"],
-      ["整理重点事件", "按排名整理重点事件与分类"],
-      ["核对指标口径", "汇总监测声量、标题情感估计与预警"],
-      ["排版简报初稿", "生成可复制、可下载的简报文本"],
-    ];
+  async function runGeneration(modal, close, range) {
     const rangeLabel = range === "24h" ? "今日" : range === "7d" ? "近 7 日" : "近 30 日";
-    const head = modal.querySelector(".modal-head");
-    head.innerHTML = `<div><h2>正在汇总简报</h2><p>正在处理${rangeLabel}的热榜与预警数据，请稍候。</p></div>`;
+    const headTitle = $(".modal-head h2", modal);
+    const headSub = $(".modal-head p", modal);
+    if (headTitle) headTitle.textContent = "正在生成简报";
+    if (headSub) headSub.textContent = `正在生成${rangeLabel}简报并写入归档，请稍候。`;
     const body = modal.querySelector(".modal-body");
-    body.innerHTML = `<div class="gen-steps">${steps.map(([title, desc], i) => `<div class="gen-step" data-step="${i}">
-      <span class="step-dot">${icon("check")}</span>
-      <span><b style="display:block;font-size:10.5px;font-weight:600">${title}</b><span style="display:block;font-size:8.5px;color:var(--muted-2);margin-top:1px">${desc}</span></span>
-      <span class="gen-time">排队中</span>
-    </div>`).join("")}</div>
-    <div class="modal-note">${icon("info")}汇总在浏览器本地完成，不调用模型；结果需人工复核。</div>`;
+    body.innerHTML = `<div class="gen-steps">
+      <div class="gen-step running">
+        <span class="step-dot">${icon("doc")}</span>
+        <span><b style="display:block;font-size:10.5px;font-weight:600">后端生成中</b><span style="display:block;font-size:8.5px;color:var(--muted-2);margin-top:1px">汇总公开热榜并写入简报归档</span></span>
+        <span class="gen-time">进行中</span>
+      </div>
+    </div>
+    <div class="modal-note">${icon("info")}生成由后端同步完成，模板式汇总，不调用模型；结果需人工复核。</div>`;
 
-    let i = 0;
-    const advance = () => {
+    try {
+      const result = await API.generateReport(range);
+      if (!result || result.ok !== true) throw new Error((result && result.message) || "简报生成失败");
+      state.reportIndex = 0;
+      if (document.body.contains(modal)) close();
+      toast("简报已生成并归档，请人工复核后使用", { title: "生成完成" });
+      await router();
+    } catch (error) {
       if (!document.body.contains(modal)) return;
-      const current = body.querySelector(`[data-step="${i}"]`);
-      if (current) {
-        current.classList.add("running");
-        current.querySelector(".gen-time").textContent = "进行中";
-        setTimeout(() => {
-          if (!document.body.contains(modal)) return;
-          current.classList.remove("running");
-          current.classList.add("done");
-          current.querySelector(".gen-time").textContent = "完成";
-          i += 1;
-          if (i < steps.length) advance();
-          else finish();
-        }, 480);
-      }
-    };
-    const finish = () => {
-      setTimeout(() => {
-        if (!document.body.contains(modal)) return;
-        const newReport = {
-          id: `local-${Date.now()}`,
-          offset: 0,
-          range,
-          title: range === "24h" ? "今日舆情简报" : "舆情专题简报",
-          period: range === "7d" ? "近 7 日" : range === "30d" ? "近 30 日" : "今日",
-          status: "本地汇总",
-          date: dateMeta().month + "月" + Number(dateMeta().day) + "日",
-          dateShort: `${pad(new Date().getMonth() + 1)}/${pad(new Date().getDate())}`,
-          weekday: dateMeta().weekday,
-          issue: String(state.extraReports.length + 1).padStart(3, "0"),
-          local: true,
-        };
-        state.extraReports.unshift(newReport);
-        state.reportIndex = 0;
-        close();
-        toast("简报初稿已汇总，请人工复核后使用", { title: "汇总完成" });
-        router();
-      }, 420);
-    };
-    advance();
+      if (headTitle) headTitle.textContent = "生成失败";
+      if (headSub) headSub.textContent = "未能生成简报，请稍后重试。";
+      body.innerHTML = `<div class="up-error">${icon("alert")}<span>${esc(error.message || "简报生成失败，请稍后重试")}</span></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-close>关闭</button>
+          <button class="btn btn-primary" type="button" data-retry>${icon("refresh")}重试</button>
+        </div>`;
+      $("[data-close]", modal).addEventListener("click", close);
+      $("[data-retry]", modal).addEventListener("click", () => runGeneration(modal, close, range));
+    }
   }
 
   function downloadText(filename, text, mime = "text/markdown;charset=utf-8") {
@@ -2366,6 +2538,10 @@
         <div class="up-progress-head"><span data-up-stage>准备上传</span><b data-up-percent>0%</b></div>
         <div class="up-track"><i data-up-bar></i></div>
         <div class="up-progress-steps"><span>上传</span><span>解析</span><span>情感 / 立场</span><span>洞察</span></div>
+        <div class="up-stream" data-up-stream hidden>
+          <span class="up-stream-label">${icon("sparkles")} AI 观点摘要生成中…</span>
+          <p data-up-stream-text></p>
+        </div>
       </div>
 
       <div class="up-result" data-up-result hidden></div>
@@ -2374,7 +2550,7 @@
         <button class="btn btn-primary" type="button" data-up-start disabled>${icon("upload")}上传并开始分析</button>
         <a class="btn btn-ghost" href="#/events">${icon("flame")}先浏览事件</a>
       </div>
-      <p class="up-note">上传后文件会发送到后端分析服务；演示模式会模拟完整分析进度。</p>
+      <p class="up-note">上传后文件会发送到后端分析服务；模型分析较慢时最多等待约 5 分钟，期间显示流式摘要。</p>
     </div>`;
   }
 
@@ -2390,6 +2566,8 @@
     const stageEl = $("[data-up-stage]", uploader);
     const percentEl = $("[data-up-percent]", uploader);
     const barEl = $("[data-up-bar]", uploader);
+    const streamBox = $("[data-up-stream]", uploader);
+    const streamTextEl = $("[data-up-stream-text]", uploader);
     const startBtn = $("[data-up-start]", uploader);
     const resultBox = $("[data-up-result]", uploader);
     const select = $("[data-up-event]", uploader);
@@ -2413,10 +2591,17 @@
       barEl.style.width = `${p}%`;
     }
 
+    function setStream(text) {
+      const value = String(text == null ? "" : text).trim();
+      streamBox.hidden = !value;
+      streamTextEl.textContent = value;
+    }
+
     function resetResult() {
       resultBox.hidden = true;
       resultBox.innerHTML = "";
       progress.hidden = true;
+      setStream("");
       setError("");
     }
 
@@ -2436,6 +2621,7 @@
       resultBox.hidden = true;
       resultBox.innerHTML = "";
       progress.hidden = true;
+      setStream("");
       setError("");
     }
 
@@ -2541,11 +2727,13 @@
       if (busy || !currentFile) return;
       const eventId = select.value;
       const event = (opts.events || state.eventsCache).find((e) => e.id === eventId);
+      const startedAt = Date.now();
       busy = true;
       startBtn.disabled = true;
       startBtn.innerHTML = `${icon("refresh")}分析中…`;
       resultBox.hidden = true;
       setError("");
+      setStream("");
       setProgress(0, "准备上传");
 
       try {
@@ -2553,8 +2741,20 @@
           setProgress(p, stage);
         });
         setProgress(100, "文件已上传，等待分析");
-        const result = await API.analysisJob(upload.jobId, (p, stage) => setProgress(p, stage));
+        const result = await API.analysisJob(upload.jobId, (p, stage, data) => {
+          setProgress(p, stage);
+          if (data) setStream(data.streamText || "");
+        });
         if (result.status === "failed") throw new Error(result.message || "分析失败");
+        setStream("");
+
+        const insight = result.insight && typeof result.insight === "object" ? result.insight : null;
+        const insightSummary = insight && typeof insight.summary === "string" ? insight.summary.trim() : "";
+        const insightKeywords =
+          insight && Array.isArray(insight.keywords)
+            ? insight.keywords.filter((k) => typeof k === "string" && k.trim())
+            : [];
+        const insightSource = insight && typeof insight.source === "string" ? insight.source : "";
 
         const meta = {
           eventId,
@@ -2568,14 +2768,31 @@
           jobId: upload.jobId,
           mode: result.mode || upload.mode || "live",
           status: "done",
+          source: insightSource,
+          insightSummary,
+          insightKeywords,
         };
         saveAnalysis(eventId, meta);
         setProgress(100, "分析完成");
+        const elapsedSeconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+        const elapsedText =
+          elapsedSeconds >= 60
+            ? `${Math.floor(elapsedSeconds / 60)} 分 ${elapsedSeconds % 60} 秒`
+            : `${elapsedSeconds} 秒`;
+        const insightBlock =
+          insight && (insightSummary || insightKeywords.length)
+            ? `<div class="up-insight">
+                <div class="up-insight-head"><span>${icon("sparkles")}AI 观点摘要</span>${insightSource === "rules" ? `<span class="tag tag-neutral">规则版</span>` : ""}</div>
+                ${insightSummary ? `<p>${esc(insightSummary)}</p>` : ""}
+                ${insightKeywords.length ? `<div class="up-insight-keywords">${insightKeywords.map((k) => `<span class="tag tag-neutral">#${esc(k)}</span>`).join("")}</div>` : ""}
+              </div>`
+            : "";
         resultBox.hidden = false;
         resultBox.innerHTML = `<div class="up-success">
           <span class="up-success-icon">${icon("check")}</span>
-          <div><b>评论分析完成，事件已解锁</b><span>${esc(currentFile.name)} · ${fmtNum(meta.sampleCount)} 条评论 · 用时不到 1 分钟</span></div>
+          <div><b>评论分析完成，事件已解锁</b><span>${esc(currentFile.name)} · ${fmtNum(meta.sampleCount)} 条评论 · 用时 ${elapsedText}</span></div>
         </div>
+        ${insightBlock}
         <div class="up-result-actions">
           <button class="btn btn-primary" type="button" data-up-view>${icon("sparkles")}查看评论洞察</button>
           <button class="btn btn-ghost" type="button" data-up-again>${icon("upload")}继续导入</button>
@@ -2593,6 +2810,7 @@
         if (opts.onSaved) opts.onSaved(meta);
         toast(`已解锁「${event ? event.title : eventId}」的评论洞察`, { title: "分析完成" });
       } catch (error) {
+        setStream("");
         setError(error.message || "分析失败，请稍后重试。");
         startBtn.disabled = false;
         startBtn.innerHTML = `${icon("upload")}重新尝试`;
@@ -2654,11 +2872,14 @@
               if (historyCount) historyCount.textContent = `${analysisCount()} 个事件已解锁`;
               bindImportHistory();
             }
+            if (location.hash === `#/events/${meta.eventId}`) router();
             toast(`「${meta.eventTitle || meta.eventId}」的评论数据已保存`, { title: "已导入" });
           },
           onView(meta) {
             close();
-            location.hash = `#/events/${meta.eventId}`;
+            const target = `#/events/${meta.eventId}`;
+            if (location.hash === target) router();
+            else location.hash = target;
           },
         });
       },
@@ -2923,7 +3144,7 @@
     const ai = event.ai || null;
     if (ai) {
       if (ai.headline || ai.summary) {
-        lines.push("## AI 研判", "", ai.headline || "", "", ai.summary || "", "");
+        lines.push(ai.source === "rules" ? "## AI 研判（规则版）" : "## AI 研判", "", ai.headline || "", "", ai.summary || "", "");
       }
       if (Array.isArray(ai.insights) && ai.insights.length) {
         lines.push("## 关键信号", "");
@@ -2953,7 +3174,7 @@
       title: "事件简报",
       subtitle: event.title,
       size: "lg",
-      body: `<div class="report-highlight" style="margin-top:0"><b>${ai && ai.headline ? "AI 研判：" : "数据说明："}</b>${esc(ai && ai.headline ? ai.headline : "本简报仅汇总公开热榜中可获取的事件信息，情感与立场分析待评论样本接入。")}</div>
+      body: `<div class="report-highlight" style="margin-top:0"><b>${ai && ai.headline ? `AI 研判${ai.source === "rules" ? "（规则版）" : ""}：` : "数据说明："}</b>${esc(ai && ai.headline ? ai.headline : "本简报仅汇总公开热榜中可获取的事件信息，情感与立场分析待评论样本接入。")}</div>
         ${meta.length ? `<p style="margin-top:12px;color:var(--muted);font-size:10px;line-height:1.9">${esc(meta.join(" · "))}</p>` : ""}
         <p style="margin-top:12px;color:var(--muted);font-size:10.5px;line-height:1.95">${esc(event.summary || "暂无摘要。")}</p>
         ${suggestions.length ? `<div class="about-project-list" style="border-left-color:var(--teal);background:rgba(227,239,235,.35)">
@@ -3126,8 +3347,10 @@
 
   refreshAlertBadges();
   updateImportBadge();
-  const syncTimeEl = document.getElementById("sync-time");
-  if (syncTimeEl) syncTimeEl.textContent = `${latestHour()} 整点`;
+  updateSyncTimeEl();
+  API.hotNewsStatus()
+    .then((status) => applyHotNewsStatus(status))
+    .catch(() => updateSyncTimeEl());
   router();
 
   /* expose a few helpers for backend integration & debugging */

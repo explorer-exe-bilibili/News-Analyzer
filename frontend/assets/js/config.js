@@ -29,6 +29,7 @@ window.GUANLAN_CONFIG = {
     hotTopics: "/api/hot-topics",
     hotNewsStatus: "/api/hotnews",
     hotNewsRefresh: "/api/hotnews/refresh",
+    aiStatus: "/api/ai/status",
     uploadComments: "/api/analysis/comments",
     analysisJob: (id) => `/api/analysis/jobs/${encodeURIComponent(id)}`,
   },
