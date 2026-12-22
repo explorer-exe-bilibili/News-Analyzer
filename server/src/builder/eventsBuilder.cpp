@@ -5,7 +5,10 @@
 #include <cmath>
 #include <cstdio>
 #include <ctime>
+#include <fstream>
 #include <iomanip>
+#include <unordered_map>
+#include <unordered_set>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -14,6 +17,7 @@
 #include "api/file.h"
 #include "api/hot_news.h"
 #include "ai/eventAi.h"
+#include "core/base.h"
 #include "api/manager.h"
 #include "event/eventManager.h"
 #include "util/titleAnalyzer.h"
@@ -99,9 +103,37 @@ int latestRank(const nlohmann::json& rankHistory){
     return last.is_object()?last.value("rank",0):0;
 }
 
+// 演示快照：<data>/top10_pin.json（{"updatedAt":...,"rows":[{platform,rank,title}]}）存在时替代实时快照。
+// 备份旧快照并写入该文件即可冻结列表（便于提前采评论样本）；删除则恢复实时。
+bool loadPinnedTopRows(nlohmann::json& rows){
+    if(core::dataPath.empty()){ return false; }
+    std::ifstream input(core::dataPath+"/top10_pin.json");
+    if(!input){ return false; }
+    nlohmann::json document;
+    try{ input>>document; }catch(...){ return false; }
+    const nlohmann::json* source=&document;
+    if(document.is_object()){
+        const auto found=document.find("rows");
+        if(found==document.end() || !found->is_array()){ return false; }
+        source=&(*found);
+    }
+    if(!source->is_array() || source->empty()){ return false; }
+    nlohmann::json cleaned=nlohmann::json::array();
+    for(const auto& item:*source){
+        if(!item.is_object()){ continue; }
+        const std::string title=item.value("title",std::string());
+        const int rank=item.value("rank",0);
+        if(title.empty() || rank<=0){ continue; }
+        cleaned.push_back(nlohmann::json{{"platform",item.value("platform",std::string())},{"rank",rank},{"title",title}});
+    }
+    if(cleaned.empty()){ return false; }
+    rows=std::move(cleaned);
+    return true;
+}
 std::vector<std::pair<std::string,int>> currentTopEntries(int perPlatform){
     // 严格「当前快照各平台前 N」：直接来自 hotNews 最新快照，再按归一化别名解析成事件 id。
-    const nlohmann::json rows=api::hotNewsApi::getInstance().snapshotTop(perPlatform);
+    nlohmann::json rows;
+    if(!loadPinnedTopRows(rows)){ rows=api::hotNewsApi::getInstance().snapshotTop(perPlatform); }
     std::vector<std::string> titles;
     if(rows.is_array()){ for(const auto& row:rows){ if(row.is_object()){ titles.push_back(row.value("title",std::string())); } } }
     const std::vector<std::string> ids=eventManager::getInstance().resolveTitles(titles);
