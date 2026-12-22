@@ -222,12 +222,24 @@ int main(){
     });
 
     svr.Get("/api/events",[](const httplib::Request& req,httplib::Response& res){
+        auto& eventBuilder=builder::eventsBuilder::getInstance();
+        const std::string scope=req.has_param("scope")?req.get_param_value("scope"):std::string();
+        const bool hasWithin=req.has_param("withinDays");
         int withinDays=3;
-        if(req.has_param("withinDays")){
+        if(hasWithin){
             const int value=std::atoi(req.get_param_value("withinDays").c_str());
             if(value>0){ withinDays=value; }
         }
-        sendJson(res,builder::eventsBuilder::getInstance().buildList(withinDays));
+        // 默认：严格「当前快照各平台前10」；显式 withinDays=N 保留旧窗口语义；scope=all 取全量（导入页/搜索用）。
+        if(scope=="all"){
+            sendJson(res,eventBuilder.buildList(hasWithin?withinDays:0));
+            return;
+        }
+        if(scope=="top10" || (scope.empty() && !hasWithin)){
+            sendJson(res,eventBuilder.buildTopList(10));
+            return;
+        }
+        sendJson(res,eventBuilder.buildList(withinDays));
     });
 
     svr.Get(R"(/api/events/([A-Za-z0-9_\-]+)/trend)",[](const httplib::Request& req,httplib::Response& res){

@@ -427,6 +427,39 @@ const nlohmann::json& hotNewsApi::getPlatformHotNews(const std::string& platform
     return *found;
 }
 
+nlohmann::json hotNewsApi::snapshotTop(int perPlatform) const{
+    nlohmann::json rows=nlohmann::json::array();
+    if(perPlatform<=0){ return rows; }
+    std::lock_guard<std::mutex> lock(mtx);
+    for(const char* code:Platforms::all){
+        const auto found=cache.find(code);
+        if(found==cache.end() || !found->is_array()){ continue; }
+        std::vector<std::pair<int,nlohmann::json>> selected;
+        for(const auto& item:*found){
+            if(!item.is_object()){ continue; }
+            int rank=0;
+            const auto rankField=item.find("rank");
+            if(rankField!=item.end()){
+                if(rankField->is_number_integer()){ rank=rankField->get<int>(); }
+                else if(rankField->is_number_float()){ rank=static_cast<int>(rankField->get<double>()); }
+            }
+            if(rank<1 || rank>perPlatform){ continue; }
+            const std::string title=item.value("title",std::string());
+            if(title.empty()){ continue; }
+            selected.emplace_back(rank,item);
+        }
+        std::stable_sort(selected.begin(),selected.end(),[](const auto& left,const auto& right){
+            return left.first<right.first;
+        });
+        int lastRank=-1;
+        for(const auto& [rank,item]:selected){
+            if(rank==lastRank){ continue; }
+            lastRank=rank;
+            rows.push_back(nlohmann::json{{"platform",code},{"rank",rank},{"title",item.value("title",std::string())}});
+        }
+    }
+    return rows;
+}
 apiStatus hotNewsApi::getStatus(){
     std::lock_guard<std::mutex> lock(mtx);
     return cache.empty()?apiStatus::error:apiStatus::ok;

@@ -241,10 +241,11 @@ void eventAiService::stop(){
 
 void eventAiService::schedule(){
     if(!aiClient::getInstance().enabled()){ return; }
-    const int topN=configInt("AIEventTopN",20);
+    const int topN=configInt("AIEventTopN",60);
     if(topN==0){ return; }
 
-    const nlohmann::json cards=builder::eventsBuilder::getInstance().buildList(0);
+    // 候选固定为当前快照各平台前 10（也就是 /api/events 的严格过滤集合），AIEventTopN 再截前 N。
+    const nlohmann::json cards=builder::eventsBuilder::getInstance().buildTopList(10);
     std::vector<std::string> round;
     if(cards.is_array()){
         for(const auto& card:cards){
@@ -337,7 +338,7 @@ nlohmann::json eventAiService::progress() const{
         }
         out["enabled"]=aiClient::getInstance().enabled();
         out["model"]=aiClient::getInstance().model();
-        out["topN"]=configInt("AIEventTopN",20);
+        out["topN"]=configInt("AIEventTopN",60);
         out["total"]=static_cast<int>(roundIds.size());
         out["done"]=done;
         out["degraded"]=degraded;

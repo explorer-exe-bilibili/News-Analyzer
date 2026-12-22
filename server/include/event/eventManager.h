@@ -51,6 +51,9 @@ public:
     /** @brief 单个事件（已 build）。 */
     ReturnStatus find(const std::string& eventId, nlohmann::json& out) const;
 
+    /** @brief 批量把热榜标题解析成事件 id（走归一化别名索引）；未命中返回空串，与 titles 等长。 */
+    std::vector<std::string> resolveTitles(const std::vector<std::string>& titles) const;
+
     /** @brief 人工合并：别名、平台、排名历史并入 keepId，dropId 删除。 */
     ReturnStatus merge(const std::string& keepId, const std::string& dropId);
     /** @brief 语料批次绑定到事件（用于展示来源）。 */

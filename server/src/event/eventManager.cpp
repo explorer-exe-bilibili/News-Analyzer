@@ -228,6 +228,18 @@ nlohmann::json eventManager::list(int withinDays) const{
     return result;
 }
 
+std::vector<std::string> eventManager::resolveTitles(const std::vector<std::string>& titles) const{
+    std::lock_guard<std::mutex> lock(mtx);
+    std::vector<std::string> ids;
+    ids.reserve(titles.size());
+    for(const auto& title:titles){
+        const std::string key=matcher::normalize(title);
+        const auto found=aliasIndex.find(key);
+        if(found!=aliasIndex.end() && eventMap.find(found->second)!=eventMap.end()){ ids.push_back(found->second); }
+        else{ ids.emplace_back(); }
+    }
+    return ids;
+}
 ReturnStatus eventManager::find(const std::string& eventId,nlohmann::json& out) const{
     std::lock_guard<std::mutex> lock(mtx);
     const auto found=eventMap.find(eventId);

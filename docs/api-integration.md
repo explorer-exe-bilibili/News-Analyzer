@@ -174,7 +174,8 @@ python -m http.server 8080
 | `volumeDelta` | number | 否 | 较上一周期变化（百分比）；后端当前不返回 |
 | `negative` | number | 是 | 负面占比（0–100 整数），基于标题用词估计 |
 | `negativeDelta` | number | 否 | 负面占比变化（百分点）；后端当前不返回 |
-| `active` | number | 是 | 活跃议题数（最近 1 天出现过的事件数） |
+| `active` | number | 是 | 活跃议题数（最近 1 天出现过的事件数，**过滤前**；前端右侧小字用） |
+| `activeTop10` | number | 是 | **过滤后**活跃议题数：当前最新快照各平台前 10 名对应的事件数（按事件去重，等于 `GET /api/events` 默认返回的长度） |
 | `activeDelta` | number | 否 | 活跃议题变化（个）；后端当前不返回 |
 | `health` | number | 是 | 舆情健康度 0–100：`clamp(100 - 2 × negative, 0, 100)` |
 | `healthLabel` | string | 是 | 健康度标签：≥80 `总体平稳`、≥60 `需要关注`、≥40 `情绪波动`，否则 `风险上升` |
@@ -217,6 +218,7 @@ python -m http.server 8080
 | `riskLevel` | string | 否 | 风险等级代码 `high` / `medium` / `low`；**当前不返回** |
 | `heat` | number | 否 | 监测热度（条）；**当前不返回**，前端回退展示 `rank` |
 | `rank` | number | 否 | 最新一次上榜排名（1 起），来自 `rankHistory` 末项；为 0 时不返回 |
+| `topRank` | number | 否 | 仅在 `/api/events` 的 Top10 默认列表返回：当前快照中该事件的排名（1~10）；此时 `rank` 也等于它、列表按 `topRank` 升序 |
 | `heatDelta` | number | 否 | 热度变化百分比；后端当前不返回 |
 | `sentiment` | object | 否 | `{ positive, neutral, negative }`；**当前不返回**（情感估计在总览与评论级），前端隐藏情感条 |
 | `stance` | object | 否 | `{ support, neutral, question }`；**当前不返回**，立场数据在评论级 |
@@ -530,9 +532,10 @@ python -m http.server 8080
 
 | 参数 | 类型 | 必填 | 取值 | 说明 |
 | --- | --- | --- | --- | --- |
-| `withinDays` | number | 否 | 正整数，默认 `3` | 只返回最近 N 天出现过的事件；非法值按默认 `3` 处理 |
+| `scope` | string | 否 | `top10`（默认）、`all` | `top10` = 当前最新快照各平台前 10（严格过滤，最多 60 条）；`all` = 全量事件库（可叠加 `withinDays`） |
+| `withinDays` | number | 否 | 正整数 | 只返回最近 N 天出现过的事件（旧窗口语义）；显式传入时（且无 `scope=top10`）按它过滤；非法值按默认 `3` |
 
-前端当前**不发送任何参数**（分类 / 关键词筛选与排序都在浏览器端完成），因此默认只返回近 3 天活跃事件。
+**第17周变更（2026-12-22）**：无参默认改为**严格「当前最新快照各平台前 10」事件**（目前 6 平台 ×10 = 60 个，随整点刷新变化）；`?scope=top10` 同；`?scope=all` 返回全量（数据导入页/全局搜索用，可配 `withinDays`）；显式 `?withinDays=N` 保留旧「近 N 天」窗口语义。`rank`/`topRank` 此时都是当前快照排名。分类/关键词筛选与排序仍在浏览器端。
 
 **响应**：Event 数组（见 4.3），按最新排名（`rank`）升序，`rank` 缺失的排最后。列表项只含卡片字段（`id` / `title` / `category` / `keywords` / `rank` / `sources` / `time` / `firstSeen` / `summary` / `url` / `corpus`），不含 `comments` / `trend` / `metrics` / `timeline` / `related`（详情接口才返回）。
 
@@ -1345,9 +1348,20 @@ curl.exe -i -X OPTIONS "http://127.0.0.1:8080/api/analysis/comments" -H "Origin:
 
 ## 12. 第16周增量（2026-12-19）
 
-- **事件 AI 研判**：Event 可选 `ai` 字段已实装（见 4.3.1）；另带 `source` (model/rules) 与 `generatedAt`。后台按 TopN（`AIEventTopN`，默认 20，-1=全部，0=关）生成，`AIEventConcurrency` 默认 15；GET 只读缓存。
+- **事件 AI 研判**：Event 可选 `ai` 字段已实装（见 4.3.1）；另带 `source` (model/rules) 与 `generatedAt`。后台候选=当前快照 top10 事件，再按 TopN（`AIEventTopN`，默认 60，-1=全部，0=关）生成，`AIEventConcurrency` 默认 15；GET 只读缓存。
 - **`GET /api/ai/status`**（新增 O3）：事件 AI 进度，字段见 5.10.1。
 - **评论 AI 流式分析**：A9 响应 `analyzing` 期带 `streamText`（观点摘要流式文本），`done` 时带 `insight` `{summary, keywords[], positive, neutral, negative, source}`；评论对象带 `labelSource`（`model` / `rules`）。轮询上限放宽到约 330 秒。
 - **R1 `POST /api/reports/generate`** 与 **`GET /api/reports`** 已实现（见 5.11 R1 / 5.7）；归档在 `data/reports.json`。
 - **整点调度**：hotNews 改为每小时整点 +1 秒强制刷新（启动首刷；手动刷新 60 秒冷却照旧）；`history` 同一整点小时只保留最后一条（手动刷新覆盖该小时点）。
-- **新增可选配置**：`AIBaseUrl`（默认 https://opencode.ai/inference/go/openai/v1）、`AIModel`（默认 deepseek-v4.1-flash）、`AIKeyEnv`（默认 OPENCODE_API_KEY）、`AITimeoutSec` 60、`AIRetry` 8、`AIMaxTokens` 1024、`AIVerifySSL` true、`AIEventTopN` 20、`AIEventConcurrency` 15、`AICommentEnabled` true、`AICommentBatch` 60、`AICommentTimeoutSec` 60、`AICommentBudgetSec` 300。
+- **新增可选配置**：`AIBaseUrl`（默认 https://opencode.ai/inference/go/openai/v1）、`AIModel`（默认 deepseek-v4.1-flash）、`AIKeyEnv`（默认 OPENCODE_API_KEY）、`AITimeoutSec` 60、`AIRetry` 8、`AIMaxTokens` 1024、`AIVerifySSL` true、`AIEventTopN` 60、`AIEventConcurrency` 15、`AICommentEnabled` true、`AICommentBatch` 60、`AICommentTimeoutSec` 60、`AICommentBudgetSec` 300。
+
+
+## 13. 第17周增量（2026-12-22）：当前快照 Top10 过滤
+
+- **`GET /api/events` 默认**：只返回最新热榜快照里各平台 `rank` 1~10 的事件（直接来自最新 `hotnews` 快照的标题→事件别名匹配，**不是**按 `rankHistory` 最后的排名，也不先过 `withinDays`）。每项新增 `topRank`（快照排名，1~10），`rank` 同值；按 `topRank` 升序。
+- `GET /api/events?scope=all`：全量事件库（可叠加 `withinDays=N`）；`?scope=top10` 同默认；`?withinDays=N`（无 scope）仍是旧「近 N 天」窗口。
+- **`GET /api/overview`** 新增 `activeTop10`（过滤后的活跃议题数，等于默认事件列表长度）；原 `active` 保留旧口径（过滤前 1 天活跃数，前端右下角小字用）。`volume/scanned/positive/neutral/negative/health/trend/pendingAlerts` 不变。
+- **相关事件 `related`**：候选池缩为当前快照 Top10 内的事件 id（避免指向已被过滤掉的事件）。
+- **`AIEventTopN` 默认 60**：AI 研判候选改为当前快照 Top10 事件，再截前 N（默认 60 覆盖全部 60 个）；未缓存且未在队列中的逐步生成。`/api/ai/status.total` 随之变成 60。
+- **`POST /api/reports/generate`**：「重点事件」改取 Top10 事件；summary 改为「当前快照 Top10 事件 N 个（过滤前活跃议题 M 个）」。旧归档不变。
+- 旧事件详情 `/api/events/{id}`、`/trend`、评论上传 API 仍可用（事件仍在库），只是默认列表/搜索若用默认 scope 看不到它们。

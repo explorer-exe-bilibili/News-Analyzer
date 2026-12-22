@@ -22,6 +22,8 @@ public:
 
     /** @brief 契约 A2：事件数组；withinDays<=0 表示全部，按热度/排名排序。 */
     nlohmann::json buildList(int withinDays)const;
+    /** @brief 当前快照各平台前 perPlatform 名对应的事件（严格当前在榜前 N），按快照 rank 排序。 */
+    nlohmann::json buildTopList(int perPlatform=10)const;
     /** @brief 契约 A3：事件详情，附带 comments 与内联 24h 趋势。 */
     nlohmann::json buildDetail(const std::string& eventId)const;
     /** @brief 契约 A4：用 rankHistory 聚合出的趋势。 */

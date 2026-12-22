@@ -13,7 +13,7 @@ void core::Config::setDefaultConfig() {
     setifno("AIRetry", ConfigItem("8"));
     setifno("AIMaxTokens", ConfigItem("1024"));
     setifno("AIVerifySSL", ConfigItem("true"));
-    setifno("AIEventTopN", ConfigItem("20"));          // 每次刷新后最多给排名前 N 个事件生成研判；-1=全部；0=关闭
+    setifno("AIEventTopN", ConfigItem("60"));          // 候选=当前快照 top10 事件（最多60）；再截前 N；-1=全部候选；0=关闭
     setifno("AIEventConcurrency", ConfigItem("15"));   // 事件 AI 后台并发数（1~32）
     setifno("AICommentEnabled", ConfigItem("true"));
     setifno("AICommentBatch", ConfigItem("60"));

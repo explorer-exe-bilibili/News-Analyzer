@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "api/hot_news.h"
+#include "builder/eventsBuilder.h"
 #include "event/eventManager.h"
 #include "util/titleAnalyzer.h"
 
@@ -212,6 +213,7 @@ nlohmann::json overviewBuilder::build(const std::string& rangeText){
     result["volume"]=getVolume();
     result["scanned"]=getScanned();
     result["active"]=getActive();
+    result["activeTop10"]=static_cast<int>(eventsBuilder::getInstance().buildTopList(10).size());
     result["positive"]=getPositive();
     result["neutral"]=getNeutral();
     result["negative"]=getNegative();

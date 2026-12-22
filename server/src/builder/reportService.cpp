@@ -156,7 +156,7 @@ ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::jso
     nlohmann::json keywords;
     try{
         overview=overviewBuilder::getInstance().build(range);
-        events=eventsBuilder::getInstance().buildList(0);
+        events=eventsBuilder::getInstance().buildTopList(10);
         keywords=keywordsBuilder::getInstance().build(range);
     }
     catch(const std::exception& exception){
@@ -177,6 +177,7 @@ ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::jso
 
     const int volume=overview.value("volume",0);
     const int active=overview.value("active",0);
+    const int activeTop10=overview.value("activeTop10",active);
     const int positive=overview.value("positive",0);
     const int neutral=overview.value("neutral",0);
     const int negative=overview.value("negative",0);
@@ -192,7 +193,7 @@ ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::jso
         }
     }
 
-    std::string summary="本期监测到热榜话题 "+std::to_string(volume)+" 条，活跃事件 "+std::to_string(active)+" 个；"
+    std::string summary="本期监测到热榜话题 "+std::to_string(volume)+" 条，当前快照 Top10 事件 "+std::to_string(activeTop10)+" 个（过滤前活跃议题 "+std::to_string(active)+" 个）；"
                        "标题情感倾向为正面 "+std::to_string(positive)+"%、中立 "+std::to_string(neutral)+"%、负面 "+std::to_string(negative)+"%；"
                        "综合健康度 "+std::to_string(health)+"（"+overview.value("healthLabel",std::string())+"）。";
     if(!topTitle.empty()){ summary+="当前热度最高的事件为《"+topTitle+"》。"; }

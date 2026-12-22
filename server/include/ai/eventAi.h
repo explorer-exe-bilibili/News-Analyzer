@@ -17,7 +17,7 @@ namespace ai{
  * @brief 事件 AI 研判服务：后台给「排名靠前的事件」生成 ai 字段并持久化，GET 只读缓存。
  *
  * 配置项：
- *   AIEventTopN    每次刷新后最多为排名前 N 的事件生成研判；默认 20；-1 = 全部事件；0 = 关闭
+ *   AIEventTopN    候选=当前快照各平台前10事件（最多60），再取前 N 个生成研判；默认 60；-1 = 全部候选；0 = 关闭
  *
  * 存储：<dataPath>/ai/eventInsights.json
  *   { "model": "deepseek-v4.1-flash", "items": { "<eventId>": {

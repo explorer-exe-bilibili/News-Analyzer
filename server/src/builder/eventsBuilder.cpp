@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "api/file.h"
+#include "api/hot_news.h"
 #include "ai/eventAi.h"
 #include "api/manager.h"
 #include "event/eventManager.h"
@@ -96,6 +97,20 @@ int latestRank(const nlohmann::json& rankHistory){
     if(!rankHistory.is_array() || rankHistory.empty()){ return 0; }
     const auto& last=rankHistory.back();
     return last.is_object()?last.value("rank",0):0;
+}
+
+std::vector<std::pair<std::string,int>> currentTopEntries(int perPlatform){
+    // 严格「当前快照各平台前 N」：直接来自 hotNews 最新快照，再按归一化别名解析成事件 id。
+    const nlohmann::json rows=api::hotNewsApi::getInstance().snapshotTop(perPlatform);
+    std::vector<std::string> titles;
+    if(rows.is_array()){ for(const auto& row:rows){ if(row.is_object()){ titles.push_back(row.value("title",std::string())); } } }
+    const std::vector<std::string> ids=eventManager::getInstance().resolveTitles(titles);
+    std::vector<std::pair<std::string,int>> entries;
+    for(std::size_t i=0;i<titles.size() && i<ids.size();++i){
+        if(ids[i].empty()){ continue; }
+        entries.emplace_back(ids[i],rows[static_cast<std::size_t>(i)].value("rank",0));
+    }
+    return entries;
 }
 
 api::fileApi* fileStore(){
@@ -242,6 +257,9 @@ nlohmann::json buildRelated(const nlohmann::json& current){
     const std::string title=textField(current,"title");
     if(selfId.empty() || title.empty()){ return related; }
 
+    std::unordered_set<std::string> allowed;
+    for(const auto& entry:currentTopEntries(10)){ allowed.insert(entry.first); }
+
     const std::vector<std::string> ownKeywords=analysis::titleAnalyzer::analyze(title).keywords;
     const nlohmann::json all=eventManager::getInstance().list(0);
     if(!all.is_array()){ return related; }
@@ -251,6 +269,7 @@ nlohmann::json buildRelated(const nlohmann::json& current){
         if(!other.is_object()){ continue; }
         const std::string otherId=textField(other,"id");
         if(otherId.empty() || otherId==selfId){ continue; }
+        if(allowed.find(otherId)==allowed.end()){ continue; }   // 相关事件只在当前 Top10 里找，链接闭合
         const std::string otherTitle=textField(other,"title");
         if(otherTitle.empty()){ continue; }
         const std::vector<std::string> otherKeywords=analysis::titleAnalyzer::analyze(otherTitle).keywords;
@@ -347,6 +366,37 @@ nlohmann::json eventsBuilder::buildCard(const nlohmann::json& item)const{
     return card;
 }
 
+nlohmann::json eventsBuilder::buildTopList(int perPlatform)const{
+    struct rankedCard{ int rank; nlohmann::json card; };
+    std::vector<rankedCard> cards;
+    std::unordered_map<std::string,std::size_t> seen;
+    const std::vector<std::pair<std::string,int>> entries=currentTopEntries(perPlatform);
+    for(const auto& [id,rank]:entries){
+        const auto found=seen.find(id);
+        if(found!=seen.end()){
+            if(rank<cards[found->second].rank){
+                cards[found->second].rank=rank;
+                cards[found->second].card["topRank"]=rank;
+                cards[found->second].card["rank"]=rank;
+            }
+            continue;
+        }
+        nlohmann::json item;
+        if(eventManager::getInstance().find(id,item)!=ReturnStatus::ok){ continue; }
+        nlohmann::json card=buildCard(item);
+        if(!card.is_object() || card.value("title",std::string()).empty()){ continue; }
+        card["topRank"]=rank;
+        card["rank"]=rank;   // 当前快照排名（不是「最后一次见到的排名」）
+        seen[id]=cards.size();
+        cards.push_back({rank,std::move(card)});
+    }
+    std::stable_sort(cards.begin(),cards.end(),[](const rankedCard& left,const rankedCard& right){
+        return left.rank<right.rank;
+    });
+    nlohmann::json result=nlohmann::json::array();
+    for(auto& entry:cards){ result.push_back(std::move(entry.card)); }
+    return result;
+}
 nlohmann::json eventsBuilder::buildList(int withinDays)const{
     const nlohmann::json items=eventManager::getInstance().list(withinDays);
     std::vector<std::pair<int,nlohmann::json>> cards;

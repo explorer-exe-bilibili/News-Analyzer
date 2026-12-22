@@ -321,3 +321,13 @@ main.cpp handler → 校验 multipart 与 file 字段
 - `main.cpp`：startup 顺序新增 reportService.init / eventAiService.init；hot 成功时 eventAi.start → setRefreshHook(整点刷新回调里先 syncEventsFromHotNews 再 eventAiService.schedule) → hot.startWorker → 立刻 schedule；新增路由 `GET /api/ai/status`、`POST /api/reports/generate`；`GET /api/reports` 改真实；退出 stop eventAi。`eventsBuilder::buildCard` 末尾并入 eventAiService.get(id)（有则 card.ai）。
 - `defaultConfig.cpp` 新默认值：AIBaseUrl=https://opencode.ai/inference/go/openai/v1、AIModel=deepseek-v4.1-flash、AIKeyEnv=OPENCODE_API_KEY、AITimeoutSec=60、AIRetry=8、AIMaxTokens=1024、AIVerifySSL=true、AIEventTopN=20、AIEventConcurrency=15、AICommentEnabled=true、AICommentBatch=60、AICommentTimeoutSec=60、AICommentBudgetSec=300。
 - 调度：`hotNewsApi::startWorker` 改为启动 1 秒后首刷（缓存未过期跳过），之后每整点 +1 秒强制刷新；手动请求随时插队；`history` 同一本地小时只留一条。
+
+
+## 第17周变更（2026-12-22）：当前快照 Top10 事件过滤
+
+- `hotNewsApi::snapshotTop(perPlatform=10)`：持锁拷贝 `cache`，每平台取 rank 1..perPlatform 的行 `{platform,rank,title}`。
+- `eventManager::resolveTitles(titles)`：按 `aliasIndex` 把快照标题解析成事件 id（与 ingest 同归一化）。
+- `eventsBuilder::buildTopList(10)`：快照 Top10 → 事件 id → buildCard，按快照 rank 排序，写入 `topRank` 并把 `rank` 设为快照排名；`buildList(withinDays)` 旧语义保持不变。`buildRelated` 的候选池限制在 Top10 内。
+- `overviewBuilder::build` 新增 `activeTop10 = buildTopList(10).size()`；`active` 仍为 `eventManager.list(1).size()`（过滤前）。
+- `main.cpp /api/events`：无参/`scope=top10` → buildTopList；`scope=all` → 全量（可带 withinDays）；显式 `withinDays=N` 走旧窗口。
+- `eventAiService::schedule` 候选改为 `buildTopList(10)`，`AIEventTopN` 默认 60。`reportService` 重点事件改 Top10，summary 用 activeTop10 + 过滤前 active。

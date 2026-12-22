@@ -89,6 +89,8 @@ public:
     const json& getData(const std::string& platform)override;
     apiStatus getStatus()override;
     const json& getPlatformHotNews(const std::string& platform)const;
+    /** @brief 当前快照各平台前 perPlatform 名的行 [{platform,rank,title}]（持锁拷贝，按平台再按 rank 升序）。 */
+    nlohmann::json snapshotTop(int perPlatform=10)const;
 
     /** @brief 刷新状态：{updatedAt, refreshing, cooldown, platforms:{...}}。 */
     json status()const;
