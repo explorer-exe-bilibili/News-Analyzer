@@ -145,7 +145,8 @@ nlohmann::json aiClient::describe() const{
     return out;
 }
 
-chatResult aiClient::chat(const nlohmann::json& messages,int maxTokens,double temperature)const{
+chatResult aiClient::chat(const nlohmann::json& messages,int maxTokens,double temperature,
+                          const chatOptions& options)const{
     chatResult result;
     if(!enabled()){
         result.error="AI 未启用（检查 AIBaseUrl / AIKeyEnv 指向的环境变量）";
@@ -164,16 +165,18 @@ chatResult aiClient::chat(const nlohmann::json& messages,int maxTokens,double te
     const int tokenLimit=maxTokens>0?maxTokens:configInt("AIMaxTokens",1024);
     const bool verifySSL=configBool("AIVerifySSL",true);
     const int attempts=retry+1;
+    const std::string effectiveModel=options.model.empty()?model():options.model;
 
     for(int attempt=1;attempt<=attempts;++attempt){
         if(attempt>1){ sleepBackoff(attempt-1); }
 
         nlohmann::json body;
-        body["model"]=model();
+        body["model"]=effectiveModel;
         body["messages"]=messages;
         body["max_tokens"]=tokenLimit;
         body["temperature"]=temperature;
         body["stream"]=false;
+        if(!options.reasoningEffort.empty()){ body["reasoning_effort"]=options.reasoningEffort; }
 
         httplib::Headers headers={
             {"Authorization","Bearer "+key},
@@ -270,7 +273,8 @@ chatResult aiClient::complete(const std::string& system,const std::string& user,
 
 chatResult aiClient::chatStream(const nlohmann::json& messages,const streamCallback& onDelta,
                                 int maxTokens,double temperature,const resetCallback& onReset,
-                                int timeoutSecOverride,int retryOverride)const{
+                                int timeoutSecOverride,int retryOverride,
+                                const chatOptions& options)const{
     chatResult result;
     if(!enabled()){
         result.error="AI 未启用（检查 AIBaseUrl / AIKeyEnv 指向的环境变量）";
@@ -289,16 +293,18 @@ chatResult aiClient::chatStream(const nlohmann::json& messages,const streamCallb
     const int tokenLimit=maxTokens>0?maxTokens:configInt("AIMaxTokens",1024);
     const bool verifySSL=configBool("AIVerifySSL",true);
     const int attempts=retry+1;
+    const std::string effectiveModel=options.model.empty()?model():options.model;
 
     for(int attempt=1;attempt<=attempts;++attempt){
         if(attempt>1){ sleepBackoff(attempt-1); }
 
         nlohmann::json body;
-        body["model"]=model();
+        body["model"]=effectiveModel;
         body["messages"]=messages;
         body["max_tokens"]=tokenLimit;
         body["temperature"]=temperature;
         body["stream"]=true;
+        if(!options.reasoningEffort.empty()){ body["reasoning_effort"]=options.reasoningEffort; }
 
         httplib::Headers headers={
             {"Authorization","Bearer "+key},

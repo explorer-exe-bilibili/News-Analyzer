@@ -32,7 +32,7 @@ class analysisJob{
     std::string createdAt;
     std::string finishedAt;
     std::string streamText;                              // 评论 AI：流式「观点摘要」当前文本（A9 的 streamText）
-    nlohmann::json insight;                              // 评论洞察：{summary,keywords,positive,neutral,negative,source}
+    nlohmann::json insight;                              // 评论洞察：{summary,keywords[],keyFindings[],positive,neutral,negative,source}
 public:
     analysisJob() = default;
     ~analysisJob() = default;

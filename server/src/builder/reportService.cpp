@@ -10,6 +10,8 @@
 
 #include<spdlog/spdlog.h>
 
+#include "ai/aiClient.h"
+#include "ai/reportAnalyst.h"
 #include "builder/eventsBuilder.h"
 #include "builder/keywordsBuilder.h"
 #include "builder/overviewBuilder.h"
@@ -174,6 +176,7 @@ ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::jso
     const std::string date=std::to_string(tm.tm_mon+1)+"月"+std::to_string(tm.tm_mday)+"日";
     const std::string dateShort=twoDigit(tm.tm_mon+1)+"/"+twoDigit(tm.tm_mday);
     const std::string day=std::to_string(tm.tm_year+1900)+twoDigit(tm.tm_mon+1)+twoDigit(tm.tm_mday);
+    const std::string generatedAt=nowString();
 
     const int volume=overview.value("volume",0);
     const int active=overview.value("active",0);
@@ -210,6 +213,35 @@ ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::jso
     }
     sections.push_back(nlohmann::json{{"title","关注建议"},{"text","建议持续关注排名靠前事件的排名变化与平台扩散，并结合评论语料核实情绪与立场；模型研判结论需经人工复核。"}});
 
+    // ---- AI 舆情简报：全量数据包 -> 严格 JSON -> 校验；任何失败都回退上面的模板 ----
+    nlohmann::json aiFields=nlohmann::json::object();
+    bool aiGenerated=false;
+    if(ai::reportAnalyst::getInstance().enabled()){
+        try{
+            const nlohmann::json data=ai::reportAnalyst::getInstance().buildData(range,titleFor(range),periodFor(range),
+                generatedAt,overview,events,keywords);
+            nlohmann::json document;
+            std::string aiError;
+            long long aiLatencyMs=0;
+            if(ai::reportAnalyst::getInstance().analyze(data,document,aiError,&aiLatencyMs)){
+                aiFields=ai::reportAnalyst::reportFields(document,ai::aiClient::getInstance().model());
+                aiGenerated=true;
+                spdlog::info("AI 舆情简报生成成功：来源 model，模型 {}，耗时 {} ms，TopEvents {} 个，评论事件 {} 个",
+                              aiFields.value("model",std::string()),aiLatencyMs,data["topEvents"].size(),
+                              data["commentCoverage"].value("eventsWithComments",0));
+            }
+            else{
+                spdlog::warn("AI 舆情简报生成失败，回退模板：{}",aiError);
+            }
+        }
+        catch(const std::exception& exception){
+            spdlog::warn("AI 舆情简报数据组装异常，回退模板：{}",exception.what());
+        }
+    }
+    else{
+        spdlog::info("AI 舆情简报未启用（AIReportEnabled=false 或 AI 未配置），使用模板汇总");
+    }
+
     nlohmann::json report;
     {
         std::lock_guard<std::mutex> lock(mtx);
@@ -224,14 +256,29 @@ ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::jso
         report["issue"]=std::to_string(sequence);
         report["range"]=range;
         report["createdAt"]=nowString();
-        report["summary"]=summary;
-        report["sections"]=sections;
+        if(aiGenerated){
+            report["summary"]=aiFields.value("summary",summary);
+            report["sections"]=aiFields.value("sections",sections);
+            report["headline"]=aiFields.value("headline",std::string());
+            report["keySignals"]=aiFields.value("keySignals",nlohmann::json::array());
+            report["suggestions"]=aiFields.value("suggestions",nlohmann::json::array());
+            report["citedEventIds"]=aiFields.value("citedEventIds",nlohmann::json::array());
+            report["dataGaps"]=aiFields.value("dataGaps",nlohmann::json::array());
+            report["source"]="model";
+            report["model"]=aiFields.value("model",std::string());
+        }
+        else{
+            report["summary"]=summary;
+            report["sections"]=sections;
+            report["source"]="rules";
+        }
+        report["generatedAt"]=generatedAt;
         items.insert(items.begin(),report);
         if(items.size()>200){ items.erase(items.size()-1); }
         out=report;
     }
     save();
-    spdlog::info("简报已生成并归档：{} {}（{}）",report.value("id",std::string()),titleFor(range),range);
+    spdlog::info("简报已生成并归档：{} {}（{}，来源 {}）",report.value("id",std::string()),titleFor(range),range,report.value("source",std::string()));
     return ReturnStatus::ok;
 }
 

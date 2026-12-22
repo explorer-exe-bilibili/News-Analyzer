@@ -29,16 +29,22 @@ bool configBool(const std::string& key,bool fallback){
     return value=="true"||value=="1"||value=="TRUE"||value=="True";
 }
 
+std::string configString(const std::string& key,const std::string& fallback){
+    const std::string value=core::Config::getInstance().get(key).toString();
+    return value.empty()?fallback:value;
+}
+
+std::string trimText(const std::string& text){
+    std::size_t begin=0;
+    std::size_t end=text.size();
+    while(begin<end && (text[begin]==' '||text[begin]=='\t'||text[begin]=='\r'||text[begin]=='\n')){ ++begin; }
+    while(end>begin && (text[end-1]==' '||text[end-1]=='\t'||text[end-1]=='\r'||text[end-1]=='\n')){ --end; }
+    return text.substr(begin,end-begin);
+}
+
 std::string lowerText(std::string text){
     for(char& ch:text){ ch=static_cast<char>(std::tolower(static_cast<unsigned char>(ch))); }
     return text;
-}
-
-std::string cutText(const std::string& text,std::size_t limit){
-    if(text.size()<=limit){ return text; }
-    std::size_t end=limit;
-    while(end>0 && (static_cast<unsigned char>(text[end])&0xC0)==0x80){ --end; }
-    return text.substr(0,end);
 }
 
 /** @brief 把 \uXXXX 的 4 位十六进制解成码点；失败返回 -1。 */
@@ -113,8 +119,10 @@ void sleepRetry(int attempt){
 
 const char* systemPrompt(){
     return "你是中文舆情分析师。用户给出一批带编号的评论。"
-           "只输出一个 JSON 对象（不要 markdown 围栏、不要解释文字），字段顺序必须是 summary 在最前，随后 keywords、labels。"
-           "summary 是这批评论的整体观点摘要（120 字以内）；keywords 是 3 到 6 个关键词字符串数组；"
+           "只输出一个 JSON 对象（不要 markdown 围栏、不要解释文字），字段顺序必须是 summary 在最前，随后 keywords、keyFindings、labels。"
+           "summary 是这批评论的整体观点摘要，150 到 250 字，必须写清整体态度、2 到 3 个主要观点或分歧、情绪基调；"
+           "keywords 是 3 到 6 个关键词字符串数组；"
+           "keyFindings 是 3 到 5 条关键发现字符串数组，每条一句话，概括主要观点、分歧或情绪特征；"
            "labels 是数组，每条含 index（对应评论编号的整数）、sentiment（positive/neutral/negative）、"
            "score（-1 到 1 的数字，负面为负）、stance（support/neutral/question）。"
            "labels 要与评论一一对应，不要遗漏，也不要编造评论。";
@@ -138,9 +146,12 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
     if(!comments.is_array() || comments.empty()){ out.error="没有评论可分析"; return out; }
     if(!enabled()){ out.error="评论 AI 分析未启用"; return out; }
 
-    const int batchSize=std::max(1,configInt("AICommentBatch",60));
-    const int budgetSec=std::max(1,configInt("AICommentBudgetSec",300));
-    const int timeoutSec=std::max(1,configInt("AICommentTimeoutSec",60));
+    const int total=static_cast<int>(comments.size());
+    const int configuredBatch=configInt("AICommentBatch",0);
+    const int batchSize=configuredBatch>0?configuredBatch:std::max(1,total);
+    const int budgetSec=std::max(1,configInt("AICommentBudgetSec",3600));
+    const int timeoutSec=std::max(1,configInt("AICommentTimeoutSec",600));
+    const int maxTokens=std::max(1,configInt("AICommentMaxTokens",120000));
     const int retry=std::max(0,configInt("AIRetry",8));
     const auto started=std::chrono::steady_clock::now();
     auto remainingSeconds=[&](){
@@ -149,9 +160,20 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
         return static_cast<long long>(budgetSec)-used;
     };
 
-    const int total=static_cast<int>(comments.size());
+    const std::string configuredModel=trimText(configString("AICommentModel",std::string()));
+    const std::string commentModel=configuredModel.empty()?aiClient::getInstance().model():configuredModel;
+    chatOptions options;
+    options.model=commentModel;
+    // reasoning_effort 只有 subq 评论模型需要；换用其他模型时不带该字段，避免不兼容。
+    // 直接读配置值（默认 low 由 defaultConfig 兜底），显式配置为空串时不带。
+    if(commentModel.rfind("subq",0)==0){
+        options.reasoningEffort=trimText(core::Config::getInstance().get("AICommentReasoningEffort").toString());
+    }
+    out.model=commentModel;
+
     nlohmann::json allLabels=nlohmann::json::array();
     nlohmann::json allKeywords=nlohmann::json::array();
+    nlohmann::json allFindings=nlohmann::json::array();
     std::string summary;
     int positive=0,neutral=0,negative=0;
 
@@ -161,9 +183,9 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
         for(int i=start;i<end;++i){
             const auto& comment=comments[static_cast<std::size_t>(i)];
             const std::string text=comment.is_object()?comment.value("text",std::string()):std::string();
-            user+="["+std::to_string(i-start)+"] "+cutText(text,600)+"\n";
+            user+="["+std::to_string(i-start)+"] "+text+"\n";
         }
-        user+="\n请逐条给出 labels，并给出 summary 和 keywords。只输出 JSON。";
+        user+="\n请逐条给出 labels，并给出 summary、keywords 和 keyFindings。只输出 JSON。";
 
         nlohmann::json messages=nlohmann::json::array();
         messages.push_back(nlohmann::json{{"role","system"},{"content",systemPrompt()}});
@@ -185,7 +207,7 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
                     std::string partial=partialSummary(raw);
                     if(!partial.empty() && partial!=lastSent && onDelta){ lastSent=partial; onDelta(partial); }
                 },
-                4096,0.3,nullptr,thisTimeout,0);
+                maxTokens,0.3,nullptr,thisTimeout,0,options);
             if(result.ok){
                 nlohmann::json parsed;
                 if(extractJson(result.content,parsed) && parsed.is_object() &&
@@ -214,14 +236,25 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
             if(found!=document.end() && found->is_string()){ summary=found->get<std::string>(); }
         }
         const auto keywords=document.find("keywords");
-        if(keywords!=document.end() && keywords->is_array() && allKeywords.size()<8){
+        if(keywords!=document.end() && keywords->is_array() && allKeywords.size()<6){
             for(const auto& word:*keywords){
-                if(!word.is_string() || allKeywords.size()>=8){ continue; }
-                const std::string text=word.get<std::string>();
+                if(!word.is_string() || allKeywords.size()>=6){ continue; }
+                const std::string text=trimText(word.get<std::string>());
                 if(text.empty()){ continue; }
                 bool exists=false;
                 for(const auto& existing:allKeywords){ if(existing.is_string() && existing.get<std::string>()==text){ exists=true; break; } }
                 if(!exists){ allKeywords.push_back(text); }
+            }
+        }
+        const auto findings=document.find("keyFindings");
+        if(findings!=document.end() && findings->is_array()){
+            for(const auto& finding:*findings){
+                if(!finding.is_string() || allFindings.size()>=8){ continue; }
+                const std::string text=trimText(finding.get<std::string>());
+                if(text.empty()){ continue; }
+                bool exists=false;
+                for(const auto& existing:allFindings){ if(existing.is_string() && existing.get<std::string>()==text){ exists=true; break; } }
+                if(!exists){ allFindings.push_back(text); }
             }
         }
 
@@ -256,12 +289,21 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
         }
     }
 
+    // positive/neutral/negative 统一输出百分比（按已标注评论计数换算，合计 100）。
+    const int labelled=positive+neutral+negative;
+    int positivePct=0,neutralPct=0,negativePct=0;
+    if(labelled>0){
+        positivePct=static_cast<int>(100.0*positive/labelled+0.5);
+        negativePct=static_cast<int>(100.0*negative/labelled+0.5);
+        if(positivePct+negativePct>100){ positivePct=std::max(0,100-negativePct); }
+        neutralPct=std::max(0,100-positivePct-negativePct);
+    }
     out.ok=true;
     out.error.clear();
     out.source="model";
     out.labels=std::move(allLabels);
-    out.insight=nlohmann::json{{"summary",summary},{"keywords",allKeywords},
-                               {"positive",positive},{"neutral",neutral},{"negative",negative},
+    out.insight=nlohmann::json{{"summary",summary},{"keywords",allKeywords},{"keyFindings",allFindings},
+                               {"positive",positivePct},{"neutral",neutralPct},{"negative",negativePct},
                                {"source","model"}};
     return out;
 }

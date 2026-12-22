@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
+#include <limits>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -192,7 +193,9 @@ int main(){
     analysisManager::getInstance().start();
 
     httplib::Server svr;
-    svr.set_payload_max_length(11u*1024u*1024u);
+    // 评论上传不再限制数量/体积：httplib 中 0 在部分读取路径会被当成「最多 0 字节」，
+    // 因此显式设为最大值表示不限制（实际仍受内存/磁盘约束）。
+    svr.set_payload_max_length((std::numeric_limits<std::size_t>::max)());
     svr.set_exception_handler([](const httplib::Request& req,httplib::Response& res,std::exception_ptr ep){
         try{ if(ep){ std::rethrow_exception(ep); } }
         catch(const std::exception& error){ spdlog::error("请求异常 {}: {}",req.path,error.what()); }
@@ -308,7 +311,7 @@ int main(){
         const auto status=analysisManager::getInstance().createJob(eventId,file.filename,file.content,jobId);
         if(status==ReturnStatus::ok){ sendJson(res,json{{"jobId",jobId}},202); return; }
         if(status==ReturnStatus::notFound){ sendJson(res,message("目标事件不存在"),404); return; }
-        sendJson(res,message("上传失败：文件为空、超过 10MB 或服务未就绪"),400);
+        sendJson(res,message("上传失败：文件为空或服务未就绪"),400);
     });
 
     svr.Get(R"(/api/analysis/jobs/([A-Za-z0-9_\-]+))",[](const httplib::Request& req,httplib::Response& res){

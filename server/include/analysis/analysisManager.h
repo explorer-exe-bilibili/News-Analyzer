@@ -18,7 +18,8 @@
  *
  * 流程：createJob() 立即返回 jobId -> 后台线程解析 CSV -> 清洗 -> 写 corpusStore
  *       -> 标注情感/立场 -> 更新进度。HTTP 层只调 createJob() / getJob()。
- * 任务需在 60 秒内完成（前端最多轮询约 84 秒），超时算失败。
+ * 评论 AI 分析耗时受 AICommentTimeoutSec / AICommentBudgetSec 约束（默认 600s / 3600s）；
+ * 成功后把评论洞察持久化到 <dataPath>/commentInsights.json，详情接口可读。
  */
 class analysisManager{
     analysisManager() = default;
@@ -42,6 +43,9 @@ public:
     /** @brief 契约 A9 的响应；不存在返回 notFound。 */
     ReturnStatus getJob(const std::string& jobId, nlohmann::json& out) const;
 
+    /** @brief 某事件最近一次持久化的评论洞察（<dataPath>/commentInsights.json）；不存在返回空对象。 */
+    nlohmann::json getCommentInsight(const std::string& eventId) const;
+
     /** @brief 启动/停止后台线程（进程退出前 stop）。 */
     void start();
     void stop();
@@ -54,4 +58,10 @@ private:
     analysisManager& operator=(const analysisManager&) = delete;
     void process(const std::string& jobId);
     std::string uploadPath(const std::string& jobId) const;
+    /** @brief 更新某事件评论洞察并原子写回 commentInsights.json。 */
+    void persistCommentInsight(const std::string& eventId,const nlohmann::json& item);
+    /** @brief 首次访问时从 commentInsights.json 载入（调用方必须持 mtx）。 */
+    void ensureCommentInsightsLoadedLocked() const;
+    mutable nlohmann::json commentInsights=nlohmann::json::object();   // {updatedAt,items:{eventId:{...}}}
+    mutable bool commentInsightsLoaded=false;
 };

@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include "analysis/analysisManager.h"
 #include "api/file.h"
 #include "api/hot_news.h"
 #include "ai/eventAi.h"
@@ -488,6 +489,9 @@ nlohmann::json eventsBuilder::buildDetail(const std::string& eventId)const{
     if(const auto sources=card.find("sources"); sources!=card.end() && sources->is_array()){
         card["metrics"]=nlohmann::json{{"platforms",sources->size()}};
     }
+    // 评论分析持久化的洞察（模型版或规则降级版）；该事件尚未分析过时不返回该字段。
+    const nlohmann::json commentInsight=analysisManager::getInstance().getCommentInsight(eventId);
+    if(commentInsight.is_object() && !commentInsight.empty()){ card["commentInsight"]=commentInsight; }
     return card;
 }
 

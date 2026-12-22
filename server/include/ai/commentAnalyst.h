@@ -9,24 +9,32 @@ namespace ai{
 /**
  * @brief 评论语料的模型批量分析（情感 / 立场 / 观点摘要 / 关键词）。
  *
- * 一次 analyze() 只发 1 次模型请求（批处理，不逐条调用）：把评论按 "[编号] 文本" 的紧凑格式发送，
- * 要求模型返回 JSON：
- *   {"labels":[{"index":0,"sentiment":"positive|neutral|negative","score":-1.0,
- *               "stance":"support|neutral|question"}],
- *    "summary":"整体观点摘要（<=120字）","keywords":["...","..."],
- *    "positive":33,"neutral":67,"negative":0}
+ * 默认一次 analyze() 把全部评论一次送模型（不抽样、不按条数分批，不逐条调用）：评论按
+ * "[编号] 文本" 的紧凑格式发送，要求流式返回 JSON（summary 必须是第一个字段，便于边收边抽）：
+ *   {"summary":"整体观点摘要（150~250字）","keywords":["...","..."],
+ *    "keyFindings":["...","..."],
+ *    "labels":[{"index":0,"sentiment":"positive|neutral|negative","score":-1.0,
+ *               "stance":"support|neutral|question"}]}
  * 调用方把 labels 的 score/stance 覆盖到每条评论，并记录 source="model"；
  * 未启用 AI / 超时 / JSON 非法时返回 ok=false，调用方保持规则版结果并把 source 标为 "rules"。
  *
  * 配置项：AICommentEnabled（默认 true，需 aiClient 已启用才生效）
- *         AICommentBatch（默认 60，单次请求最多带多少条评论，超出按批拆分）
+ *         AICommentModel（默认 subq-savant-1.4-free；空 = 回退 AIModel）
+ *         AICommentReasoningEffort（默认 low；仅 subq 系列评论模型携带，空 = 不带）
+ *         AICommentBatch（默认 0 = 全部评论一次送；正数 = 按该条数分批，兼容旧配置）
+ *         AICommentTimeoutSec（默认 600，单次请求超时秒数）
+ *         AICommentBudgetSec（默认 3600，整次分析总预算秒数）
+ *         AICommentMaxTokens（默认 120000，单次回复上限；4K 会截断 labels）
  */
 struct commentAnalysis{
     bool ok = false;
     std::string error;          // 失败原因（仅日志，不展示给用户）
     std::string source;         // "model" / "rules"
+    std::string model;          // 实际使用的评论模型名（调用方持久化用）
     nlohmann::json labels = nlohmann::json::array();    // 与输入等长：{index,sentiment,score,stance}
-    nlohmann::json insight = nlohmann::json::object();   // {summary,keywords[],positive,neutral,negative}
+    // {summary,keywords[],keyFindings[],positive,neutral,negative,source}；
+    // positive/neutral/negative 为按已标注评论统计的整数百分比（合计 100）。
+    nlohmann::json insight = nlohmann::json::object();
 };
 
 class commentAnalyst{

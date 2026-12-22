@@ -42,7 +42,8 @@
 
   async function request(path, options = {}) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs());
+    const limit = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : timeoutMs();
+    const timer = setTimeout(() => controller.abort(), limit);
     let res;
     try {
       res = await fetch(baseUrl() + path, {
@@ -98,8 +99,13 @@
       return request(`${CFG.ENDPOINTS.overview}?range=${encodeURIComponent(range)}`);
     },
 
-    events() {
-      return request(CFG.ENDPOINTS.events);
+    events(params = {}) {
+      const query = [];
+      if (params && params.scope) query.push(`scope=${encodeURIComponent(params.scope)}`);
+      if (params && params.withinDays != null && params.withinDays !== "") query.push(`withinDays=${encodeURIComponent(params.withinDays)}`);
+      const qs = query.join("&");
+      // scope=all 约 2.7MB（5k+ 事件），直连约 7s / CF 9s；默认 8s 超时会打断，放宽到 30s。
+      return request(`${CFG.ENDPOINTS.events}${qs ? `?${qs}` : ""}`, params && params.scope === "all" ? { timeoutMs: 30000 } : {});
     },
 
     event(id) {
@@ -127,7 +133,8 @@
     },
 
     generateReport(range = "24h") {
-      return request(CFG.ENDPOINTS.generateReport, { method: "POST", body: { range } });
+      // 同步等待模型：AIReportTimeoutSec 默认 300s、最多尝试 2 次（失败重试 1 次），客户端超时须覆盖两轮 + 退避。
+      return request(CFG.ENDPOINTS.generateReport, { method: "POST", body: { range }, timeoutMs: 660000 });
     },
 
     aiStatus() {
@@ -157,7 +164,7 @@
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open("POST", baseUrl() + CFG.ENDPOINTS.uploadComments, true);
-      xhr.timeout = 60000;
+      xhr.timeout = 600000;
       xhr.upload.onprogress = (event) => {
         if (event.lengthComputable) {
           onProgress(Math.round((event.loaded / event.total) * 100), "上传文件");
@@ -188,7 +195,7 @@
   }
 
   async function pollAnalysis(jobId, onProgress) {
-    const deadline = Date.now() + 330000;
+    const deadline = Date.now() + 3600000;
     while (Date.now() < deadline) {
       const data = await request(CFG.ENDPOINTS.analysisJob(jobId));
       onProgress(Number(data.progress) || 0, data.stage || "分析中", data);
@@ -201,7 +208,7 @@
       }
       await new Promise((resolve) => setTimeout(resolve, 700));
     }
-    throw new ApiError("分析超时（超过 5 分钟），请稍后重试");
+    throw new ApiError("分析超时（超过 60 分钟），请稍后重试");
   }
 
   window.GuanlanAPI = api;

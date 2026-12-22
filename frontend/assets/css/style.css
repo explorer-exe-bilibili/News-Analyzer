@@ -2997,6 +2997,21 @@ ol {
   line-height: 1.95;
 }
 
+.detail-summary-label {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border: 1px solid rgba(31, 111, 107, .28);
+  border-radius: 999px;
+  background: rgba(31, 111, 107, .08);
+  color: #1f6f6b;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.65;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
 .detail-meta {
   display: flex;
   flex-wrap: wrap;

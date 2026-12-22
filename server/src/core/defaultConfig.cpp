@@ -16,9 +16,16 @@ void core::Config::setDefaultConfig() {
     setifno("AIEventTopN", ConfigItem("60"));          // 候选=当前快照 top10 事件（最多60）；再截前 N；-1=全部候选；0=关闭
     setifno("AIEventConcurrency", ConfigItem("15"));   // 事件 AI 后台并发数（1~32）
     setifno("AICommentEnabled", ConfigItem("true"));
-    setifno("AICommentBatch", ConfigItem("60"));
-    setifno("AICommentTimeoutSec", ConfigItem("60"));
-    setifno("AICommentBudgetSec", ConfigItem("300"));
+    setifno("AICommentModel", ConfigItem("subq-savant-1.4-free"));  // 4M 上下文免费模型；空 = 回退 AIModel
+    setifno("AICommentReasoningEffort", ConfigItem("low"));           // 仅 subq 系列评论模型携带；空 = 不带
+    setifno("AICommentBatch", ConfigItem("0"));                      // 0 = 全量评论一次送；正数 = 按该条数分批（兼容）
+    setifno("AICommentTimeoutSec", ConfigItem("600"));               // 单次评论模型请求超时（秒）
+    setifno("AICommentBudgetSec", ConfigItem("3600"));               // 评论模型分析总预算（秒）
+    setifno("AICommentMaxTokens", ConfigItem("120000"));             // 单次回复上限（4K 会截断 labels）
+    // ---- AI 舆情简报（同步生成，默认 AIModel；失败回退模板，不影响归档） ----
+    setifno("AIReportEnabled", ConfigItem("true"));                    // false = 不调用模型，直接用模板
+    setifno("AIReportTimeoutSec", ConfigItem("300"));                  // 单次请求超时（秒）；最多尝试 2 次
+    setifno("AIReportMaxTokens", ConfigItem("12000"));                 // 单次回复上限；过小会截断 JSON 导致回退
 
     // ---- 热点榜单（hot_news 公开 API）----
     setifno("hotNewsBaseUrl", ConfigItem("https://news.orz.ai"));

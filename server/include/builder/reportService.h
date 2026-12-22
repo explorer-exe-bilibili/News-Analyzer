@@ -18,9 +18,11 @@ namespace builder{
  *   参数非法 400 { "message": "..." }。
  *
  * Report 字段（契约 4.6）：id / title / period / status / date / dateShort / weekday / issue / range，
- * 另加 createdAt、summary（一句话概述，可空）与 sections（可选，预留给前端展示）。
- * 内容由当前 overview / events / keywords / sources 的实时结果模板式拼成（模型不可用也能生成）；
- * 模型可用时可由 aiClient 生成 summary，失败就省略并以模板文本兜底。
+ * 另加 createdAt、summary、sections、source（"model" | "rules"）、generatedAt；
+ * source=model 时还带 headline / keySignals / suggestions / citedEventIds / dataGaps / model。
+ * AI 可用时由默认模型基于全量数据包（overview / 3 套趋势 / 平台 / 关键词 / 热榜 / Top10 事件 / 评论聚合）
+ * 生成结构化解说（summary=executiveSummary，sections=模型返回的 6 节）；AI 未启用、被配置关闭、
+ * 调用/解析/校验失败时回退模板式 summary 与 sections（source=rules），归档字段其余照旧。
  */
 class reportService{
     reportService() = default;

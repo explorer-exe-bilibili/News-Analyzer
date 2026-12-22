@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <climits>
 #include <cstdio>
 #include <ctime>
 #include <filesystem>
@@ -27,9 +28,6 @@
 
 namespace{
 
-constexpr std::size_t kMaxUploadBytes=10u*1024u*1024u;
-constexpr int kMaxRows=100000;
-
 std::string todayKey(){
     const std::time_t now=std::time(nullptr);
     std::tm tm{};
@@ -41,6 +39,24 @@ std::string todayKey(){
     char buffer[48]={};
     std::snprintf(buffer,sizeof(buffer),"%04d%02d%02d",tm.tm_year+1900,tm.tm_mon+1,tm.tm_mday);
     return std::string(buffer);
+}
+
+std::string nowString(){
+    const std::time_t now=std::time(nullptr);
+    std::tm tm{};
+#ifdef _WIN32
+    localtime_s(&tm,&now);
+#else
+    localtime_r(&now,&tm);
+#endif
+    char buffer[96]={};
+    std::snprintf(buffer,sizeof(buffer),"%04d-%02d-%02d %02d:%02d:%02d",tm.tm_year+1900,tm.tm_mon+1,
+                  tm.tm_mday,tm.tm_hour,tm.tm_min,tm.tm_sec);
+    return std::string(buffer);
+}
+
+std::string commentInsightsPath(){
+    return (std::filesystem::path(core::dataPath)/"commentInsights.json").string();
 }
 
 std::string padded(int value,int width){
@@ -73,7 +89,16 @@ nlohmann::json ruleInsight(const std::vector<nlohmann::json>& enriched){
     out["summary"]="规则版分析：共 "+std::to_string(enriched.size())+" 条评论，正面 "+std::to_string(positive)+
                    " 条、中立 "+std::to_string(neutral)+" 条、负面 "+std::to_string(negative)+" 条。";
     out["keywords"]=nlohmann::json::array();
-    out["positive"]=positive; out["neutral"]=neutral; out["negative"]=negative;
+    out["keyFindings"]=nlohmann::json::array();
+    const int total=positive+neutral+negative;
+    int positivePct=0,neutralPct=0,negativePct=0;
+    if(total>0){
+        positivePct=static_cast<int>(100.0*positive/total+0.5);
+        negativePct=static_cast<int>(100.0*negative/total+0.5);
+        if(positivePct+negativePct>100){ positivePct=std::max(0,100-negativePct); }
+        neutralPct=std::max(0,100-positivePct-negativePct);
+    }
+    out["positive"]=positivePct; out["neutral"]=neutralPct; out["negative"]=negativePct;
     out["source"]="rules";
     return out;
 }
@@ -92,10 +117,6 @@ std::string analysisManager::uploadPath(const std::string& jobId) const{
 ReturnStatus analysisManager::createJob(const std::string& eventId,const std::string& fileName,
                                          const std::string& bytes,std::string& jobId){
     if(eventId.empty() || bytes.empty()){ return ReturnStatus::error; }
-    if(bytes.size()>kMaxUploadBytes){
-        spdlog::warn("上传文件过大: {} 字节",bytes.size());
-        return ReturnStatus::error;
-    }
     nlohmann::json existing;
     if(eventManager::getInstance().find(eventId,existing)!=ReturnStatus::ok){
         return ReturnStatus::notFound;
@@ -137,6 +158,10 @@ ReturnStatus analysisManager::getJob(const std::string& jobId,nlohmann::json& ou
 
 void analysisManager::start(){
     if(running.exchange(true)){ return; }
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+        ensureCommentInsightsLoadedLocked();
+    }
     worker=std::thread([this](){
         while(true){
             std::string jobId;
@@ -206,7 +231,8 @@ void analysisManager::process(const std::string& jobId){
     std::ifstream input(uploadPath(jobId),std::ios::binary);
     if(!input.is_open()){ fail("上传文件丢失"); return; }
     const std::string bytes((std::istreambuf_iterator<char>(input)),std::istreambuf_iterator<char>());
-    const parser::csvResult parsed=parser::csvParser::parse(bytes,kMaxRows);
+    // 评论数量不设上限：传 INT_MAX（解析器内部按 int 计数，实际不可能达到，不会溢出）。
+    const parser::csvResult parsed=parser::csvParser::parse(bytes,INT_MAX);
     if(parsed.rows.empty()){
         fail(parsed.errors.empty()?"CSV 中没有有效评论":parsed.errors.front());
         return;
@@ -218,10 +244,29 @@ void analysisManager::process(const std::string& jobId){
     }
 
     update(jobStatus::analyzing,30,"清洗去重");
+    auto* files=api::apiManager::getInstance().getApi<api::fileApi>(api::apiManager::apiNames::file);
+    if(files==nullptr){ fail("本地语料模块未注册"); return; }
+
+    // 跨次上传全局去重：key = normalize(评论正文) + "|" + canonical 平台码；
+    // 该事件已有 corpus 的评论也先放进 seen：重复的旧评论不再追加、也不再送模型。
     std::unordered_set<std::string> seen;
+    auto dedupeKey=[](const std::string& text,const std::string& platform){
+        const std::string normalized=matcher::normalize(text);
+        if(normalized.empty()){ return std::string(); }
+        return normalized+"|"+platformCode(platform);
+    };
+    const nlohmann::json existingComments=files->loadComments(eventId);
+    if(existingComments.is_array()){
+        for(const auto& comment:existingComments){
+            if(!comment.is_object()){ continue; }
+            const std::string key=dedupeKey(comment.value("text",std::string()),
+                comment.value("platformCode",comment.value("platform",std::string())));
+            if(!key.empty()){ seen.insert(key); }
+        }
+    }
     std::vector<nlohmann::json> enriched;
     for(const auto& row:parsed.rows){
-        const std::string key=matcher::normalize(row.text)+"|"+row.platform;
+        const std::string key=dedupeKey(row.text,row.platform);
         if(key.empty() || !seen.insert(key).second){ continue; }
         const analysis::titleReport report=analysis::titleAnalyzer::analyze(row.text);
         nlohmann::json item;
@@ -234,14 +279,14 @@ void analysisManager::process(const std::string& jobId){
         item["stance"]=report.polarity<=-30?"question":(report.polarity>=30?"support":"neutral");
         enriched.push_back(std::move(item));
     }
-    if(enriched.empty()){ fail("清洗后没有有效评论"); return; }
+    if(enriched.empty()){ fail("本次上传没有新增评论（为空或与已有语料重复）"); return; }
 
     update(jobStatus::analyzing,55,"情感识别");
-    auto* files=api::apiManager::getInstance().getApi<api::fileApi>(api::apiManager::apiNames::file);
-    if(files==nullptr){ fail("本地语料模块未注册"); return; }
 
     // 评论模型分析（流式）：成功则覆盖规则版 score/stance，并把观点摘要写进 A9 的 streamText/insight；
     // 失败/超时/超预算保持规则版，并标注 source="rules"。
+    nlohmann::json commentInsight;
+    std::string insightModel;
     if(ai::commentAnalyst::getInstance().enabled()){
         update(jobStatus::analyzing,55,"AI 情感与立场分析（流式生成中）");
         nlohmann::json inputs=nlohmann::json::array();
@@ -258,18 +303,22 @@ void analysisManager::process(const std::string& jobId){
                 enriched[static_cast<std::size_t>(index)]["labelSource"]="model";
             }
             setJobInsight(result.insight);
+            commentInsight=result.insight;
+            insightModel=result.model;
             const std::string finalSummary=result.insight.value("summary",std::string());
             if(!finalSummary.empty()){ setJobStream(finalSummary); }
             spdlog::info("评论 AI 分析成功: {}，{} 条标签",jobId,result.labels.size());
         }
         else{
-            setJobInsight(ruleInsight(enriched));
+            commentInsight=ruleInsight(enriched);
+            setJobInsight(commentInsight);
             clearJobStream();
             spdlog::warn("评论 AI 分析失败，保留规则版结果: {}（{}）",jobId,result.error);
         }
     }
     else{
-        setJobInsight(ruleInsight(enriched));
+        commentInsight=ruleInsight(enriched);
+        setJobInsight(commentInsight);
     }
     for(auto& item:enriched){
         if(!item.contains("labelSource")){ item["labelSource"]="rules"; }
@@ -288,9 +337,82 @@ void analysisManager::process(const std::string& jobId){
     if(written==0){ fail("写入语料失败"); return; }
     eventManager::getInstance().bindCorpus(eventId,batchId);
 
+    // 语料写成功后再持久化评论洞察（模型版或规则降级版），事件详情 API 据此返回 commentInsight。
+    nlohmann::json stored;
+    stored["eventId"]=eventId;
+    stored["batchId"]=batchId;
+    stored["jobId"]=jobId;
+    stored["summary"]=commentInsight.value("summary",std::string());
+    stored["keywords"]=commentInsight.value("keywords",nlohmann::json::array());
+    stored["keyFindings"]=commentInsight.value("keyFindings",nlohmann::json::array());
+    stored["positive"]=commentInsight.value("positive",0);
+    stored["neutral"]=commentInsight.value("neutral",0);
+    stored["negative"]=commentInsight.value("negative",0);
+    const std::string insightSource=commentInsight.value("source",std::string("rules"));
+    stored["source"]=insightSource;
+    stored["model"]=insightSource=="model"?insightModel:std::string();
+    stored["sampleCount"]=written;
+    stored["generatedAt"]=nowString();
+    persistCommentInsight(eventId,stored);
+
     update(jobStatus::analyzing,90,"生成评论洞察");
     finish(written);
     spdlog::info("分析任务完成: {}，写入 {} 条（{} 个平台）",jobId,written,groups.size());
+}
+
+nlohmann::json analysisManager::getCommentInsight(const std::string& eventId) const{
+    std::lock_guard<std::mutex> lock(mtx);
+    ensureCommentInsightsLoadedLocked();
+    if(eventId.empty()){ return nlohmann::json::object(); }
+    const auto items=commentInsights.find("items");
+    if(items==commentInsights.end() || !items->is_object()){ return nlohmann::json::object(); }
+    const auto found=items->find(eventId);
+    if(found==items->end() || !found->is_object()){ return nlohmann::json::object(); }
+    return *found;
+}
+
+void analysisManager::ensureCommentInsightsLoadedLocked() const{
+    if(commentInsightsLoaded){ return; }
+    commentInsightsLoaded=true;
+    commentInsights=nlohmann::json{{"updatedAt",std::string()},{"items",nlohmann::json::object()}};
+    const std::string path=commentInsightsPath();
+    std::error_code ec;
+    if(!std::filesystem::is_regular_file(path,ec)){ return; }
+    std::ifstream input(path,std::ios::binary);
+    if(!input.is_open()){
+        spdlog::warn("评论洞察文件无法打开，忽略: {}",path);
+        return;
+    }
+    const std::string text((std::istreambuf_iterator<char>(input)),std::istreambuf_iterator<char>());
+    auto document=nlohmann::json::parse(text,nullptr,false);
+    if(document.is_discarded() || !document.is_object() ||
+       !document.contains("items") || !document["items"].is_object()){
+        spdlog::warn("评论洞察文件格式异常，忽略: {}",path);
+        return;
+    }
+    document["updatedAt"]=document.value("updatedAt",std::string());
+    commentInsights=std::move(document);
+    spdlog::info("评论洞察已载入：{} 个事件（{}）",commentInsights["items"].size(),path);
+}
+
+void analysisManager::persistCommentInsight(const std::string& eventId,const nlohmann::json& item){
+    std::lock_guard<std::mutex> lock(mtx);
+    ensureCommentInsightsLoadedLocked();
+    commentInsights["items"][eventId]=item;
+    commentInsights["updatedAt"]=nowString();
+    const std::string path=commentInsightsPath();
+    std::error_code ec;
+    const auto parent=std::filesystem::path(path).parent_path();
+    if(!parent.empty()){ std::filesystem::create_directories(parent,ec); }
+    const std::string temporary=path+".tmp";
+    {
+        std::ofstream output(temporary,std::ios::binary|std::ios::trunc);
+        if(!output.is_open()){ spdlog::warn("评论洞察写入失败: {}",temporary); return; }
+        output<<commentInsights.dump();
+        if(!output){ spdlog::warn("评论洞察写入中断: {}",temporary); return; }
+    }
+    std::filesystem::rename(temporary,path,ec);
+    if(ec){ spdlog::warn("评论洞察替换失败: {} ({})",path,ec.message()); }
 }
 
 void analysisManager::prune(int keep){

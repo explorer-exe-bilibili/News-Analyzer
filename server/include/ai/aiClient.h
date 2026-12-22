@@ -6,6 +6,12 @@
 
 namespace ai{
 
+/** @brief 单次调用的可选覆盖项（空串 = 用配置默认 / 请求体不带该字段）。 */
+struct chatOptions{
+    std::string model;            // 覆盖 AIModel（如评论分析用 AICommentModel）；空 = 用 AIModel
+    std::string reasoningEffort;  // 非空时请求体带 reasoning_effort（如 low）；空 = 不带
+};
+
 /** @brief 一次 chat 调用的结果（失败不抛异常，用 ok/error 表达）。 */
 struct chatResult{
     bool ok = false;
@@ -21,7 +27,7 @@ struct chatResult{
  *
  * 配置项（data/config.json；服务启动时读取，改后重启生效）：
  *   AIBaseUrl      服务基地址，如 https://api.example.com/v1（客户端自己拼 /chat/completions）
- *   AIModel        模型名，默认 deepseek-v4.1-flash
+ *   AIModel        模型名，默认 deepseek-v4.1-flash（事件 AI 用；评论分析可用 chatOptions.model 按调用覆盖）
  *   AIKeyEnv       环境变量名（不是 key 本身）；从该环境变量取 Bearer token；空/未设置 => enabled()=false
  *   AITimeoutSec   单次请求总超时秒数，默认 60（后台任务可等；首字慢也包含在内，不流式）
  *   AIRetry        失败后额外重试次数，默认 8（总共最多 9 次尝试）；指数退避：1s→2s→4s→…封顶 15s，加抖动；
@@ -52,7 +58,8 @@ public:
      * @param temperature 默认 0.3。
      * @return 成功 ok=true 且 content 非空；失败 ok=false + error（超时 / HTTP 非 2xx / 响应不是合法 JSON / 没有 choices）。
      */
-    chatResult chat(const nlohmann::json& messages,int maxTokens=0,double temperature=0.3)const;
+    chatResult chat(const nlohmann::json& messages,int maxTokens=0,double temperature=0.3,
+                    const chatOptions& options=chatOptions())const;
 
     /** @brief 便捷封装：一条 system + 一条 user。 */
     chatResult complete(const std::string& system,const std::string& user,int maxTokens=0)const;
@@ -66,7 +73,8 @@ public:
      */
     chatResult chatStream(const nlohmann::json& messages,const streamCallback& onDelta,
                           int maxTokens=0,double temperature=0.3,const resetCallback& onReset=nullptr,
-                          int timeoutSecOverride=0,int retryOverride=-1)const;
+                          int timeoutSecOverride=0,int retryOverride=-1,
+                          const chatOptions& options=chatOptions())const;
 
     /** @brief 诊断用：当前生效配置摘要（不含任何 key 明文）。 */
     nlohmann::json describe()const;

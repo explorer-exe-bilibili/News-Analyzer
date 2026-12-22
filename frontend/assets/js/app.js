@@ -78,6 +78,7 @@
     reportIndex: 0,
     reportsCache: [],
     eventsCache: [],
+    searchPool: null,
     alertsCache: [],
     sourcesCache: null,
     commentTab: "all",
@@ -89,6 +90,8 @@
 
   let routeSeq = 0;
   let aiProgressStop = null;
+  let searchPoolPromise = null;
+  let searchPoolFailed = false;
 
   /* ---------------------------------------------------------
      Utilities
@@ -117,6 +120,18 @@
 
   function isNum(value) {
     return typeof value === "number" && Number.isFinite(value);
+  }
+
+  function overviewActive(overview) {
+    if (!overview) return null;
+    if (isNum(overview.activeTop10)) return overview.activeTop10;
+    return isNum(overview.active) ? overview.active : null;
+  }
+
+  function stringList(value) {
+    return (Array.isArray(value) ? value : [])
+      .map((item) => (typeof item === "string" ? item.trim() : ""))
+      .filter(Boolean);
   }
 
   function fmtHeat(n) {
@@ -680,6 +695,7 @@
     const hasSentiment =
       overview && validSentiment({ positive: overview.positive, neutral: overview.neutral, negative: overview.negative });
     const scanned = overview && isNum(overview.scanned) ? overview.scanned : overview && isNum(overview.volume) ? overview.volume : null;
+    const activeCount = overviewActive(overview);
 
     const kpis = overview
       ? `
@@ -709,12 +725,13 @@
       <article class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">活跃议题</span>${icon("flame")}</div>
         <div class="kpi-value-row">${
-          isNum(overview.active)
-            ? `<span class="kpi-value" data-count="${overview.active}" data-format="int">0</span>`
+          isNum(activeCount)
+            ? `<span class="kpi-value" data-count="${activeCount}" data-format="int">0</span>`
             : `<span class="kpi-value">—</span>`
         }<span class="kpi-unit">个</span></div>
         <div class="kpi-foot">
           <span style="color:var(--muted-2);font-size:9.5px">当前监测中的话题</span>
+          ${isNum(overview.active) ? `<span style="margin-left:auto;color:var(--muted-2);font-size:9.5px;white-space:nowrap">过滤前 ${fmtNum(overview.active)}</span>` : ""}
         </div>
       </article>
       <article class="kpi-card">
@@ -734,7 +751,7 @@
       : errorBlock("总览指标暂不可用", overviewError);
 
     const heroSub = overview
-      ? `本次抓取 <strong>${fmtNum(scanned || 0)}</strong> 条热榜内容，覆盖 <strong>${sourceCount == null ? "—" : sourceCount}</strong> 个信源，识别 <strong>${isNum(overview.active) ? overview.active : "—"}</strong> 个活跃议题，触发 <strong>${isNum(overview.pendingAlerts) ? overview.pendingAlerts : "—"}</strong> 条风险提示。`
+      ? `本次抓取 <strong>${fmtNum(scanned || 0)}</strong> 条热榜内容，覆盖 <strong>${sourceCount == null ? "—" : sourceCount}</strong> 个信源，识别 <strong>${isNum(activeCount) ? activeCount : "—"}</strong> 个活跃议题，触发 <strong>${isNum(overview.pendingAlerts) ? overview.pendingAlerts : "—"}</strong> 条风险提示。`
       : "数据服务暂不可用，以下指标与图表将显示空态。";
 
     const scores = sorted.map(eventScore);
@@ -1071,7 +1088,7 @@
         <div>
           <div class="eyebrow">Event Observatory</div>
           <h1>热点事件</h1>
-          <p>事件来自公开热榜 API，按上游分类聚合；情感为基于标题的估计，评论与立场分析在评论样本导入后开放。</p>
+          <p>事件来自公开热榜 API，按上游分类聚合；默认展示当前快照各平台前 10 的热点事件，搜索时可检索全量历史事件库。情感为基于标题的估计，评论与立场分析在评论样本导入后开放。</p>
         </div>
         <div class="page-head-actions">
           <span class="risk-summary" title="当前监测到的高风险事件">${icon("alert")}高风险 <b>${highRisk}</b></span>
@@ -1112,8 +1129,28 @@
         let timer = null;
 
         const paint = () => {
-          const list = filterEvents(state.eventsCache);
-          content.innerHTML = eventResultsHTML(list, state.eventsCache.length);
+          const searching = Boolean(state.eventQuery);
+          if (searching && !searchPoolReady()) {
+            const rough = filterEvents(state.eventsCache);
+            if (!rough.length) {
+              content.innerHTML = `<div class="result-line"><span>正在全量事件库中搜索“${esc(state.eventQuery)}”…</span></div>
+                ${emptyBlock("正在检索历史事件", "正在加载全量事件库，请稍候…", "search")}`;
+              loadSearchPool();
+              return;
+            }
+            content.innerHTML = eventResultsHTML(rough, state.eventsCache.length);
+            loadSearchPool();
+            return;
+          }
+          const pool = searching && Array.isArray(state.searchPool) ? state.searchPool : state.eventsCache;
+          content.innerHTML = eventResultsHTML(filterEvents(pool), pool.length);
+        };
+
+        const loadSearchPool = () => {
+          if (searchPoolReady()) return;
+          ensureSearchPool().then(() => {
+            if (content.isConnected) paint();
+          });
         };
 
         paint();
@@ -1163,6 +1200,9 @@
             applyHotNewsStatus(latestStatus);
             const next = await API.events();
             state.eventsCache = Array.isArray(next) ? next : [];
+            state.searchPool = null;
+            searchPoolPromise = null;
+            searchPoolFailed = false;
             setEventCount(state.eventsCache.length);
             paint();
             toast(`已刷新，共 ${state.eventsCache.length} 个事件`, { title: "同步完成" });
@@ -1215,7 +1255,7 @@
     const sortLabel = { heat: "按排名", latest: "按最新", risk: "按风险" }[state.eventSort];
     const syncText = formatSyncTime(state.hotNewsUpdatedAt);
     const line = `<div class="result-line">
-      <span>共 <b>${list.length}</b> 个事件${state.eventCategory !== "全部" ? ` · ${state.eventCategory}` : ""}${state.eventQuery ? ` · 搜索“${esc(state.eventQuery)}”` : ""}</span>
+      <span>共 <b>${list.length}</b> 个事件${state.eventQuery ? " · 检索全量事件库" : " · 当前快照各平台前 10"}${state.eventCategory !== "全部" ? ` · ${state.eventCategory}` : ""}${state.eventQuery ? ` · 搜索“${esc(state.eventQuery)}”` : ""}</span>
       <span>${sortLabel} · 数据更新于 ${esc(syncText)}${syncText === "—" ? "" : " · 每小时整点同步"}</span>
     </div>`;
     if (!list.length) {
@@ -1240,7 +1280,8 @@
 
   function eventCardHTML(event, featured) {
     const quick = [];
-    if (isNum(event.rank)) quick.push(`<span>排名 <b>#${event.rank}</b></span>`);
+    const rankValue = isNum(event.topRank) ? event.topRank : event.rank;
+    if (isNum(rankValue)) quick.push(`<span>排名 <b>#${rankValue}</b></span>`);
     if (event.metrics && isNum(event.metrics.platforms)) quick.push(`<span>平台 <b>${event.metrics.platforms}</b></span>`);
     const sources = Array.isArray(event.sources) ? event.sources.filter(Boolean) : [];
     return `<article class="event-card ${featured ? "featured" : ""} ${event.riskLevel ? `risk-${esc(event.riskLevel)}` : ""}">
@@ -1315,9 +1356,40 @@
     const hasStance = Boolean(stance && isNum(stance.support) && isNum(stance.neutral) && isNum(stance.question));
     const watched = state.watch.includes(event.id);
     const analysis = analysisFor(event.id);
+    const persistedInsight = event.commentInsight && typeof event.commentInsight === "object" ? event.commentInsight : null;
+    const localSummary = analysis && typeof analysis.insightSummary === "string" ? analysis.insightSummary.trim() : "";
+    const localKeywords = stringList(analysis && analysis.insightKeywords);
+    const localFindings = stringList(analysis && analysis.insightKeyFindings);
+    const persistedSummary = persistedInsight && typeof persistedInsight.summary === "string" ? persistedInsight.summary.trim() : "";
+    const persistedKeywords = stringList(persistedInsight && persistedInsight.keywords);
+    const persistedFindings = stringList(persistedInsight && persistedInsight.keyFindings);
+    // 详情页洞察优先使用服务端持久化的 event.commentInsight；localStorage 旧记录只作兜底。
+    const insight = persistedInsight
+      ? {
+          persisted: true,
+          summary: persistedSummary || localSummary,
+          keywords: persistedKeywords.length ? persistedKeywords : localKeywords,
+          keyFindings: persistedFindings.length ? persistedFindings : localFindings,
+          source: persistedInsight.source || (analysis && analysis.source) || "",
+          model: typeof persistedInsight.model === "string" ? persistedInsight.model : "",
+          sampleCount: isNum(persistedInsight.sampleCount) ? persistedInsight.sampleCount : analysis && isNum(analysis.sampleCount) ? analysis.sampleCount : null,
+          generatedAt: persistedInsight.generatedAt || (analysis && analysis.completedAt) || "",
+        }
+      : analysis
+        ? {
+            persisted: false,
+            summary: localSummary,
+            keywords: localKeywords,
+            keyFindings: localFindings,
+            source: analysis.source || "",
+            model: typeof analysis.insightModel === "string" ? analysis.insightModel : "",
+            sampleCount: isNum(analysis.sampleCount) ? analysis.sampleCount : null,
+            generatedAt: analysis.completedAt || "",
+          }
+        : null;
     const serverCorpus = event.corpus && isNum(event.corpus.count) ? event.corpus.count : 0;
     const serverComments = Array.isArray(event.comments) ? event.comments.length : 0;
-    const unlocked = Boolean(analysis) || serverCorpus > 0 || serverComments > 0;
+    const unlocked = Boolean(analysis) || Boolean(persistedInsight) || serverCorpus > 0 || serverComments > 0;
     const ai = event.ai || null;
     const aiInsights = ai && Array.isArray(ai.insights) ? ai.insights : [];
     const aiSuggestions = ai && Array.isArray(ai.suggestions) ? ai.suggestions : [];
@@ -1339,7 +1411,7 @@
     if (sources.length) metaItems.push(`<span>${icon("globe")}覆盖 ${sources.length} 个平台</span>`);
     if (event.category) metaItems.push(`<span>${icon("target")}${esc(event.category)}议题</span>`);
 
-    const sampleCount = analysis && isNum(analysis.sampleCount) ? analysis.sampleCount : serverCorpus;
+    const sampleCount = analysis && isNum(analysis.sampleCount) ? analysis.sampleCount : serverCorpus || (insight && isNum(insight.sampleCount) ? insight.sampleCount : 0);
     const sampleNote = sampleCount ? `${fmtNum(sampleCount)} 条样本` : "样本量：暂无";
 
     const trendBody = trend
@@ -1440,7 +1512,7 @@
           <span class="verified">${icon("info")}${unlocked ? `已导入评论样本${sampleCount ? ` · ${fmtNum(sampleCount)} 条` : ""}` : "公开热榜事件 · 评论样本待导入"}</span>
         </div>
         <h1>${esc(event.title)}</h1>
-        ${event.summary ? `<p class="detail-lede">${esc(event.summary)}</p>` : ""}
+        ${event.summary ? `<p class="detail-lede"><span class="detail-summary-label" title="平台热榜摘要，非全文">平台摘要</span>${esc(event.summary)}</p>` : ""}
         <div class="detail-meta">${metaItems.join("")}</div>
         <div class="detail-actions">
           <button class="btn btn-primary" type="button" data-action="event-brief">${icon("sparkles")}生成事件简报</button>
@@ -1473,7 +1545,8 @@
 
           ${unlocked ? "" : lockedInsightHTML(event)}
           <div id="comment-insight" class="${unlocked ? "" : "is-hidden"}">
-          ${unlocked && analysis ? analysisStatusHTML(analysis) : ""}
+          ${unlocked ? analysisStatusHTML(analysis || {}, insight, event.id) : ""}
+          ${unlocked && insight ? commentInsightHTML(insight) : ""}
           <section class="card structure-card">
             <div class="card-head">
               <div>
@@ -1666,21 +1739,60 @@
           <button class="btn btn-primary" type="button" data-action="upload-comments" data-id="${event.id}">${icon("upload")}上传评论 CSV</button>
           <a class="btn btn-ghost" href="#/import">${icon("info")}查看导入说明</a>
         </div>
-        <p class="locked-hint">支持 UTF-8 / GBK 编码，至少包含 <code>text</code> 列；文件最大 10 MB。前端只做校验与预览，不上传其他个人信息。</p>
+        <p class="locked-hint">支持 UTF-8 / GBK 编码，至少包含 <code>text</code> 列；不限文件大小，大文件读取与解析可能需要等待。前端只做校验与预览，不上传其他个人信息。</p>
       </div>
     </section>`;
   }
 
-  function analysisStatusHTML(analysis) {
+  function analysisStatusHTML(analysis, insight, eventId) {
+    const record = analysis || {};
+    const source = (insight && insight.source) || record.source || "";
+    const sampleCount = insight && isNum(insight.sampleCount) ? insight.sampleCount : isNum(record.sampleCount) ? record.sampleCount : null;
+    const generated = insight && insight.generatedAt ? formatSyncTime(insight.generatedAt) : "";
+    const completedAt = insight && insight.persisted ? (generated && generated !== "—" ? generated : record.completedAt || "") : record.completedAt || (generated && generated !== "—" ? generated : "");
+    const fileName = record.fileName || (insight ? (source === "rules" ? "规则版评论洞察（服务端归档）" : "评论洞察（服务端归档）") : "评论样本");
+    const targetId = record.eventId || eventId || "";
     return `<div class="analysis-unlocked-bar">
       <span class="analysis-check">${icon("check")}</span>
       <div class="analysis-file">
         <b>评论洞察已解锁</b>
-        <span>${esc(analysis.fileName || "评论样本")} · ${isNum(analysis.sampleCount) ? `${fmtNum(analysis.sampleCount)} 条评论` : "样本量暂无"}${analysis.completedAt ? ` · 分析完成于 ${esc(analysis.completedAt)}` : ""}</span>
+        <span>${esc(fileName)} · ${isNum(sampleCount) ? `${fmtNum(sampleCount)} 条评论` : "样本量暂无"}${completedAt ? ` · 分析完成于 ${esc(completedAt)}` : ""}</span>
       </div>
-      <span class="analysis-mode">评论样本分析${analysis.source === "rules" ? " · 规则版" : ""}</span>
-      <button class="btn btn-sm btn-ghost" type="button" data-action="upload-comments" data-id="${analysis.eventId}">${icon("upload")}重新上传</button>
+      <span class="analysis-mode">评论样本分析${source === "rules" ? " · 规则版" : ""}</span>
+      <button class="btn btn-sm btn-ghost" type="button" data-action="upload-comments" data-id="${esc(targetId)}">${icon("upload")}重新上传</button>
     </div>`;
+  }
+
+  function commentInsightHTML(insight) {
+    if (!insight) return "";
+    const summary = typeof insight.summary === "string" ? insight.summary.trim() : "";
+    const keywords = Array.isArray(insight.keywords) ? insight.keywords : [];
+    const findings = Array.isArray(insight.keyFindings) ? insight.keyFindings : [];
+    if (!summary && !keywords.length && !findings.length) return "";
+    const isRules = insight.source === "rules";
+    const generated = insight.generatedAt ? formatSyncTime(insight.generatedAt) : "";
+    const meta = [];
+    if (!isRules && insight.source === "model") meta.push(insight.model ? `模型版 · ${insight.model}` : "模型版");
+    if (insight.persisted) meta.push(generated && generated !== "—" ? `服务端归档 · ${generated}` : "服务端归档");
+    else meta.push("本机缓存记录");
+    return `<section class="card" style="margin-bottom:14px">
+      <div class="card-head" style="margin-bottom:0">
+        <div>
+          <div class="eyebrow">Comment Insight</div>
+          <h2>评论洞察</h2>
+        </div>
+        <span class="head-note">${isRules ? `<span class="tag tag-neutral">规则版</span> ` : ""}${esc(meta.join(" · "))}</span>
+      </div>
+      <div class="up-insight" style="margin-top:10px;background:transparent">
+        <div class="up-insight-head"><span>${icon("sparkles")}${isRules ? "规则版观点摘要" : "AI 观点摘要"}</span>${insight.persisted ? "" : `<span class="tag tag-neutral">旧记录</span>`}</div>
+        ${summary ? `<p>${esc(summary)}</p>` : ""}
+        ${findings.length ? `<div style="margin-top:9px">
+          <b style="display:block;color:var(--ink);font-size:9.5px">关键发现</b>
+          <ol style="margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:9.5px;line-height:1.85">${findings.map((item) => `<li>${esc(item)}</li>`).join("")}</ol>
+        </div>` : ""}
+        ${keywords.length ? `<div class="up-insight-keywords">${keywords.map((k) => `<span class="tag tag-neutral">#${esc(k)}</span>`).join("")}</div>` : ""}
+      </div>
+    </section>`;
   }
 
   function renderDetailChart(trend) {
@@ -2047,6 +2159,12 @@
     return esc(String(text == null ? "" : text)).replace(/\r?\n/g, "<br>");
   }
 
+  function reportStringList(value) {
+    return (Array.isArray(value) ? value : [])
+      .map((item) => (typeof item === "string" ? item.trim() : ""))
+      .filter(Boolean);
+  }
+
   function reportSectionsHTML(report) {
     const sections = (Array.isArray(report.sections) ? report.sections : []).filter(
       (section) => section && (section.title || section.text)
@@ -2054,16 +2172,31 @@
     if (!sections.length) return "";
     const summary = typeof report.summary === "string" ? report.summary.trim() : "";
     const summaryIsFirst = Boolean(summary && sections[0] && String(sections[0].text || "").trim() === summary);
-    return `${summary && !summaryIsFirst ? `<div class="report-highlight"><b>摘要：</b>${reportTextHTML(summary)}</div>` : ""}
+    const headline = typeof report.headline === "string" ? report.headline.trim() : "";
+    const keySignals = reportStringList(report.keySignals);
+    const suggestions = reportStringList(report.suggestions);
+    const dataGaps = reportStringList(report.dataGaps);
+    return `${headline ? `<div class="report-highlight"><b>核心结论：</b>${reportTextHTML(headline)}</div>` : ""}
+      ${summary && !summaryIsFirst ? `<div class="report-highlight"><b>摘要：</b>${reportTextHTML(summary)}</div>` : ""}
       ${sections.map((section, index) => `<section class="report-section">
         <h3><span>${String(index + 1).padStart(2, "0")}</span>${esc(section.title || "")}</h3>
         <p>${reportTextHTML(section.text)}</p>
-      </section>`).join("")}`;
+      </section>`).join("")}
+      ${keySignals.length ? `<section class="report-section">
+        <h3><span>附</span>关键信号</h3>
+        <ul class="report-list-numbered">${keySignals.map((item) => `<li>${reportTextHTML(item)}</li>`).join("")}</ul>
+      </section>` : ""}
+      ${suggestions.length ? `<section class="report-section">
+        <h3><span>附</span>行动建议</h3>
+        <ul class="report-list-numbered">${suggestions.map((item) => `<li>${reportTextHTML(item)}</li>`).join("")}</ul>
+      </section>` : ""}
+      ${dataGaps.length ? `<div class="report-highlight"><b>数据缺口：</b><ul class="report-list-numbered">${dataGaps.map((item) => `<li>${reportTextHTML(item)}</li>`).join("")}</ul></div>` : ""}`;
   }
 
   function reportWithSectionsHTML(report) {
     const date = dateMeta();
     const generated = report.createdAt ? formatSyncTime(report.createdAt) : "";
+    const modelReport = report.source === "model";
     return `<article class="report-paper" aria-label="舆情简报预览">
       <header class="report-masthead">
         <div class="report-brand">
@@ -2075,12 +2208,12 @@
       <div class="report-title-block">
         <h1>${esc(report.title || "今日舆情日报")}</h1>
         <p class="report-subtitle">${esc(report.period || "今日")} · 公开热榜数据${generated && generated !== "—" ? ` · 生成于 ${esc(generated)}` : ""}</p>
-        <span class="report-ai-badge">${icon("shield")}自动汇总 · 需人工复核</span>
+        <span class="report-ai-badge">${icon("shield")}${modelReport ? "AI 生成 · 需人工复核" : "自动汇总 · 需人工复核"}</span>
       </div>
       <div class="report-body">${reportSectionsHTML(report)}</div>
       <footer class="report-sign">
         <div><b>数据来源：</b>公开热榜（微博 / 抖音 / 百度热搜 / 知乎 / 央视新闻 / B 站）+ 人工导入评论样本<br><b>分析方法：</b>热榜聚合 · 排名变化 · 标题情感估计</div>
-        <div style="text-align:right"><span class="sign-mark">观澜</span><br>自动汇总 · 待人工复核</div>
+        <div style="text-align:right"><span class="sign-mark">观澜</span><br>${modelReport ? "AI 生成 · 待人工复核" : "自动汇总 · 待人工复核"}</div>
       </footer>
     </article>`;
   }
@@ -2092,17 +2225,26 @@
     if (!sections.length) return "";
     const summary = typeof report.summary === "string" ? report.summary.trim() : "";
     const summaryIsFirst = Boolean(summary && sections[0] && String(sections[0].text || "").trim() === summary);
+    const modelReport = report.source === "model";
+    const headline = typeof report.headline === "string" ? report.headline.trim() : "";
+    const keySignals = reportStringList(report.keySignals);
+    const suggestions = reportStringList(report.suggestions);
+    const dataGaps = reportStringList(report.dataGaps);
     const lines = [
       `# ${report.title || "观澜 · 舆情简报"}`,
       "",
       `**${report.date || ""} ${report.weekday || ""} · ${report.period || ""}**`,
       "",
-      "> 自动汇总内容，发布前需人工复核。",
+      modelReport ? "> AI 生成内容，发布前需人工复核。" : "> 自动汇总内容，发布前需人工复核。",
     ];
+    if (headline) lines.push("", `> **核心结论：** ${headline}`);
     if (summary && !summaryIsFirst) lines.push("", summary);
     sections.forEach((section) => {
       lines.push("", `## ${section.title || ""}`, "", String(section.text || ""));
     });
+    if (keySignals.length) lines.push("", "## 关键信号", "", ...keySignals.map((item) => `- ${item}`));
+    if (suggestions.length) lines.push("", "## 行动建议", "", ...suggestions.map((item) => `- ${item}`));
+    if (dataGaps.length) lines.push("", "## 数据缺口", "", ...dataGaps.map((item) => `- ${item}`));
     lines.push("", "---", "", "观澜 GUANLAN · 数据来源：公开热榜 + 人工导入样本");
     return lines.join("\n");
   }
@@ -2126,7 +2268,8 @@
         ? primary.stance
         : null;
     const volumeText = overview && isNum(overview.volume) ? `${fmtNum(overview.volume)} 条` : "—";
-    const activeText = overview && isNum(overview.active) ? `${overview.active} 个` : "—";
+    const activeCount = overviewActive(overview);
+    const activeText = activeCount == null ? "—" : `${activeCount} 个`;
     const negativeText = sentiment ? `${sentiment.negative}%` : "—";
     const aiHeadline = primary && primary.ai && primary.ai.headline ? primary.ai.headline : "";
     const aiSuggestions = primary && primary.ai && Array.isArray(primary.ai.suggestions) ? primary.ai.suggestions : [];
@@ -2233,7 +2376,7 @@
         : null;
     const aiSuggestions = primary && primary.ai && Array.isArray(primary.ai.suggestions) ? primary.ai.suggestions : [];
 
-    return `# 观澜 · 舆情简报\n\n**${report.date || ""} ${report.weekday || ""} · ${report.period || ""}**\n\n> 自动汇总内容，发布前需人工复核。情感为基于标题的估计。\n\n## 01 总体态势\n\n监测声量 ${overview && isNum(overview.volume) ? `${fmtNum(overview.volume)} 条` : "—"}，活跃议题 ${overview && isNum(overview.active) ? overview.active : "—"} 个，待处置预警 ${pending.length} 条。\n\n## 02 重点事件\n\n${top.length ? top.map((e, i) => {
+    return `# 观澜 · 舆情简报\n\n**${report.date || ""} ${report.weekday || ""} · ${report.period || ""}**\n\n> 自动汇总内容，发布前需人工复核。情感为基于标题的估计。\n\n## 01 总体态势\n\n监测声量 ${overview && isNum(overview.volume) ? `${fmtNum(overview.volume)} 条` : "—"}，活跃议题 ${overviewActive(overview) == null ? "—" : overviewActive(overview)} 个，待处置预警 ${pending.length} 条。\n\n## 02 重点事件\n\n${top.length ? top.map((e, i) => {
       const stats = [];
       if (isNum(e.heat)) stats.push(`声量 ${fmtHeat(e.heat)}`);
       else if (isNum(e.rank)) stats.push(`排名 #${e.rank}`);
@@ -2252,7 +2395,7 @@
           <label class="radio-card"><input type="radio" name="gen-range" value="30d"><span>近 30 日</span></label>
         </div>
       </div>
-      <div class="modal-note">${icon("info")}系统将调用后端生成并归档简报，生成后可在左侧归档中查看；模板式汇总，不调用模型，结果需人工复核。</div>
+      <div class="modal-note">${icon("info")}系统将调用 AI 结合公开热榜与评论样本生成并归档简报；AI 不可用或失败时自动回退模板汇总，结果需人工复核。</div>
       <div class="modal-actions">
         <button class="btn btn-ghost" type="button" data-cancel>取消</button>
         <button class="btn btn-primary" type="button" data-start>${icon("doc")}开始生成</button>
@@ -2260,7 +2403,7 @@
 
     openModal({
       title: "生成舆情简报",
-      subtitle: "选择时间范围，由后端生成并归档简报初稿。",
+      subtitle: "选择时间范围，由 AI 结合热榜与评论样本生成并归档简报初稿。",
       size: "lg",
       body,
       onMount(modal, close) {
@@ -2278,16 +2421,16 @@
     const headTitle = $(".modal-head h2", modal);
     const headSub = $(".modal-head p", modal);
     if (headTitle) headTitle.textContent = "正在生成简报";
-    if (headSub) headSub.textContent = `正在生成${rangeLabel}简报并写入归档，请稍候。`;
+    if (headSub) headSub.textContent = `AI 正在生成${rangeLabel}简报并写入归档，请稍候。`;
     const body = modal.querySelector(".modal-body");
     body.innerHTML = `<div class="gen-steps">
       <div class="gen-step running">
         <span class="step-dot">${icon("doc")}</span>
-        <span><b style="display:block;font-size:10.5px;font-weight:600">后端生成中</b><span style="display:block;font-size:8.5px;color:var(--muted-2);margin-top:1px">汇总公开热榜并写入简报归档</span></span>
+        <span><b style="display:block;font-size:10.5px;font-weight:600">AI 正在生成，请稍候…</b><span style="display:block;font-size:8.5px;color:var(--muted-2);margin-top:1px">汇总热榜与评论数据并等待模型返回，最长约 10 分钟，请勿关闭页面</span></span>
         <span class="gen-time">进行中</span>
       </div>
     </div>
-    <div class="modal-note">${icon("info")}生成由后端同步完成，模板式汇总，不调用模型；结果需人工复核。</div>`;
+    <div class="modal-note">${icon("info")}生成由后端同步等待模型返回；若模型不可用或校验失败，会自动回退为模板汇总。结果需人工复核。</div>`;
 
     try {
       const result = await API.generateReport(range);
@@ -2346,8 +2489,10 @@
      --------------------------------------------------------- */
 
   async function importPage() {
-    const events = await API.events();
+    const events = await API.events({ scope: "all" });
     state.eventsCache = Array.isArray(events) ? events : [];
+    state.searchPool = state.eventsCache;
+    searchPoolFailed = false;
     setEventCount(state.eventsCache.length);
     const sorted = state.eventsCache.slice().sort((a, b) => eventScore(b) - eventScore(a));
 
@@ -2413,7 +2558,7 @@
             </div>
             <div class="rule-item">
               <span class="rule-icon">${icon("shield")}</span>
-              <div><b>格式与隐私</b><p>支持 UTF-8 / GBK，单文件 ≤ 10 MB；仅用于本次教学分析，不上传无关个人信息。</p></div>
+              <div><b>格式与隐私</b><p>支持 UTF-8 / GBK，不限文件大小（超大文件读取与解析可能需要等待）；仅用于本次教学分析，不上传无关个人信息。</p></div>
             </div>
           </div>
           <div class="rule-foot">${icon("info")}上传成功并分析完成后，该事件的「舆论场结构」「代表性观点」才会显示。</div>
@@ -2529,7 +2674,7 @@
         <input type="file" accept=".csv,text/csv" data-up-input hidden>
         <span class="dropzone-icon">${icon("upload")}</span>
         <strong>拖拽 CSV 到这里，或点击选择文件</strong>
-        <span>CSV · UTF-8 / GBK · 最大 10 MB</span>
+        <span>CSV · UTF-8 / GBK · 不限文件大小</span>
       </div>
 
       <div class="up-file" data-up-file hidden></div>
@@ -2552,7 +2697,7 @@
         <button class="btn btn-primary" type="button" data-up-start disabled>${icon("upload")}上传并开始分析</button>
         <a class="btn btn-ghost" href="#/events">${icon("flame")}先浏览事件</a>
       </div>
-      <p class="up-note">上传后文件会发送到后端分析服务；模型分析较慢时最多等待约 5 分钟，期间显示流式摘要。</p>
+      <p class="up-note">上传后文件会发送到后端分析服务；评论分析较慢时最长等待约 60 分钟，期间显示分析进度与流式摘要，请保持页面打开。</p>
     </div>`;
   }
 
@@ -2642,10 +2787,6 @@
         setError("只支持 .csv 文件，请导出评论数据后重试。");
         return;
       }
-      if (file.size > 10 * 1024 * 1024) {
-        setError("文件超过 10 MB，请拆分后上传。");
-        return;
-      }
       if (!file.size) {
         setError("文件为空，请检查后重试。");
         return;
@@ -2681,10 +2822,6 @@
           setError("没有解析到有效评论，请检查 CSV 内容。");
           return;
         }
-        if (dataRows.length > 100000) {
-          setError("单次最多分析 100,000 条评论，请拆分文件。");
-          return;
-        }
         if (!dataRows.some((row) => String(row[map.text] || "").trim())) {
           setError("评论文本列全部为空，请检查 CSV 内容。");
           return;
@@ -2711,7 +2848,7 @@
     function renderSelectedFile() {
       fileBox.hidden = false;
       fileBox.innerHTML = `<span class="up-file-icon">${icon("file")}</span>
-        <span class="up-file-copy"><b>${esc(currentFile.name)}</b><span>${formatBytes(currentFile.size)} · ${fmtNum(currentRows.length)} 条评论 · ${currentEncoding}</span></span>
+        <span class="up-file-copy"><b>${esc(currentFile.name)}</b><span>${formatBytes(currentFile.size)} · ${fmtNum(currentRows.length)} 条评论 · ${currentEncoding}${currentFile.size > 10 * 1024 * 1024 ? " · 大文件读取与上传可能需要等待" : ""}</span></span>
         <button class="up-file-remove" type="button" data-up-remove aria-label="移除文件">${icon("close")}</button>`;
       preview.hidden = false;
       preview.innerHTML = `<div class="up-preview-head"><span>字段预览</span><span>前 ${currentData.length} 条</span></div>
@@ -2756,7 +2893,12 @@
           insight && Array.isArray(insight.keywords)
             ? insight.keywords.filter((k) => typeof k === "string" && k.trim())
             : [];
+        const insightFindings =
+          insight && Array.isArray(insight.keyFindings)
+            ? insight.keyFindings.filter((k) => typeof k === "string" && k.trim()).map((k) => k.trim())
+            : [];
         const insightSource = insight && typeof insight.source === "string" ? insight.source : "";
+        const insightModel = insight && typeof insight.model === "string" ? insight.model : "";
 
         const meta = {
           eventId,
@@ -2771,8 +2913,10 @@
           mode: result.mode || upload.mode || "live",
           status: "done",
           source: insightSource,
+          insightModel,
           insightSummary,
           insightKeywords,
+          insightKeyFindings: insightFindings,
         };
         saveAnalysis(eventId, meta);
         setProgress(100, "分析完成");
@@ -2782,10 +2926,14 @@
             ? `${Math.floor(elapsedSeconds / 60)} 分 ${elapsedSeconds % 60} 秒`
             : `${elapsedSeconds} 秒`;
         const insightBlock =
-          insight && (insightSummary || insightKeywords.length)
+          insight && (insightSummary || insightKeywords.length || insightFindings.length)
             ? `<div class="up-insight">
                 <div class="up-insight-head"><span>${icon("sparkles")}AI 观点摘要</span>${insightSource === "rules" ? `<span class="tag tag-neutral">规则版</span>` : ""}</div>
                 ${insightSummary ? `<p>${esc(insightSummary)}</p>` : ""}
+                ${insightFindings.length ? `<div style="margin-top:8px">
+                  <b style="display:block;color:var(--ink);font-size:9.5px">关键发现</b>
+                  <ol style="margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:9.5px;line-height:1.8">${insightFindings.map((item) => `<li>${esc(item)}</li>`).join("")}</ol>
+                </div>` : ""}
                 ${insightKeywords.length ? `<div class="up-insight-keywords">${insightKeywords.map((k) => `<span class="tag tag-neutral">#${esc(k)}</span>`).join("")}</div>` : ""}
               </div>`
             : "";
@@ -2850,8 +2998,12 @@
     startBtn.addEventListener("click", startAnalysis);
   }
 
-  function openUploadModal(preselected = "") {
-    const events = Array.isArray(state.eventsCache) ? state.eventsCache : [];
+  async function openUploadModal(preselected = "") {
+    let events = Array.isArray(state.eventsCache) ? state.eventsCache : [];
+    if (preselected && !events.some((e) => e.id === preselected)) {
+      const pool = await ensureSearchPool();
+      if (Array.isArray(pool) && pool.length) events = pool;
+    }
     openModal({
       title: "上传评论 CSV",
       subtitle: "评论相关洞察需要上传该事件的评论明细后解锁。",
@@ -3227,10 +3379,42 @@
 
   /* search */
 
+  function ensureSearchPool(force = false) {
+    if (!force && Array.isArray(state.searchPool)) return Promise.resolve(state.searchPool);
+    if (!force && searchPoolPromise) return searchPoolPromise;
+    const pending = API.events({ scope: "all" })
+      .then((list) => {
+        state.searchPool = Array.isArray(list) ? list : [];
+        searchPoolFailed = false;
+        return state.searchPool;
+      })
+      .catch(() => {
+        searchPoolFailed = true;
+        return Array.isArray(state.searchPool) ? state.searchPool : [];
+      });
+    searchPoolPromise = pending;
+    pending.then(() => {
+      if (searchPoolPromise === pending) searchPoolPromise = null;
+    });
+    return pending;
+  }
+
+  function searchPoolReady() {
+    return Array.isArray(state.searchPool) || searchPoolFailed;
+  }
+
+  function loadPoolForSearch() {
+    if (searchPoolReady()) return Promise.resolve(Array.isArray(state.searchPool) ? state.searchPool : []);
+    return ensureSearchPool().then((pool) => {
+      if (!searchPop.hidden && searchInput.value.trim()) paintSearchPop(searchInput.value);
+      return pool;
+    });
+  }
+
   function searchMatches(query) {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    const pool = Array.isArray(state.eventsCache) ? state.eventsCache : [];
+    const pool = Array.isArray(state.searchPool) ? state.searchPool : Array.isArray(state.eventsCache) ? state.eventsCache : [];
     return pool
       .filter((e) => {
         const haystack = [e.title, e.summary, e.category, ...(Array.isArray(e.keywords) ? e.keywords : [])]
@@ -3248,10 +3432,13 @@
       searchPop.hidden = true;
       return;
     }
+    const pending = !searchPoolReady();
     if (!list.length) {
-      searchPop.innerHTML = `<div class="search-pop-empty">没有找到“${esc(query)}”相关事件</div>`;
+      searchPop.innerHTML = pending
+        ? `<div class="search-pop-empty">正在全量事件库中搜索“${esc(query)}”…</div>`
+        : `<div class="search-pop-empty">没有找到“${esc(query)}”相关事件</div>`;
     } else {
-      searchPop.innerHTML = `<div class="search-pop-label">相关事件</div>` + list.map((e) => `
+      searchPop.innerHTML = `<div class="search-pop-label">相关事件${pending ? " · 正在加载全量事件库，先显示当前热点" : ""}</div>` + list.map((e) => `
         <button class="search-result" type="button" data-event-id="${e.id}">
           <span class="sr-icon">${icon("flame")}</span>
           <span style="min-width:0"><b>${esc(e.title)}</b><span>${esc(e.category || "未分类")} · ${heatText(e)}${e.time ? ` · ${esc(e.time)}` : ""}</span></span>
@@ -3287,15 +3474,26 @@
   });
 
   if (searchInput) {
-    searchInput.addEventListener("input", () => paintSearchPop(searchInput.value));
-    searchInput.addEventListener("focus", () => {
-      if (searchInput.value.trim()) paintSearchPop(searchInput.value);
+    searchInput.addEventListener("input", () => {
+      paintSearchPop(searchInput.value);
+      if (searchInput.value.trim()) loadPoolForSearch();
     });
-    searchInput.addEventListener("keydown", (e) => {
+    searchInput.addEventListener("focus", () => {
+      if (searchInput.value.trim()) {
+        paintSearchPop(searchInput.value);
+        loadPoolForSearch();
+      }
+    });
+    searchInput.addEventListener("keydown", async (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         const query = searchInput.value.trim();
         if (!query) return;
+        if (!searchPoolReady()) {
+          paintSearchPop(query);
+          await ensureSearchPool();
+          if (searchInput.value.trim() !== query) return;
+        }
         const first = searchMatches(query)[0];
         if (first) {
           searchInput.value = "";
@@ -3304,7 +3502,10 @@
         } else {
           state.eventQuery = query;
           state.eventCategory = "全部";
-          location.hash = "#/events";
+          searchInput.value = "";
+          searchPop.hidden = true;
+          if (parseRoute().name === "events") router();
+          else location.hash = "#/events";
         }
       }
       if (e.key === "Escape") {
