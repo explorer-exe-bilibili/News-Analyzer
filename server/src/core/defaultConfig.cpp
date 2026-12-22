@@ -29,7 +29,7 @@ void core::Config::setDefaultConfig() {
     setifno("AIReportTimeoutSec", ConfigItem("300"));                  // 单次请求超时（秒）；最多尝试 2 次
     setifno("AIReportMaxTokens", ConfigItem("12000"));                 // 单次回复上限；过小会截断 JSON 导致回退
     setifno("AIReportExpectedChars", ConfigItem("3000"));             // 流式进度分母：期望正文总字符数（不是 max_tokens）
-    setifno("AIReportExpectedThinkingTokens", ConfigItem("3000"));    // 流式进度分母：期望思考总 tokens（reasoning_content 增量按 3 字符≈1 token 估算）
+    setifno("AIReportExpectedThinkingTokens", ConfigItem("2600"));    // 实测 deepseek 24h 报告 reasoning_tokens=2561（5181 思考字符≈2 字符/token）；默认 2600
 
     // ---- 热点榜单（hot_news 公开 API）----
     setifno("hotNewsBaseUrl", ConfigItem("https://news.orz.ai"));

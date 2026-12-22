@@ -362,10 +362,10 @@ ReturnStatus reportService::startGenerate(const nlohmann::json& request,std::str
             };
             int expectedChars=configInt("AIReportExpectedChars",3000);
             if(expectedChars<=0){ expectedChars=3000; }
-            int expectedThinkingTokens=configInt("AIReportExpectedThinkingTokens",3000);
-            if(expectedThinkingTokens<=0){ expectedThinkingTokens=3000; }
-            // 进度分母 = 期望思考 tokens + 期望正文 tokens（AIReportExpectedChars/3）；与 max_tokens 无关。
-            const double expectedTotalTokens=static_cast<double>(expectedThinkingTokens)+static_cast<double>(expectedChars)/3.0;
+            int expectedThinkingTokens=configInt("AIReportExpectedThinkingTokens",2600);
+            if(expectedThinkingTokens<=0){ expectedThinkingTokens=2600; }
+            // 进度分母 = 期望思考 tokens + 期望正文 tokens（AIReportExpectedChars/2；deepseek 实测约 1.8-2 字符/token）；与 max_tokens 无关。
+            const double expectedTotalTokens=static_cast<double>(expectedThinkingTokens)+static_cast<double>(expectedChars)/2.0;
             // 正文 / 思考回调共用：只更新对应计数，再按「思考 + 正文」合计重算进度。
             auto updateStreamProgress=[this,jobId,expectedTotalTokens](bool thinking,long long value){
                 if(value<0){ value=0; }
@@ -376,10 +376,10 @@ ReturnStatus reportService::startGenerate(const nlohmann::json& request,std::str
                 if(job.status=="done" || job.status=="failed"){ return; }
                 if(thinking){ job.streamThinkingChars=value; }
                 else{ job.streamChars=value; }
-                job.streamTokens=(job.streamChars+1)/3;
-                job.streamThinkingTokens=(job.streamThinkingChars+1)/3;
+                job.streamTokens=(job.streamChars+1)/2;
+                job.streamThinkingTokens=(job.streamThinkingChars+1)/2;
                 const double thinkingTokens=static_cast<double>(job.streamThinkingTokens);
-                const double contentTokens=static_cast<double>(job.streamChars)/3.0;
+                const double contentTokens=static_cast<double>(job.streamChars)/2.0;
                 const double ratio=expectedTotalTokens>0?std::min(1.0,(thinkingTokens+contentTokens)/expectedTotalTokens):1.0;
                 const int computed=8+static_cast<int>(87.0*ratio);
                 // 流中断重试时计数归零再累计；进度不回退，仍随公式平滑增长直到 95。
