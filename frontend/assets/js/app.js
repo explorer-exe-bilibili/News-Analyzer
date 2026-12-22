@@ -1322,6 +1322,7 @@
     const aiInsights = ai && Array.isArray(ai.insights) ? ai.insights : [];
     const aiSuggestions = ai && Array.isArray(ai.suggestions) ? ai.suggestions : [];
     const displayComments = comments;
+    const sourceUrl = typeof event.url === "string" && /^https?:\/\//i.test(event.url) ? event.url : "";
 
     const peak = trend ? (isNum(trend.peak) ? trend.peak : Math.max(...trend.total)) : null;
     const peakIndex = trend
@@ -1445,6 +1446,7 @@
           <button class="btn btn-primary" type="button" data-action="event-brief">${icon("sparkles")}生成事件简报</button>
           <button class="btn btn-ghost" type="button" data-action="watch" data-id="${event.id}" aria-pressed="${watched}">${icon(watched ? "check" : "plus")}${watched ? "已加入重点监测" : "加入重点监测"}</button>
           <button class="btn btn-ghost" type="button" data-action="copy-event-link">${icon("share")}复制链接</button>
+          ${sourceUrl ? `<a class="btn btn-ghost" href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">${icon("arrow-up-right")}查看原文</a>` : ""}
         </div>
       </section>
 
