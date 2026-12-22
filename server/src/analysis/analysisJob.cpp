@@ -34,6 +34,7 @@ nlohmann::json analysisJob::build() const{
     // A9 流式进度：始终输出（初始 0，done 后保留最后数值）；tokens 为字符数/3 的四舍五入估算。
     result["streamChars"]=streamChars;
     result["streamTokens"]=streamChars>0?(streamChars+1)/3:0;
+    result["streamThinkingTokens"]=streamThinkingTokens;
     if(insight.is_object() && !insight.empty()){ result["insight"]=insight; }
     return result;
 }
@@ -60,6 +61,7 @@ void analysisJob::init(const std::string& jobId,const std::string& targetEventId
     sampleCount=0;
     streamText.clear();
     streamChars=0;
+    streamThinkingTokens=0;
     insight=nlohmann::json();
 }
 
@@ -81,6 +83,8 @@ void analysisJob::setStreamText(const std::string& text){ streamText=text; }
 void analysisJob::clearStreamText(){ streamText.clear(); }
 void analysisJob::setStreamChars(long long chars){ streamChars=std::max<long long>(0,chars); }
 long long analysisJob::getStreamChars() const{ return streamChars; }
+void analysisJob::setStreamThinkingTokens(long long tokens){ streamThinkingTokens=std::max<long long>(0,tokens); }
+long long analysisJob::getStreamThinkingTokens() const{ return streamThinkingTokens; }
 void analysisJob::setInsight(const nlohmann::json& value){ insight=value; }
 
 void analysisJob::fail(const std::string& reason){

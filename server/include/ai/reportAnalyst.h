@@ -12,8 +12,9 @@ namespace ai{
  * 口径：
  *   - 流式调用 aiClient::chatStream 并等完整返回；超时/模型上限分别读
  *     AIReportTimeoutSec（默认 300）/ AIReportMaxTokens（默认 12000）；retryOverride=1（最多 2 次尝试）。
- *     通过 onContentProgress 只上报 delta.content（非思考正文）的累计字符数，供异步 job 展示进度；
- *     流中断重试时回调 0（streamChars 归零重新累计）。
+ *     通过 onContentProgress 只上报 delta.content（非思考正文）的累计字符数，通过 onReasoningProgress
+ *     上报 delta.reasoning_content（或字符串型 reasoning）的累计字符数，供异步 job 展示进度；
+ *     流中断重试时两个回调都先收到 0（计数归零重新累计）。
  *   - 仅当 AIReportEnabled=true 且 aiClient 可用时调用模型；任何失败由 reportService 回退模板。
  *   - overview/platforms/hotList 是最新快照；trends 的 24h/7d/30d 才是历史窗口。
  *   - 成功时 source="model"，模板回退时 source="rules"，两者都带 generatedAt。
@@ -53,9 +54,12 @@ public:
      * @param[out] error 失败原因（不含 key、不含模型原文）
      * @param[out] latencyMs 可选：本次模型调用耗时
      * @param onContentProgress 可选：流式正文累计字符数（UTF-8 码点）；重试清空时回调 0。
+     * @param onReasoningProgress 可选：流式思考文本累计字符数（UTF-8 码点）；重试清空时回调 0。
+     *                            思考文本不混入正文；模型只返回加密 reasoning_details 时不会增长。
      */
     bool analyze(const nlohmann::json& data,nlohmann::json& out,std::string& error,long long* latencyMs=nullptr,
-                 const std::function<void(long long)>& onContentProgress=nullptr) const;
+                 const std::function<void(long long)>& onContentProgress=nullptr,
+                 const std::function<void(long long)>& onReasoningProgress=nullptr) const;
 
     /** @brief 系统提示词（严格 JSON schema 与硬约束；纯函数便于单测）。 */
     static std::string systemPrompt();

@@ -22,11 +22,19 @@
 #include "api/file.h"
 #include "api/manager.h"
 #include "core/base.h"
+#include "core/config.h"
 #include "event/eventManager.h"
 #include "util/titleAnalyzer.h"
 #include "util/titleMatcher.h"
 
 namespace{
+
+int configInt(const std::string& key,int fallback){
+    const std::string text=core::Config::getInstance().get(key).toString();
+    if(text.empty()){ return fallback; }
+    try{ return std::stoi(text); }
+    catch(...){ return fallback; }
+}
 
 std::string todayKey(){
     const std::time_t now=std::time(nullptr);
@@ -285,28 +293,94 @@ void analysisManager::process(const std::string& jobId){
 
     // 评论模型分析（流式）：成功则覆盖规则版 score/stance，并把观点摘要写进 A9 的 streamText/insight；
     // 失败/超时/超预算保持规则版，并标注 source="rules"。
-    // 非思考正文进度：expectedChars=500+参与分析的评论条数*70，把 55→90 平滑映射；
-    // 计数仅来自 chatStream 的 delta.content（commentAnalyst 已过滤思考内容）。
+    // 进度 55→90 由「思考估算 + 正文已生成」共同决定：
+    //   正文：expectedChars=500+参与分析的评论条数*70，只计 chatStream 的 delta.content 字符数；
+    //   思考：subq 只返回加密 reasoning_details，拿不到实时思考文本，按「每条期望 tokens × 条数」与
+    //         「已耗时秒数 × 每秒估算 tokens」估算；即使没有正文增量，ticker 每秒也推进进度。
+    //   重试不重置耗时时钟；progress 用 max 保持单调（正文计数回退由 commentAnalyst 回调负责）。
     const long long expectedChars=500LL+static_cast<long long>(enriched.size())*70LL;
-    auto setJobContentProgress=[this,jobId,expectedChars](long long receivedChars){
+    int expectedThinkingPerItem=configInt("AICommentExpectedThinkingTokensPerItem",38);
+    if(expectedThinkingPerItem<0){ expectedThinkingPerItem=38; }
+    int thinkingTokensPerSecond=configInt("AICommentThinkingTokensPerSecond",120);
+    if(thinkingTokensPerSecond<=0){ thinkingTokensPerSecond=120; }
+    const long long expectedThinkTokens=static_cast<long long>(expectedThinkingPerItem)*static_cast<long long>(enriched.size());
+    const double expectedContentTokens=static_cast<double>(expectedChars)/3.0;
+    const double expectedTotalTokens=static_cast<double>(expectedThinkTokens)+expectedContentTokens;
+    const auto aiStarted=std::chrono::steady_clock::now();
+    // 调用方必须持有 mtx；按「已耗时估算思考 tokens + 已收正文 tokens」重算 55→90 的进度。
+    auto applyAiProgress=[&](analysisJob& job){
+        const long long elapsedSec=std::chrono::duration_cast<std::chrono::seconds>(
+            std::chrono::steady_clock::now()-aiStarted).count();
+        const long long elapsedNonNegative=std::max<long long>(0,elapsedSec);
+        const long long estimatedThinkTokens=std::min<long long>(expectedThinkTokens,elapsedNonNegative*thinkingTokensPerSecond);
+        const double contentTokens=static_cast<double>(job.getStreamChars())/3.0;
+        const double ratio=expectedTotalTokens>0?
+            std::min(1.0,(static_cast<double>(estimatedThinkTokens)+contentTokens)/expectedTotalTokens):1.0;
+        const int computed=55+static_cast<int>(35.0*ratio);
+        const int nextProgress=std::max(job.getProgress(),std::min(90,computed));
+        const std::string nextStage=job.getStreamChars()>0?"AI 情感与立场分析（流式生成中）":"AI 情感与立场分析（思考中…）";
+        job.advance(jobStatus::analyzing,nextProgress,nextStage);
+        job.setStreamThinkingTokens(estimatedThinkTokens);
+    };
+    auto setJobContentProgress=[&](long long receivedChars){
         std::lock_guard<std::mutex> lock(mtx);
         const auto found=jobs.find(jobId);
         if(found==jobs.end()){ return; }
-        const double ratio=expectedChars>0?std::min(1.0,static_cast<double>(receivedChars)/static_cast<double>(expectedChars)):1.0;
-        const int progress=55+static_cast<int>(35.0*ratio);
-        found->second->advance(jobStatus::analyzing,std::min(90,progress),"AI 情感与立场分析（流式生成中）");
-        found->second->setStreamChars(receivedChars);
+        analysisJob& job=*found->second;
+        if(job.getStatus()==jobStatus::done || job.getStatus()==jobStatus::failed){ return; }
+        job.setStreamChars(receivedChars);
+        applyAiProgress(job);
     };
     nlohmann::json commentInsight;
     std::string insightModel;
     if(ai::commentAnalyst::getInstance().enabled()){
-        update(jobStatus::analyzing,55,"AI 情感与立场分析（流式生成中）");
+        update(jobStatus::analyzing,55,"AI 情感与立场分析（思考中…）");
         nlohmann::json inputs=nlohmann::json::array();
         for(const auto& item:enriched){ inputs.push_back(nlohmann::json{{"text",item.value("text",std::string())}}); }
-        const ai::commentAnalysis result=ai::commentAnalyst::getInstance().analyze(inputs,
-            [&](const std::string& text){ setJobStream(text); },
-            [&](){ clearJobStream(); },
-            [&](long long chars){ setJobContentProgress(chars); });
+        // 思考阶段定时推进：每 1 秒按已耗时估算思考 tokens；analyze() 返回（成功或异常）后必须停止并 join。
+        std::mutex tickerMtx;
+        std::condition_variable tickerCv;
+        bool tickerStop=false;
+        std::thread ticker([&](){
+            std::unique_lock<std::mutex> tickLock(tickerMtx);
+            while(!tickerStop){
+                if(tickerCv.wait_for(tickLock,std::chrono::seconds(1),[&](){ return tickerStop; })){ break; }
+                tickLock.unlock();
+                bool stop=false;
+                {
+                    std::lock_guard<std::mutex> lock(mtx);
+                    const auto found=jobs.find(jobId);
+                    if(found==jobs.end()){ stop=true; }
+                    else{
+                        analysisJob& job=*found->second;
+                        if(job.getStatus()==jobStatus::done || job.getStatus()==jobStatus::failed){ stop=true; }
+                        else{ applyAiProgress(job); }
+                    }
+                }
+                if(stop){ break; }
+                tickLock.lock();
+            }
+        });
+        auto stopTicker=[&](){
+            {
+                std::lock_guard<std::mutex> tickLock(tickerMtx);
+                tickerStop=true;
+            }
+            tickerCv.notify_all();
+            if(ticker.joinable()){ ticker.join(); }
+        };
+        ai::commentAnalysis result;
+        try{
+            result=ai::commentAnalyst::getInstance().analyze(inputs,
+                [&](const std::string& text){ setJobStream(text); },
+                [&](){ clearJobStream(); },
+                [&](long long chars){ setJobContentProgress(chars); });
+        }
+        catch(...){
+            stopTicker();
+            throw;
+        }
+        stopTicker();
         if(result.ok){
             for(const auto& label:result.labels){
                 const int index=label.value("index",-1);

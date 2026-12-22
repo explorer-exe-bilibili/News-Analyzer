@@ -100,6 +100,31 @@ std::string errorFromBody(const std::string& body,int status){
     return "HTTP "+std::to_string(status)+": "+shortText(message);
 }
 
+int jsonInt(const nlohmann::json& object,const char* key){
+    if(!object.is_object()){ return 0; }
+    const auto found=object.find(key);
+    if(found==object.end()){ return 0; }
+    if(found->is_number_unsigned()){ return static_cast<int>(found->get<unsigned long long>()); }
+    if(found->is_number_integer()){ return static_cast<int>(found->get<long long>()); }
+    if(found->is_number_float()){ return static_cast<int>(found->get<double>()); }
+    return 0;
+}
+
+/** @brief 把响应 / SSE chunk 里的 usage 写入 result（只覆盖实际收到的非零字段）。 */
+void applyUsage(const nlohmann::json& document,chatResult& result){
+    const auto usage=document.find("usage");
+    if(usage==document.end() || !usage->is_object()){ return; }
+    const int promptTokens=jsonInt(*usage,"prompt_tokens");
+    const int completionTokens=jsonInt(*usage,"completion_tokens");
+    if(promptTokens>0){ result.promptTokens=promptTokens; }
+    if(completionTokens>0){ result.completionTokens=completionTokens; }
+    int reasoningTokens=0;
+    const auto details=usage->find("completion_tokens_details");
+    if(details!=usage->end() && details->is_object()){ reasoningTokens=jsonInt(*details,"reasoning_tokens"); }
+    if(reasoningTokens<=0){ reasoningTokens=jsonInt(*usage,"reasoning_tokens"); }
+    if(reasoningTokens>0){ result.reasoningTokens=reasoningTokens; }
+}
+
 /** @brief 指数退避 + 抖动：第 n 次重试（n 从 1 开始）约 1s,2s,4s,8s，封顶 15s。 */
 void sleepBackoff(int retryIndex){
     int delay=1000;
@@ -170,6 +195,10 @@ chatResult aiClient::chat(const nlohmann::json& messages,int maxTokens,double te
     for(int attempt=1;attempt<=attempts;++attempt){
         if(attempt>1){ sleepBackoff(attempt-1); }
 
+        // 每次尝试重新开始：usage 只保留本次响应的值。
+        result.promptTokens=0;
+        result.completionTokens=0;
+        result.reasoningTokens=0;
         nlohmann::json body;
         body["model"]=effectiveModel;
         body["messages"]=messages;
@@ -219,6 +248,7 @@ chatResult aiClient::chat(const nlohmann::json& messages,int maxTokens,double te
                     result.ok=false;
                 }
                 else{
+                    applyUsage(document,result);
                     std::string content;
                     std::string finish;
                     const auto choices=document.find("choices");
@@ -274,7 +304,8 @@ chatResult aiClient::complete(const std::string& system,const std::string& user,
 chatResult aiClient::chatStream(const nlohmann::json& messages,const streamCallback& onDelta,
                                 int maxTokens,double temperature,const resetCallback& onReset,
                                 int timeoutSecOverride,int retryOverride,
-                                const chatOptions& options)const{
+                                const chatOptions& options,
+                                const streamCallback& onReasoning)const{
     chatResult result;
     if(!enabled()){
         result.error="AI 未启用（检查 AIBaseUrl / AIKeyEnv 指向的环境变量）";
@@ -298,6 +329,10 @@ chatResult aiClient::chatStream(const nlohmann::json& messages,const streamCallb
     for(int attempt=1;attempt<=attempts;++attempt){
         if(attempt>1){ sleepBackoff(attempt-1); }
 
+        // 每次尝试重新开始：usage 只保留当次尝试的值；重试重开时不会带上一次的数据。
+        result.promptTokens=0;
+        result.completionTokens=0;
+        result.reasoningTokens=0;
         nlohmann::json body;
         body["model"]=effectiveModel;
         body["messages"]=messages;
@@ -322,7 +357,49 @@ chatResult aiClient::chatStream(const nlohmann::json& messages,const streamCallb
         std::string failure;
         bool truncated=false;
         bool receivedAny=false;
+        bool receivedReasoning=false;
         int status=0;
+
+        auto handleLine=[&](std::string line){
+            if(!line.empty() && line.back()=='\r'){ line.pop_back(); }
+            if(line.rfind("data:",0)!=0){ return; }
+            std::string payload=trimText(line.substr(5));
+            if(payload.empty()){ return; }
+            if(payload=="[DONE]"){ return; }
+            const auto document=nlohmann::json::parse(payload,nullptr,false);
+            if(document.is_discarded() || !document.is_object()){ return; }
+            if(document.contains("error")){ failure=errorFromBody(payload,status); return; }
+            // usage 常在 choices=[] 的最后一个 chunk，必须先于 choices 检查解析。
+            applyUsage(document,result);
+            const auto choices=document.find("choices");
+            if(choices==document.end() || !choices->is_array()){ return; }
+            for(const auto& choice:*choices){
+                if(!choice.is_object()){ continue; }
+                const auto finish=choice.find("finish_reason");
+                if(finish!=choice.end() && finish->is_string() && finish->get<std::string>()=="length"){ truncated=true; }
+                const auto delta=choice.find("delta");
+                if(delta==choice.end() || !delta->is_object()){ continue; }
+                // 思考文本：deepseek 的 reasoning_content（或字符串型 reasoning）；不拼进 content，不触发 onDelta。
+                std::string reasoning;
+                const auto reasoningContent=delta->find("reasoning_content");
+                if(reasoningContent!=delta->end() && reasoningContent->is_string()){ reasoning=reasoningContent->get<std::string>(); }
+                if(reasoning.empty()){
+                    const auto reasoningField=delta->find("reasoning");
+                    if(reasoningField!=delta->end() && reasoningField->is_string()){ reasoning=reasoningField->get<std::string>(); }
+                }
+                if(!reasoning.empty() && onReasoning){
+                    receivedReasoning=true;
+                    onReasoning(reasoning);
+                }
+                const auto text=delta->find("content");
+                if(text==delta->end() || !text->is_string()){ continue; }
+                const std::string piece=text->get<std::string>();
+                if(piece.empty()){ continue; }
+                content+=piece;
+                receivedAny=true;
+                if(onDelta){ onDelta(piece); }
+            }
+        };
 
         auto receiver=[&](const char* data,std::size_t length)->bool{
             const auto elapsed=std::chrono::duration_cast<std::chrono::seconds>(
@@ -333,30 +410,7 @@ chatResult aiClient::chatStream(const nlohmann::json& messages,const streamCallb
             while((position=pendingLine.find('\n'))!=std::string::npos){
                 std::string line=pendingLine.substr(0,position);
                 pendingLine.erase(0,position+1);
-                if(!line.empty() && line.back()=='\r'){ line.pop_back(); }
-                if(line.rfind("data:",0)!=0){ continue; }
-                std::string payload=trimText(line.substr(5));
-                if(payload.empty()){ continue; }
-                if(payload=="[DONE]"){ continue; }
-                const auto document=nlohmann::json::parse(payload,nullptr,false);
-                if(document.is_discarded() || !document.is_object()){ continue; }
-                if(document.contains("error")){ failure=errorFromBody(payload,status); continue; }
-                const auto choices=document.find("choices");
-                if(choices==document.end() || !choices->is_array()){ continue; }
-                for(const auto& choice:*choices){
-                    if(!choice.is_object()){ continue; }
-                    const auto finish=choice.find("finish_reason");
-                    if(finish!=choice.end() && finish->is_string() && finish->get<std::string>()=="length"){ truncated=true; }
-                    const auto delta=choice.find("delta");
-                    if(delta==choice.end() || !delta->is_object()){ continue; }
-                    const auto text=delta->find("content");
-                    if(text==delta->end() || !text->is_string()){ continue; }
-                    const std::string piece=text->get<std::string>();
-                    if(piece.empty()){ continue; }
-                    content+=piece;
-                    receivedAny=true;
-                    if(onDelta){ onDelta(piece); }
-                }
+                handleLine(std::move(line));
             }
             return true;
         };
@@ -374,6 +428,11 @@ chatResult aiClient::chatStream(const nlohmann::json& messages,const streamCallb
         }
         catch(const std::exception& error){
             failure=std::string("请求异常: ")+error.what();
+        }
+        // 最后一行可能没有带换行符（例如紧跟在 usage chunk 后结束），补处理一次。
+        if(!pendingLine.empty()){
+            handleLine(std::move(pendingLine));
+            pendingLine.clear();
         }
 
         if(failure.empty() && !response){
@@ -398,7 +457,7 @@ chatResult aiClient::chatStream(const nlohmann::json& messages,const streamCallb
         result.error=failure;
         if(attempt<attempts){
             spdlog::warn("AI 流式 chat 失败（第 {}/{} 次）: {}",attempt,attempts,failure);
-            if(receivedAny && onReset){ onReset(); }
+            if((receivedAny || receivedReasoning) && onReset){ onReset(); }
         }
         else{
             spdlog::error("AI 流式 chat 失败（已重试 {} 次）: {}",retry,failure);

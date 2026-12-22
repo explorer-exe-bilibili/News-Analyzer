@@ -20,6 +20,9 @@ struct chatResult{
     int status = 0;               // HTTP 状态码；0 = 本地错误 / 超时
     long long latencyMs = 0;
     bool truncated = false;       // finish_reason == "length"
+    int promptTokens = 0;         // usage.prompt_tokens（成功尝试；无 usage 时为 0）
+    int completionTokens = 0;     // usage.completion_tokens（非流式响应 / SSE 最后的 usage chunk）
+    int reasoningTokens = 0;      // usage.completion_tokens_details.reasoning_tokens（思考 tokens，供校准）
 };
 
 /**
@@ -69,12 +72,16 @@ public:
      * 超时/重试规则同 chat：AIRetry 次额外重试（指数退避）。若已经收到部分内容后流中断，
      * 先调 onReset()（调用方清空已显示文本），再从头发起一次，避免拼接两份半截文本；
      * 正常完成前不调 onReset。
-     * @note onDelta / onReset 都在调用线程上同步执行，要快速返回（写入内存字段/追加文本即可）。
+     * @param onReasoning 可选：delta.reasoning_content（或字符串型 delta.reasoning）的思考文本增量；
+     *                    只回调给调用方，不拼进 content、不触发 onDelta；不解析加密的 reasoning_details。
+     *                    为 nullptr 时行为与旧版一致。收到过思考文本后流中断重试也会先调 onReset()。
+     * @note onDelta / onReset / onReasoning 都在调用线程上同步执行，要快速返回（写入内存字段/追加文本即可）。
      */
     chatResult chatStream(const nlohmann::json& messages,const streamCallback& onDelta,
                           int maxTokens=0,double temperature=0.3,const resetCallback& onReset=nullptr,
                           int timeoutSecOverride=0,int retryOverride=-1,
-                          const chatOptions& options=chatOptions())const;
+                          const chatOptions& options=chatOptions(),
+                          const streamCallback& onReasoning=nullptr)const;
 
     /** @brief 诊断用：当前生效配置摘要（不含任何 key 明文）。 */
     nlohmann::json describe()const;

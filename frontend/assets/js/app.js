@@ -23,50 +23,10 @@
   const DAY_MS = 86400000;
   const STANCE_LABEL = { support: "支持", neutral: "中立", question: "质疑" };
   const ALERT_STATUS = {
-    pending: "待处置",
+    pending: "待处理",
     watching: "观察中",
     closed: "已关闭",
   };
-
-  /* 真实公开案例：数据来自公开报道，卡片链接可跳转原始来源。 */
-  const REAL_CASES = [
-    {
-      title: "“尔滨”出圈",
-      tag: "文旅 · 2024",
-      stats: [
-        ["304.79万", "元旦假期游客"],
-        ["59.14亿", "旅游总收入"],
-      ],
-      desc: "冰雪旅游与“尔滨”叙事持续出圈，游客接待量与旅游总收入均达到历史峰值。",
-      source: "新华社",
-      date: "2024-01-07",
-      url: "https://news.cnr.cn/native/gd/20240107/t20240107_526550166.shtml",
-    },
-    {
-      title: "天水麻辣烫",
-      tag: "文旅 · 2024",
-      stats: [
-        ["464万", "3 月接待游客"],
-        ["27亿", "旅游综合收入"],
-      ],
-      desc: "一碗麻辣烫带火一座城，3 月游客接待量与旅游收入同比分别增长 64.8% 和 67.2%。",
-      source: "央视网",
-      date: "2024-04-17",
-      url: "https://m.gmw.cn/2024-04/17/content_1303715304.htm",
-    },
-    {
-      title: "淄博烧烤",
-      tag: "文旅 · 2023",
-      stats: [
-        ["48.1万", "五一到发旅客"],
-        ["+2000%", "旅游订单同比"],
-      ],
-      desc: "“赴淄赶烤”成为现象级文旅传播，五一假期火车站到发旅客合计创历史新高。",
-      source: "光明网",
-      date: "2023-05-06",
-      url: "https://m.gmw.cn/2023-05/06/content_1303364839.htm",
-    },
-  ];
 
   const state = {
     range: "24h",
@@ -112,6 +72,15 @@
       '"': "&quot;",
       "'": "&#39;",
     }[m]));
+  }
+
+  /* 评论者昵称仅展示首字符（按 Unicode 码点）加固定 ***；单字符昵称整体隐藏。 */
+  function maskUser(user) {
+    const name = String(user == null ? "" : user).trim().replace(/^[@＠]+/, "");
+    const chars = Array.from(name);
+    if (!chars.length) return "匿名";
+    if (chars.length === 1) return "***";
+    return `${chars[0]}***`;
   }
 
   function pad(n) {
@@ -383,29 +352,6 @@
       }
     };
     poll();
-  }
-
-  function realCasesHTML() {
-    return `<section class="real-band" aria-label="真实公开案例">
-      <div class="real-band-head">
-        <div>
-          <div class="eyebrow">Verified Public Cases</div>
-          <h2>真实公开案例</h2>
-        </div>
-        <p>以下数字来自公开报道，点击卡片可查看原始来源。用于对照真实舆论场，不作为实时监测数据。</p>
-      </div>
-      <div class="real-grid">
-        ${REAL_CASES.map((c) => `<a class="real-case" href="${c.url}" target="_blank" rel="noopener noreferrer">
-          <div class="real-case-top"><span class="real-tag">${c.tag}</span><span class="real-link">${icon("external")}${c.source}</span></div>
-          <h3>${c.title}</h3>
-          <div class="real-stats">
-            ${c.stats.map(([value, label]) => `<div><b>${value}</b><span>${label}</span></div>`).join("")}
-          </div>
-          <p>${c.desc}</p>
-          <span class="real-source">来源：${c.source} · ${c.date} · 查看原文 ${icon("arrow-up-right")}</span>
-        </a>`).join("")}
-      </div>
-    </section>`;
   }
 
   function dateMeta() {
@@ -739,7 +685,6 @@
         <div class="kpi-foot" style="margin-top:11px">
           <span class="kpi-delta">
             <span class="delta delta-good" style="font-size:11px">${esc(overview.healthLabel || "待评估")}</span>
-            <span>基线建立中</span>
           </span>
           ${
             isNum(overview.health)
@@ -827,9 +772,9 @@
             <a class="ai-link" href="#/events/${primary.id}">查看事件详情${icon("arrow-right")}</a>
             <p class="ai-footnote">研判内容由后端生成 · 需人工复核</p>
           </aside>`
-        : `<aside class="ai-card" aria-label="AI 研判待接入">
-            <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">待接入</span></div>
-            ${emptyBlock("AI 研判待接入", "接入模型后展示研判结论、风险提示与建议动作。", "sparkles")}
+        : `<aside class="ai-card" aria-label="AI 态势研判">
+            <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">暂无</span></div>
+            ${emptyBlock("暂无 AI 研判", "尚未生成，或未纳入本批 TopN。", "sparkles")}
           </aside>`;
 
     const hotBody = sorted.length
@@ -906,8 +851,6 @@
       ${aiProgressHTML()}
 
       <section class="kpi-grid" aria-label="核心指标">${kpis}</section>
-
-      ${realCasesHTML()}
 
       <div class="dash-grid">
         <section class="card trend-card">
@@ -1088,7 +1031,7 @@
         <div>
           <div class="eyebrow">Event Observatory</div>
           <h1>热点事件</h1>
-          <p>事件来自公开热榜 API，按上游分类聚合；默认展示当前快照各平台前 10 的热点事件，搜索时可检索全量历史事件库。情感为基于标题的估计，评论与立场分析在评论样本导入后开放。</p>
+          <p>事件来自公开热榜 API，按上游分类聚合；默认展示当前快照各平台前 10 的热点事件，搜索时可检索全量历史事件库。情感为基于标题的估计；上传评论样本后可查看评论洞察与立场分析。</p>
         </div>
         <div class="page-head-actions">
           <span class="risk-summary" title="当前监测到的高风险事件">${icon("alert")}高风险 <b>${highRisk}</b></span>
@@ -1434,7 +1377,7 @@
             ${sentimentSegments(event.sentiment).map((s) => `<span><i style="background:${s.color}"></i>${s.label}<b>${s.value}%</b></span>`).join("")}
           </div>
         </div>
-        <p class="stance-note">基于热榜标题的情绪估计，未经评论样本复核。</p>`
+        <p class="stance-note">${unlocked ? "基于已上传评论样本聚合，样本不代表全部讨论。" : "基于热榜标题的情绪估计，未经评论样本复核。"}</p>`
       : `<p class="stance-note">暂无情感数据（需后端提供基于标题的情感估计）。</p>`;
 
     const stanceCol = hasStance
@@ -1455,11 +1398,11 @@
 
     const opinionSummary =
       aiInsights.length > 0
-        ? `<div class="opinion-summary">${icon("sparkles")}<span><b>AI 观点摘要：</b>${esc(aiInsights[0])}</span></div>`
+        ? `<div class="opinion-summary">${icon("sparkles")}<span><b>${ai && ai.source === "rules" ? "规则版观点摘要：" : "AI 观点摘要："}</b>${esc(aiInsights[0])}</span></div>`
         : "";
     const commentList = displayComments.length
       ? commentListHTML(displayComments, "all")
-      : emptyBlock("暂无评论样本", "评论样本导入与立场分析将在后续阶段开放。");
+      : emptyBlock("暂无评论样本", "上传评论 CSV 并完成分析后，将在这里展示代表性观点。");
 
     const timelineBody = timeline.length
       ? `<ol class="timeline">
@@ -1485,9 +1428,9 @@
           <button class="btn btn-sm btn-accent" type="button" data-action="event-brief" style="width:100%;margin-top:14px">${icon("doc")}生成事件简报</button>
           <p class="ai-footnote">${ai.source === "rules" ? "规则模板版" : "研判内容由后端生成"} · 需人工复核</p>
         </div>`
-      : `<div class="ai-card" aria-label="AI 研判待接入">
-          <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">待接入</span></div>
-          ${emptyBlock("AI 研判待接入", "接入模型后展示研判结论、风险提示与建议动作。", "sparkles")}
+      : `<div class="ai-card" aria-label="AI 态势研判">
+          <div class="ai-card-head">${icon("sparkles")}AI 态势研判<span class="ai-confidence">暂无</span></div>
+          ${emptyBlock("暂无 AI 研判", "尚未生成，或未纳入本批 TopN。", "sparkles")}
         </div>`;
 
     const metricItems = [];
@@ -1577,7 +1520,7 @@
                 <div class="eyebrow">Representative Voices</div>
                 <h2>代表性观点</h2>
               </div>
-              <span class="head-note">已脱敏 · 按互动量排序</span>
+              <span class="head-note">昵称已打码 · 按互动量排序</span>
             </div>
             <div class="opinion-tabs" role="tablist" aria-label="观点立场筛选">
               ${opinionTab("all", "全部", displayComments.length)}
@@ -1700,7 +1643,7 @@
             writeJSON("guanlan-watch", state.watch);
             watchBtn.innerHTML = `${icon(on ? "plus" : "check")}${on ? "加入重点监测" : "已加入重点监测"}`;
             watchBtn.setAttribute("aria-pressed", String(!on));
-            toast(on ? "已从重点监测中移除" : "已加入重点监测，更新将在站内角标提示", { title: on ? "已移除" : "监测已添加" });
+            toast(on ? "已从本机重点监测中移除" : "已加入本机重点监测", { title: on ? "已移除" : "监测已添加" });
           });
         }
 
@@ -1797,16 +1740,12 @@
 
   function renderDetailChart(trend) {
     if (!trend || !Array.isArray(trend.labels) || !Array.isArray(trend.total)) return;
-    const n = trend.labels.length;
-    const compact = window.innerWidth < 620;
     const peakIndex = isNum(trend.peakIndex) && trend.labels[trend.peakIndex] != null
       ? trend.peakIndex
       : trend.total.indexOf(Math.max(...trend.total));
     const markers = [
-      { index: Math.max(0, Math.floor(n * 0.08)), label: "首发", color: "#8c8577" },
       { index: peakIndex, label: "峰值", color: "#b4452f" },
-      { index: Math.min(n - 1, Math.floor(n * 0.86)), label: "回落", color: "#1f6f6b" },
-    ].filter((m) => !compact || m.label !== "回落");
+    ];
     Charts.lineChart($("#detail-trend"), trend, {
       height: 300,
       totalName: "在榜次数",
@@ -1834,7 +1773,8 @@
     }
     return list.map((c, i) => {
       const stanceTag = c.stance === "support" ? "tag-positive" : c.stance === "question" ? "tag-negative" : "tag-neutral";
-      const initial = (c.user || "?").replace(/^@/, "").slice(0, 1);
+      const maskedUser = maskUser(c.user);
+      const initial = Array.from(maskedUser).slice(0, 1).join("") || "?";
       const stanceText = STANCE_LABEL[c.stance] || "未知";
       const likeText = isNum(c.likes) ? fmtLike(c.likes) : "—";
       const scoreText = isNum(c.score) ? `${c.score > 0 ? "+" : ""}${c.score.toFixed(2)}` : "—";
@@ -1842,7 +1782,7 @@
         <span class="comment-avatar c${(i % 4) + 1}">${esc(initial)}</span>
         <div class="comment-body">
           <div class="comment-head">
-            <span class="comment-user">${esc(c.user || "匿名")}</span>
+            <span class="comment-user">${esc(maskedUser)}</span>
             <span class="comment-platform">${esc(c.platform || "")}</span>
             <span class="comment-time">${esc(c.time || "")}</span>
           </div>
@@ -1874,10 +1814,9 @@
         <div>
           <div class="eyebrow">Early Warning</div>
           <h1>预警中心</h1>
-          <p>基于热榜排名跃升、跨平台扩散与重复出现等可观测信号触发分级提示。请在建议窗口内完成研判与处置，并记录反馈。</p>
+          <p>基于热榜排名跃升、跨平台扩散与重复出现等可观测信号的分级提示。当前版本尚未接入规则引擎与预警触发，列表可能为空；页面上的状态操作仅作本机标记。</p>
         </div>
         <div class="page-head-actions">
-          <button class="btn btn-ghost" type="button" data-action="alert-rules">${icon("settings")}规则配置</button>
           <button class="btn btn-primary" type="button" data-action="generate-brief">${icon("sparkles")}生成简报</button>
         </div>
       </section>
@@ -1887,7 +1826,7 @@
       <div class="alert-toolbar">
         <div class="filter-chips" role="group" aria-label="预警状态筛选">
           ${alertFilterBtn("all", "全部")}
-          ${alertFilterBtn("pending", "待处置")}
+          ${alertFilterBtn("pending", "待处理")}
           ${alertFilterBtn("watching", "观察中")}
           ${alertFilterBtn("closed", "已关闭")}
         </div>
@@ -1896,7 +1835,7 @@
 
       <div id="alert-list" class="alert-list"></div>
 
-      <div class="alert-rule-note">${icon("info")}预警规则面向公开热榜信号（排名、跨平台扩散、重复出现）；阈值可在后端配置，前端只展示触发结果。</div>`;
+      <div class="alert-rule-note">${icon("info")}预警规则引擎尚未接入；页面上的观察、关闭与重新打开仅在本机标记并保存于当前浏览器，不会回写服务端或同步到其他设备。</div>`;
 
     return {
       title: "预警中心 · 观澜 GUANLAN",
@@ -1926,12 +1865,10 @@
           alert.status = next;
           paintAlerts();
           setAlertBadges(state.alertsCache);
-          const text = { ack: "已转入观察，持续跟踪中", close: "预警已关闭，处置记录已归档", reopen: "预警已重新打开" }[action] || "状态已更新";
-          toast(text, { title: "操作成功" });
+          const text = { ack: "已在本机标记为观察中", close: "已在本机标记为已关闭", reopen: "已在本机标记为待处理" }[action] || "本机标记已更新";
+          toast(`${text}（仅保存于当前浏览器）`, { title: "本机标记已保存" });
         });
 
-        const ruleBtn = $('[data-action="alert-rules"]', view);
-        if (ruleBtn) ruleBtn.addEventListener("click", openAlertRules);
         const briefBtn = $('[data-action="generate-brief"]', view);
         if (briefBtn) {
           briefBtn.addEventListener("click", () => {
@@ -1955,15 +1892,15 @@
     const stats = $("#alert-stats");
     if (stats) {
       stats.innerHTML = `
-        <div class="alert-stat"><span class="alert-stat-icon red">${icon("alert")}</span><div><b>${pending}</b><span>待处置 · 建议 12 小时内响应</span></div></div>
-        <div class="alert-stat"><span class="alert-stat-icon gold">${icon("eye")}</span><div><b>${watching}</b><span>观察中 · 持续跟踪情绪变化</span></div></div>
-        <div class="alert-stat"><span class="alert-stat-icon green">${icon("check")}</span><div><b>${closed}</b><span>已关闭 · 已完成闭环记录</span></div></div>`;
+        <div class="alert-stat"><span class="alert-stat-icon red">${icon("alert")}</span><div><b>${pending}</b><span>待处理 · 仅本机标记</span></div></div>
+        <div class="alert-stat"><span class="alert-stat-icon gold">${icon("eye")}</span><div><b>${watching}</b><span>观察中 · 仅本机标记</span></div></div>
+        <div class="alert-stat"><span class="alert-stat-icon green">${icon("check")}</span><div><b>${closed}</b><span>已关闭 · 仅本机标记</span></div></div>`;
     }
     const filtered = state.alertFilter === "all" ? alerts : alerts.filter((a) => a.status === state.alertFilter);
     const line = $("#alert-result-line");
     if (line) line.innerHTML = `共 <b>${filtered.length}</b> 条 · 按触发时间排序`;
     const list = $("#alert-list");
-    if (list) list.innerHTML = filtered.length ? filtered.map(alertCardHTML).join("") : `<div class="empty-state">${icon("shield")}<strong>当前没有该状态的预警</strong><p>系统仍在持续监测，新的异常会第一时间出现在这里。</p></div>`;
+    if (list) list.innerHTML = filtered.length ? filtered.map(alertCardHTML).join("") : `<div class="empty-state">${icon("shield")}<strong>当前没有该状态的预警</strong><p>预警规则引擎接入后，触发的提示会显示在这里。</p></div>`;
   }
 
   function alertCardHTML(alert) {
@@ -1991,53 +1928,11 @@
         </div>
         <div class="alert-actions">
           ${alert.owner ? `<span class="alert-owner"><span class="avatar">${esc(String(alert.owner).slice(0, 1))}</span>${esc(alert.owner)} · 负责人</span>` : ""}
-          <a class="btn btn-sm btn-ghost" href="#/events/${alert.eventId}">${icon("external")}去处置</a>
+          <a class="btn btn-sm btn-ghost" href="#/events/${alert.eventId}">${icon("external")}查看事件</a>
           ${actions}
         </div>
       </div>
     </article>`;
-  }
-
-  function openAlertRules() {
-    const rules = [
-      ["排名跃升", "同一话题 24 小时内热榜排名上升 ≥ 10 位", true],
-      ["跨平台扩散", "24 小时内出现在 ≥ 3 个平台热榜，且均进入前 20", true],
-      ["首次进入前十", "话题首次进入任一平台热榜前 10 名", true],
-      ["标题重复出现", "相同标题跨信源重复出现 ≥ 5 次", false],
-      ["跨榜同步", "同一话题同时进入 ≥ 2 个平台热榜前 20", true],
-      ["排名持续下降", "连续 3 个整点排名下降 ≥ 15 位后再次回升", false],
-    ];
-    openModal({
-      title: "预警规则配置",
-      subtitle: "规则面向公开热榜信号；实际触发由后端规则引擎执行，前端只展示结果。",
-      size: "lg",
-      body: `<div class="form-row" style="margin-top:0">
-        ${rules.map(([name, desc, on], i) => `<label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);margin-bottom:8px;cursor:pointer">
-          <input type="checkbox" ${on ? "checked" : ""} style="accent-color:var(--red);margin-top:2px" data-rule="${i}">
-          <span style="flex:1"><b style="display:block;font-size:10.5px;font-weight:600">${name}</b><span style="display:block;margin-top:2px;color:var(--muted-2);font-size:8.5px;line-height:1.7">${desc}</span></span>
-          <span class="tag ${on ? "tag-positive" : "tag-neutral"}">${on ? "启用" : "停用"}</span>
-        </label>`).join("")}
-      </div>
-      <div class="modal-note">${icon("info")}规则阈值可在后端配置文件中调整；前端通过 /api/alerts 获取触发结果。</div>`,
-      onMount(modal, close) {
-        $$("[data-rule]", modal).forEach((input) => {
-          input.addEventListener("change", () => {
-            const tagEl = input.closest("label").querySelector(".tag");
-            tagEl.textContent = input.checked ? "启用" : "停用";
-            tagEl.className = `tag ${input.checked ? "tag-positive" : "tag-neutral"}`;
-          });
-        });
-        const footer = document.createElement("div");
-        footer.className = "modal-actions";
-        footer.innerHTML = `<button class="btn btn-ghost" type="button" data-close>取消</button><button class="btn btn-primary" type="button" data-save>保存规则</button>`;
-        modal.querySelector(".modal-body").appendChild(footer);
-        footer.querySelector("[data-close]").addEventListener("click", close);
-        footer.querySelector("[data-save]").addEventListener("click", () => {
-          close();
-          toast("规则已在本地展示，实际生效以后端配置为准", { title: "已保存" });
-        });
-      },
-    });
   }
 
   /* ---------------------------------------------------------
@@ -2431,7 +2326,7 @@
       </div>
     </div>
     <div class="up-track"><i data-gen-bar style="width:0%"></i></div>
-    <div class="up-progress-head" style="margin-top:8px"><span>流式进度</span><b data-gen-count>已生成 0 字 · 约 0 tokens</b></div>
+    <div class="up-progress-head" style="margin-top:8px"><span>流式进度</span><b data-gen-count>正在准备数据…</b></div>
     <div class="modal-note">${icon("info")}任务在后台生成并写入归档；若模型不可用或校验失败，会自动回退为模板汇总。最长约 10 分钟，请勿关闭页面。结果需人工复核。</div>`;
 
     const stageEl = $("[data-gen-stage]", modal);
@@ -2445,12 +2340,16 @@
       if (barEl) barEl.style.width = `${value}%`;
       if (stageEl) stageEl.textContent = data.stage || (data.status === "queued" ? "排队中" : "AI 正在生成简报");
       if (countEl) {
-        const hasChars = data.streamChars != null && data.streamChars !== "" && Number.isFinite(Number(data.streamChars));
         const hasTokens = data.streamTokens != null && data.streamTokens !== "" && Number.isFinite(Number(data.streamTokens));
-        if (hasChars || hasTokens) {
-          const chars = Math.max(0, Math.round(Number(data.streamChars) || 0));
-          const tokens = hasTokens ? Math.max(0, Math.round(Number(data.streamTokens) || 0)) : Math.round(chars / 3);
+        const hasThinking = data.streamThinkingTokens != null && data.streamThinkingTokens !== "" && Number.isFinite(Number(data.streamThinkingTokens));
+        const chars = Math.max(0, Math.round(Number(data.streamChars) || 0));
+        const tokens = hasTokens ? Math.max(0, Math.round(Number(data.streamTokens) || 0)) : Math.round(chars / 3);
+        const thinkingTokens = hasThinking ? Math.max(0, Math.round(Number(data.streamThinkingTokens) || 0)) : 0;
+        if (chars > 0) {
           countEl.textContent = `已生成 ${chars} 字 · 约 ${tokens} tokens`;
+        } else if (thinkingTokens > 0) {
+          // 模型思考阶段：还没有正文，展示后端估算的思考 tokens。
+          countEl.textContent = `模型思考中 · 约 ${thinkingTokens} tokens`;
         } else {
           countEl.textContent = "正在准备数据…";
         }
@@ -2549,7 +2448,7 @@
         <div class="flow-node">
           <span class="flow-icon insight">${icon("sparkles")}</span>
           <div><b>情感 / 立场洞察</b><span>分析完成后解锁详情页</span></div>
-          <em class="flow-status insight">${analysisCount()} / ${state.eventsCache.length}</em>
+          <em class="flow-status insight">本机完成 ${analysisCount()}</em>
         </div>
       </div>
 
@@ -2593,12 +2492,13 @@
       <section class="card import-history-card">
         <div class="card-head">
           <div>
-            <div class="eyebrow">Imported Datasets</div>
-            <h2>已导入的评论数据</h2>
+            <div class="eyebrow">Local Upload Records</div>
+            <h2>本机上传记录</h2>
           </div>
-          <span class="head-note" id="import-history-count">${analysisCount()} 个事件已解锁</span>
+          <span class="head-note" id="import-history-count">${analysisCount()} 条本机记录</span>
         </div>
         <div id="import-history">${importHistoryHTML(events)}</div>
+        <p style="margin-top:12px;color:var(--muted-2);font-size:9.5px;line-height:1.75">${icon("info")} 仅列出当前浏览器保存的上传记录；服务端已保存的评论洞察仍会在事件详情中显示，清除本机记录不会删除服务端数据。</p>
       </section>`;
 
     return {
@@ -2615,9 +2515,9 @@
             const history = $("#import-history");
             if (history) history.innerHTML = importHistoryHTML(eventsNow);
             const count = $(".flow-status.insight", view);
-            if (count) count.textContent = `${analysisCount()} / ${eventsNow.length}`;
+            if (count) count.textContent = `本机完成 ${analysisCount()}`;
             const historyCount = $("#import-history-count");
-            if (historyCount) historyCount.textContent = `${analysisCount()} 个事件已解锁`;
+            if (historyCount) historyCount.textContent = `${analysisCount()} 条本机记录`;
             bindImportHistory();
             updateImportBadge();
           },
@@ -2644,11 +2544,11 @@
           const history = $("#import-history");
           if (history) history.innerHTML = importHistoryHTML(state.eventsCache);
           const count = $(".flow-status.insight", view);
-          if (count) count.textContent = `${analysisCount()} / ${state.eventsCache.length}`;
+          if (count) count.textContent = `本机完成 ${analysisCount()}`;
           const historyCount = $("#import-history-count");
-          if (historyCount) historyCount.textContent = `${analysisCount()} 个事件已解锁`;
+          if (historyCount) historyCount.textContent = `${analysisCount()} 条本机记录`;
           bindImportHistory();
-          toast("已移除该事件的评论分析结果，详情页将重新锁定", { title: "已移除" });
+          toast("已清除本机上传记录；服务端已保存的评论洞察不受影响", { title: "已清除本机记录" });
         }
       });
     });
@@ -2661,8 +2561,8 @@
     if (!entries.length) {
       return `<div class="import-empty">
         ${icon("lock")}
-        <strong>还没有导入评论数据</strong>
-        <p>上传某个事件的 CSV 后，这里会显示文件、样本量和分析状态。</p>
+        <strong>本机暂无上传记录</strong>
+        <p>在本机上传评论 CSV 并完成分析后，这里会记录文件名、样本量和完成时间；记录仅保存于当前浏览器。</p>
       </div>`;
     }
     return `<div class="import-history-list">
@@ -2674,12 +2574,12 @@
             <span>${esc(event ? event.category : "未知事件")} · ${fmtNum(item.sampleCount || item.rowCount || 0)} 条评论</span>
           </div>
           <div class="import-history-file">${icon("file")}<span>${esc(item.fileName)}</span></div>
-          <span class="import-state">${icon("check")}已解锁</span>
+          <span class="import-state">${icon("check")}已完成</span>
           <span class="import-time">${esc(item.completedAt || "")}</span>
           <div class="import-history-actions">
             <a class="btn btn-sm btn-ghost" href="#/events/${item.eventId}">查看洞察</a>
             <button class="btn btn-sm btn-ghost" type="button" data-import-action="reupload" data-id="${item.eventId}">重新上传</button>
-            <button class="btn btn-sm btn-ghost import-remove" type="button" data-import-action="remove" data-id="${item.eventId}">移除</button>
+            <button class="btn btn-sm btn-ghost import-remove" type="button" data-import-action="remove" data-id="${item.eventId}" title="仅清除当前浏览器保存的上传记录">清除本机记录</button>
           </div>
         </div>`;
       }).join("")}
@@ -2771,20 +2671,27 @@
       streamTextEl.textContent = value;
     }
 
-    // A9 流式正文进度：仅当后端返回 streamChars / streamTokens 时显示；旧后端无字段维持原样。
+    // A9 流式进度：有正文（streamChars>0）显示「已生成 N 字 · 约 M tokens」；还没正文但有思考估算
+    // （streamThinkingTokens>0）显示「模型思考中 · 约 N tokens」；两者都无（旧后端 / 尚未开始思考）则隐藏。
     function setTokenMeta(data) {
       if (!metaEl) return;
-      const hasChars = data && data.streamChars != null && data.streamChars !== "" && Number.isFinite(Number(data.streamChars));
       const hasTokens = data && data.streamTokens != null && data.streamTokens !== "" && Number.isFinite(Number(data.streamTokens));
-      if (!hasChars && !hasTokens) {
-        metaEl.hidden = true;
-        metaEl.textContent = "";
+      const hasThinking = data && data.streamThinkingTokens != null && data.streamThinkingTokens !== "" && Number.isFinite(Number(data.streamThinkingTokens));
+      const chars = Math.max(0, Math.round(Number(data && data.streamChars) || 0));
+      const tokens = hasTokens ? Math.max(0, Math.round(Number(data.streamTokens) || 0)) : Math.round(chars / 3);
+      const thinkingTokens = hasThinking ? Math.max(0, Math.round(Number(data.streamThinkingTokens) || 0)) : 0;
+      if (chars > 0) {
+        metaEl.textContent = `已生成 ${chars} 字 · 约 ${tokens} tokens`;
+        metaEl.hidden = false;
         return;
       }
-      const chars = Math.max(0, Math.round(Number(data.streamChars) || 0));
-      const tokens = hasTokens ? Math.max(0, Math.round(Number(data.streamTokens) || 0)) : Math.round(chars / 3);
-      metaEl.textContent = `已生成 ${chars} 字 · 约 ${tokens} tokens`;
-      metaEl.hidden = false;
+      if (thinkingTokens > 0) {
+        metaEl.textContent = `模型思考中 · 约 ${thinkingTokens} tokens`;
+        metaEl.hidden = false;
+        return;
+      }
+      metaEl.hidden = true;
+      metaEl.textContent = "";
     }
 
     function resetResult() {
@@ -2899,7 +2806,7 @@
       preview.innerHTML = `<div class="up-preview-head"><span>字段预览</span><span>前 ${currentData.length} 条</span></div>
         <div class="up-preview-table">
           <div class="up-preview-row up-preview-head-row"><span>用户</span><span>平台</span><span>时间</span><span>评论内容</span></div>
-          ${currentData.map((row) => `<div class="up-preview-row"><span>${esc(row.user || "—")}</span><span>${esc(row.platform || "—")}</span><span>${esc(row.time || "—")}</span><span title="${esc(row.text)}">${esc(row.text)}</span></div>`).join("")}
+          ${currentData.map((row) => `<div class="up-preview-row"><span>${esc(row.user ? maskUser(row.user) : "—")}</span><span>${esc(row.platform || "—")}</span><span>${esc(row.time || "—")}</span><span title="${esc(row.text)}">${esc(row.text)}</span></div>`).join("")}
         </div>`;
       $("[data-up-remove]", fileBox).addEventListener("click", (event) => {
         event.stopPropagation();
@@ -2977,7 +2884,7 @@
         const insightBlock =
           insight && (insightSummary || insightKeywords.length || insightFindings.length)
             ? `<div class="up-insight">
-                <div class="up-insight-head"><span>${icon("sparkles")}AI 观点摘要</span>${insightSource === "rules" ? `<span class="tag tag-neutral">规则版</span>` : ""}</div>
+                <div class="up-insight-head"><span>${icon("sparkles")}${insightSource === "rules" ? "规则版观点摘要" : "AI 观点摘要"}</span></div>
                 ${insightSummary ? `<p>${esc(insightSummary)}</p>` : ""}
                 ${insightFindings.length ? `<div style="margin-top:8px">
                   <b style="display:block;color:var(--ink);font-size:9.5px">关键发现</b>
@@ -3071,9 +2978,9 @@
               const history = $("#import-history");
               history.innerHTML = importHistoryHTML(state.eventsCache);
               const count = $(".flow-status.insight", view);
-              if (count) count.textContent = `${analysisCount()} / ${state.eventsCache.length}`;
+              if (count) count.textContent = `本机完成 ${analysisCount()}`;
               const historyCount = $("#import-history-count");
-              if (historyCount) historyCount.textContent = `${analysisCount()} 个事件已解锁`;
+              if (historyCount) historyCount.textContent = `${analysisCount()} 条本机记录`;
               bindImportHistory();
             }
             if (location.hash === `#/events/${meta.eventId}`) router();
@@ -3155,8 +3062,8 @@
   function downloadCommentTemplate() {
     const rows = [
       ["user", "platform", "time", "text", "likes"],
-      ["@示例用户", "微博", "2026-12-06 14:00", "这是一条示例评论，导入前请删除", "12"],
-      ["@另一位用户", "小红书", "2026-12-06 14:05", "可以包含逗号，也可以包含引号", "3"],
+      ["示例用户A", "微博", "YYYY-MM-DD HH:mm", "这是一条示例评论，导入前请删除", "12"],
+      ["示例用户B", "小红书", "YYYY-MM-DD HH:mm", "可以包含逗号，也可以包含引号", "3"],
     ];
     const csv = "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
     downloadText("观澜-评论导入模板.csv", csv, "text/csv;charset=utf-8");
@@ -3217,17 +3124,17 @@
             </div>
           </article>`).join("")}
         </div>`
-      : emptyBlock("暂无能力数据", "分析能力将在评论样本接入后提供。");
+      : emptyBlock("暂无能力数据", "后端尚未返回分析能力说明。");
 
     const html = `
       <section class="page-head">
         <div>
           <div class="eyebrow">Data &amp; Sources</div>
           <h1>数据与信源</h1>
-          <p>热搜榜单由后端调用公开 API 自动同步；评论明细需人工上传 CSV 后分析。前端呈现结果，后端负责采集、清洗与预警触发。</p>
+          <p>热搜榜单由后端调用公开 API 自动同步；评论明细需人工上传 CSV 后分析。前端呈现结果，后端负责采集、清洗与分析。</p>
         </div>
         <div class="page-head-actions">
-          <button class="btn btn-ghost" type="button" data-action="refresh-sources">${icon("refresh")}同步数据</button>
+          <button class="btn btn-ghost" type="button" data-action="refresh-sources">${icon("refresh")}刷新信源状态</button>
         </div>
       </section>
 
@@ -3262,7 +3169,7 @@
             <div class="eyebrow">Analysis Capabilities</div>
             <h2>分析能力矩阵</h2>
           </div>
-          <span class="head-note">评论样本分析接入后生效</span>
+          <span class="head-note">当前分析能力与口径</span>
         </div>
         ${modelsBody}
       </section>
@@ -3277,15 +3184,15 @@
         if (!btn) return;
         btn.addEventListener("click", async () => {
           btn.disabled = true;
-          btn.innerHTML = `${icon("refresh")}同步中…`;
+          btn.innerHTML = `${icon("refresh")}刷新中…`;
           try {
             await API.sources();
-            toast(`已重新同步${sources.length ? ` ${sources.length} 个信源` : "信源状态"}`, { title: "同步完成" });
+            toast("信源状态已刷新", { title: "刷新完成" });
             router();
           } catch (error) {
-            toast(error.message || "信源同步失败", { type: "error", title: "同步失败" });
+            toast(error.message || "信源状态刷新失败", { type: "error", title: "刷新失败" });
             btn.disabled = false;
-            btn.innerHTML = `${icon("refresh")}同步数据`;
+            btn.innerHTML = `${icon("refresh")}刷新信源状态`;
           }
         });
       },
@@ -3298,36 +3205,46 @@
 
   function openAboutModal() {
     const team = CFG.TEAM || {};
-    const contact = team.contactEmail || "（未配置联系邮箱）";
+    const teamValue = (key) => (typeof team[key] === "string" ? team[key].trim() : "");
+    const version = typeof CFG.APP_VERSION === "string" ? CFG.APP_VERSION.trim() : "";
+    const contact = teamValue("contactEmail");
+    const infoFields = [
+      ["项目方向", "公开数据 + AI 分析"],
+      ["小组", teamValue("name")],
+      ["小组成员", teamValue("members")],
+      ["学院", teamValue("school")],
+      ["专业", teamValue("major")],
+      ["课程", teamValue("course")],
+      ["指导教师", teamValue("teacher")],
+    ].filter(([, value]) => value);
+    if (version) infoFields.push(["版本", `v${version}`]);
+    const dataNote = contact
+      ? `舆情简报与事件简报支持 Markdown 下载；暂无自助删除或纠错入口，如需纠错请联系 <code>${esc(contact)}</code>。`
+      : "舆情简报与事件简报支持 Markdown 下载；暂无自助删除或纠错入口。";
     openModal({
       hideHead: true,
       size: "lg",
       ariaLabel: "关于观澜",
       body: `<div class="about-hero">
         <span class="brand-seal">观</span>
-        <div><h2>观澜 GUANLAN</h2><p>面向新闻热点分析的前端平台</p></div>
+        <div><h2>观澜 GUANLAN</h2><p>面向人文学院新闻热点分析的平台</p></div>
       </div>
       <div class="about-grid">
-        <div><span>项目方向</span><b>公开数据 + AI 分析</b></div>
-        <div><span>小组构成</span><b>${esc(team.members || "2 人小组")}</b></div>
-        <div><span>所属学院</span><b>${esc(team.college || "人工智能专业")}</b></div>
-        <div><span>课程 / 版本</span><b>${esc(team.course || "AI+专业大作业")} · v${esc(CFG.APP_VERSION || "1.0")}</b></div>
+        ${infoFields.map(([label, value]) => `<div><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join("")}
       </div>
-      <p class="about-desc">观澜把公开热榜整理成可追踪的事件列表与可复核的简报，帮助研究者观察议题出现、扩散与回落。系统只呈现拿得到的数据：拿不到的内容显示为空态，不做推断性补全。</p>
+      <p class="about-desc">观澜是面向人文学院新闻热点分析的平台，把公开热榜整理成可追踪的事件列表与可复核的简报，帮助研究者观察议题出现、扩散与回落。系统只呈现拿得到的数据：拿不到的内容显示为空态，不做推断性补全。</p>
       <div class="about-project-list">
         <b>关于数据</b>
         <ul>
           <li>事件数据来自公开热榜 API，包含标题、链接、平台、排名与抓取时间。</li>
-          <li>情感比例基于热榜标题估计；评论、立场与观点分析需人工上传评论样本后接入。</li>
-          <li>首页「真实公开案例」数字来自公开报道，卡片可跳转原始来源。</li>
-          <li>数据导出与删除：可导出当前监测清单；如需删除或纠错，请联系 <code>${esc(contact)}</code>。</li>
+          <li>情感比例基于热榜标题估计；评论洞察、立场与观点分析需上传评论样本后生成。</li>
+          <li>${dataNote}</li>
           <li>接口失败时页面显示空态或错误提示，不会混入示例内容。</li>
         </ul>
       </div>
       <div class="about-tech">
         <span>HTML5</span><span>CSS3</span><span>Vanilla JS</span><span>SVG Charts</span><span>Hash Router</span><span>JSON API</span><span>CSV Upload</span>
       </div>
-      <p class="about-desc" style="font-size:10px;color:var(--muted-2);margin-top:12px">${esc(team.college || "人工智能专业")} · ${esc(team.course || "AI+专业大作业")}小组作业。平台名称、团队信息与接口地址可在配置文件中修改。</p>
       <div class="modal-actions"><button class="btn btn-primary" type="button" data-ok>知道了</button></div>`,
       onMount(modal, close) {
         $("[data-ok]", modal).addEventListener("click", close);
@@ -3378,7 +3295,7 @@
       title: "事件简报",
       subtitle: event.title,
       size: "lg",
-      body: `<div class="report-highlight" style="margin-top:0"><b>${ai && ai.headline ? `AI 研判${ai.source === "rules" ? "（规则版）" : ""}：` : "数据说明："}</b>${esc(ai && ai.headline ? ai.headline : "本简报仅汇总公开热榜中可获取的事件信息，情感与立场分析待评论样本接入。")}</div>
+      body: `<div class="report-highlight" style="margin-top:0"><b>${ai && ai.headline ? `AI 研判${ai.source === "rules" ? "（规则版）" : ""}：` : "数据说明："}</b>${esc(ai && ai.headline ? ai.headline : "本简报仅汇总公开热榜中可获取的事件信息；上传评论样本后可查看评论洞察与立场分析。")}</div>
         ${meta.length ? `<p style="margin-top:12px;color:var(--muted);font-size:10px;line-height:1.9">${esc(meta.join(" · "))}</p>` : ""}
         <p style="margin-top:12px;color:var(--muted);font-size:10.5px;line-height:1.95">${esc(event.summary || "暂无摘要。")}</p>
         ${suggestions.length ? `<div class="about-project-list" style="border-left-color:var(--teal);background:rgba(227,239,235,.35)">

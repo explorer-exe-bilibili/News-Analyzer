@@ -475,7 +475,8 @@ nlohmann::json reportAnalyst::reportFields(const nlohmann::json& document,const 
 }
 
 bool reportAnalyst::analyze(const nlohmann::json& data,nlohmann::json& out,std::string& error,long long* latencyMs,
-                             const std::function<void(long long)>& onContentProgress) const{
+                             const std::function<void(long long)>& onContentProgress,
+                             const std::function<void(long long)>& onReasoningProgress) const{
     error.clear();
     if(latencyMs!=nullptr){ *latencyMs=0; }
     if(!enabled()){ error="AI 简报未启用"; return false; }
@@ -488,9 +489,11 @@ bool reportAnalyst::analyze(const nlohmann::json& data,nlohmann::json& out,std::
     messages.push_back(nlohmann::json{{"role","system"},{"content",systemPrompt()}});
     messages.push_back(nlohmann::json{{"role","user"},{"content",data.dump()}});
     const auto started=std::chrono::steady_clock::now();
-    // 流式等待完整回复：onDelta 只计 delta.content 字符数；retryOverride=1（失败最多再试一次）；默认 AIModel。
-    // 已收到部分正文后流中断重试时，aiClient 先调 reset，本函数把正文计数归零后重新累计。
+    // 流式等待完整回复：onDelta 只计 delta.content 字符数，onReasoning 只计思考文本字符数；
+    // retryOverride=1（失败最多再试一次）；默认 AIModel。
+    // 已收到部分正文/思考后流中断重试时，aiClient 先调 reset，本函数把两个计数归零后重新累计。
     long long contentChars=0;
+    long long reasoningChars=0;
     const chatResult result=aiClient::getInstance().chatStream(
         messages,
         [&](const std::string& delta){
@@ -500,25 +503,34 @@ bool reportAnalyst::analyze(const nlohmann::json& data,nlohmann::json& out,std::
         maxTokens,0.3,
         [&](){
             contentChars=0;
+            reasoningChars=0;
             if(onContentProgress){ onContentProgress(0); }
+            if(onReasoningProgress){ onReasoningProgress(0); }
         },
-        timeoutSec,1,chatOptions());
+        timeoutSec,1,chatOptions(),
+        [&](const std::string& delta){
+            reasoningChars+=countUtf8Chars(delta);
+            if(onReasoningProgress){ onReasoningProgress(reasoningChars); }
+        });
     const long long elapsedMs=static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now()-started).count());
     if(latencyMs!=nullptr){ *latencyMs=elapsedMs; }
     if(!result.ok){
         error=result.error.empty()?"模型调用失败":result.error;
-        spdlog::warn("AI 简报模型调用失败（模型 {}，耗时 {} ms）：{}",model,elapsedMs,error);
+        spdlog::warn("AI 简报模型调用失败（模型 {}，耗时 {} ms，usage reasoning_tokens={} completion_tokens={} prompt_tokens={}，正文 {} 字，思考 {} 字）：{}",
+                     model,elapsedMs,result.reasoningTokens,result.completionTokens,result.promptTokens,contentChars,reasoningChars,error);
         return false;
     }
     nlohmann::json document;
     if(!parseAndValidate(result.content,data,document,error)){
         if(result.truncated){ error+="（模型输出被截断）"; }
-        spdlog::warn("AI 简报模型输出校验失败（模型 {}，耗时 {} ms）：{}",model,elapsedMs,error);
+        spdlog::warn("AI 简报模型输出校验失败（模型 {}，耗时 {} ms，usage reasoning_tokens={} completion_tokens={} prompt_tokens={}，正文 {} 字，思考 {} 字）：{}",
+                     model,elapsedMs,result.reasoningTokens,result.completionTokens,result.promptTokens,contentChars,reasoningChars,error);
         return false;
     }
     out=std::move(document);
-    spdlog::info("AI 简报模型调用成功：模型 {}，耗时 {} ms，sections {} 节",model,elapsedMs,out["sections"].size());
+    spdlog::info("AI 简报模型调用成功：模型 {}，耗时 {} ms，sections {} 节，usage reasoning_tokens={} completion_tokens={} prompt_tokens={}，正文 {} 字，思考 {} 字",
+                 model,elapsedMs,out["sections"].size(),result.reasoningTokens,result.completionTokens,result.promptTokens,contentChars,reasoningChars);
     return true;
 }
 

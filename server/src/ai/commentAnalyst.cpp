@@ -186,6 +186,10 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
     int positive=0,neutral=0,negative=0;
     // 仅统计 chatStream 的 delta.content（非思考正文）；跨批累加，重试时回到本次 attempt 前。
     long long contentChars=0;
+    // usage 合计：仅用于校准日志（subq 的实时思考文本加密，实际 reasoning_tokens 只能从 usage 得到）。
+    long long totalPromptTokens=0;
+    long long totalCompletionTokens=0;
+    long long totalReasoningTokens=0;
 
     for(int start=0;start<total;start+=batchSize){
         const int end=std::min(total,start+batchSize);
@@ -227,6 +231,11 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
                     if(onReset){ onReset(); }
                 },thisTimeout,0,options);
             if(result.ok){
+                totalPromptTokens+=result.promptTokens;
+                totalCompletionTokens+=result.completionTokens;
+                totalReasoningTokens+=result.reasoningTokens;
+                spdlog::info("评论 AI 第 {} 批模型返回：模型 {}，耗时 {} ms，usage reasoning_tokens={} completion_tokens={} prompt_tokens={}，正文累计 {} 字",
+                             start/batchSize+1,out.model,result.latencyMs,result.reasoningTokens,result.completionTokens,result.promptTokens,contentChars);
                 nlohmann::json parsed;
                 if(extractJson(result.content,parsed) && parsed.is_object() &&
                    parsed.contains("labels") && parsed["labels"].is_array()){
@@ -239,8 +248,8 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
             else{
                 chunkError=result.error;
             }
-            spdlog::warn("评论 AI 第 {} 批第 {}/{} 次失败: {}（评论 {}~{}）",
-                         start/batchSize+1,attempt,retry+1,chunkError,start,end-1);
+            spdlog::warn("评论 AI 第 {} 批第 {}/{} 次失败: {}（评论 {}~{}；usage reasoning_tokens={} completion_tokens={} prompt_tokens={}）",
+                         start/batchSize+1,attempt,retry+1,chunkError,start,end-1,result.reasoningTokens,result.completionTokens,result.promptTokens);
             if(attempt<=retry){
                 contentChars=attemptStartChars;
                 if(onContentProgress){ onContentProgress(contentChars); }
@@ -249,7 +258,13 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
                 sleepRetry(attempt);
             }
         }
-        if(!chunkOk){ out.ok=false; out.error=chunkError; out.source="rules"; return out; }
+        if(!chunkOk){
+            out.ok=false; out.error=chunkError; out.source="rules";
+            spdlog::warn("评论 AI 分析结束（失败）：模型 {}，已累计 usage reasoning_tokens={} completion_tokens={} prompt_tokens={}，正文 {} 字，耗时 {} ms",
+                         out.model,totalReasoningTokens,totalCompletionTokens,totalPromptTokens,contentChars,
+                         static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-started).count()));
+            return out;
+        }
 
         if(summary.empty()){
             const auto found=document.find("summary");
@@ -325,6 +340,9 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
     out.insight=nlohmann::json{{"summary",summary},{"keywords",allKeywords},{"keyFindings",allFindings},
                                {"positive",positivePct},{"neutral",neutralPct},{"negative",negativePct},
                                {"source","model"}};
+    spdlog::info("评论 AI 分析完成：模型 {}，{} 条评论，耗时 {} ms，usage reasoning_tokens={} completion_tokens={} prompt_tokens={}，正文 {} 字",
+                 out.model,total,static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-started).count()),
+                 totalReasoningTokens,totalCompletionTokens,totalPromptTokens,contentChars);
     return out;
 }
 

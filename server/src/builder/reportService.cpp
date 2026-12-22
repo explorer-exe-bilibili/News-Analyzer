@@ -188,7 +188,8 @@ nlohmann::json reportService::list() const{
 
 ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::json& out,std::string& error,
                                       const std::function<void(int,const std::string&)>& onProgress,
-                                      const std::function<void(long long)>& onContentProgress){
+                                      const std::function<void(long long)>& onContentProgress,
+                                      const std::function<void(long long)>& onReasoningProgress){
     std::string range;
     if(!parseRange(request,range,error)){ return ReturnStatus::error; }
     auto notify=[&](int value,const std::string& label){ if(onProgress){ onProgress(value,label); } };
@@ -267,7 +268,7 @@ ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::jso
             nlohmann::json document;
             std::string aiError;
             long long aiLatencyMs=0;
-            if(ai::reportAnalyst::getInstance().analyze(data,document,aiError,&aiLatencyMs,onContentProgress)){
+            if(ai::reportAnalyst::getInstance().analyze(data,document,aiError,&aiLatencyMs,onContentProgress,onReasoningProgress)){
                 aiFields=ai::reportAnalyst::reportFields(document,ai::aiClient::getInstance().model());
                 aiGenerated=true;
                 spdlog::info("AI 舆情简报生成成功：来源 model，模型 {}，耗时 {} ms，TopEvents {} 个，评论事件 {} 个",
@@ -361,27 +362,38 @@ ReturnStatus reportService::startGenerate(const nlohmann::json& request,std::str
             };
             int expectedChars=configInt("AIReportExpectedChars",3000);
             if(expectedChars<=0){ expectedChars=3000; }
-            auto onContentProgress=[this,jobId,expectedChars](long long chars){
-                if(chars<0){ chars=0; }
+            int expectedThinkingTokens=configInt("AIReportExpectedThinkingTokens",3000);
+            if(expectedThinkingTokens<=0){ expectedThinkingTokens=3000; }
+            // 进度分母 = 期望思考 tokens + 期望正文 tokens（AIReportExpectedChars/3）；与 max_tokens 无关。
+            const double expectedTotalTokens=static_cast<double>(expectedThinkingTokens)+static_cast<double>(expectedChars)/3.0;
+            // 正文 / 思考回调共用：只更新对应计数，再按「思考 + 正文」合计重算进度。
+            auto updateStreamProgress=[this,jobId,expectedTotalTokens](bool thinking,long long value){
+                if(value<0){ value=0; }
                 std::lock_guard<std::mutex> lock(jobsMtx);
                 const auto found=jobs.find(jobId);
                 if(found==jobs.end()){ return; }
                 jobState& job=found->second;
                 if(job.status=="done" || job.status=="failed"){ return; }
-                job.streamChars=chars;
-                job.streamTokens=(chars+1)/3;
-                const double ratio=std::min(1.0,static_cast<double>(chars)/static_cast<double>(expectedChars));
+                if(thinking){ job.streamThinkingChars=value; }
+                else{ job.streamChars=value; }
+                job.streamTokens=(job.streamChars+1)/3;
+                job.streamThinkingTokens=(job.streamThinkingChars+1)/3;
+                const double thinkingTokens=static_cast<double>(job.streamThinkingTokens);
+                const double contentTokens=static_cast<double>(job.streamChars)/3.0;
+                const double ratio=expectedTotalTokens>0?std::min(1.0,(thinkingTokens+contentTokens)/expectedTotalTokens):1.0;
                 const int computed=8+static_cast<int>(87.0*ratio);
-                // 流中断重试时 streamChars 归零再累计；进度不回退，仍随公式平滑增长直到 95。
+                // 流中断重试时计数归零再累计；进度不回退，仍随公式平滑增长直到 95。
                 job.progress=std::max(job.progress,std::min(95,computed));
                 job.status="analyzing";
                 job.stage="AI 正在生成简报";
             };
+            auto onContentProgress=[&](long long chars){ updateStreamProgress(false,chars); };
+            auto onReasoningProgress=[&](long long chars){ updateStreamProgress(true,chars); };
             nlohmann::json report;
             std::string genError;
             ReturnStatus status=ReturnStatus::error;
             try{
-                status=generate(request,report,genError,notify,onContentProgress);
+                status=generate(request,report,genError,notify,onContentProgress,onReasoningProgress);
             }
             catch(const std::exception& exception){
                 status=ReturnStatus::error;
@@ -391,6 +403,8 @@ ReturnStatus reportService::startGenerate(const nlohmann::json& request,std::str
                 status=ReturnStatus::error;
                 genError="简报生成异常";
             }
+            long long finalChars=0;
+            long long finalThinkingTokens=0;
             {
                 std::lock_guard<std::mutex> lock(jobsMtx);
                 const auto found=jobs.find(jobId);
@@ -402,6 +416,8 @@ ReturnStatus reportService::startGenerate(const nlohmann::json& request,std::str
                     job.stage="生成完成";
                     job.report=std::move(report);
                     job.message.clear();
+                    finalChars=job.streamChars;
+                    finalThinkingTokens=job.streamThinkingTokens;
                 }
                 else{
                     job.status="failed";
@@ -410,7 +426,8 @@ ReturnStatus reportService::startGenerate(const nlohmann::json& request,std::str
                 }
             }
             if(status==ReturnStatus::ok){
-                spdlog::info("简报异步任务完成: {}",jobId);
+                // 流式估算值与 reportAnalyst 日志里的真实 usage 一起用于后续校准。
+                spdlog::info("简报异步任务完成: {}（streamChars={}，streamThinkingTokens={}）",jobId,finalChars,finalThinkingTokens);
             }
             else{
                 spdlog::warn("简报异步任务失败: {}（{}）",jobId,genError);
@@ -448,6 +465,8 @@ ReturnStatus reportService::getJob(const std::string& jobId,nlohmann::json& out)
     result["stage"]=job.stage;
     result["streamChars"]=job.streamChars;
     result["streamTokens"]=job.streamTokens;
+    result["streamThinkingChars"]=job.streamThinkingChars;
+    result["streamThinkingTokens"]=job.streamThinkingTokens;
     if(job.status=="done"){ result["report"]=job.report; }
     if(job.status=="failed"){ result["message"]=job.message.empty()?"简报生成失败":job.message; }
     out=std::move(result);

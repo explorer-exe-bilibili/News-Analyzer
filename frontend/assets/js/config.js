@@ -5,15 +5,17 @@
 window.GUANLAN_CONFIG = {
   API_BASE: "",
   TIMEOUT: 8000,
-  APP_VERSION: "1.3.0",
+  APP_VERSION: "1.4.0",
 
-  /* 请替换为你们小组的真实信息，会显示在「关于观澜」中 */
+  /* 团队信息：在「关于观澜」中展示；留空的可选字段不会显示。 */
   TEAM: {
-    college: "人工智能专业",
-    members: "2 人小组 · 前端 / 后端",
-    course: "AI+专业大作业",
-    teacher: "任课教师",
-    contactEmail: "guanlan.project@example.com",
+    name: "观澜",
+    members: "2 人：夏永韬（后端）、张皓翔（前端）",
+    school: "东华大学信息智能与科学学院",
+    major: "人工智能专业",
+    course: "专业导论",
+    teacher: "宋晖",
+    contactEmail: "guanlan@1class.top",
   },
 
   ENDPOINTS: {

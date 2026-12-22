@@ -25,6 +25,7 @@ namespace ai{
  *         AICommentTimeoutSec（默认 600，单次请求超时秒数）
  *         AICommentBudgetSec（默认 3600，整次分析总预算秒数）
  *         AICommentMaxTokens（默认 120000，单次回复上限；4K 会截断 labels）
+ * 每次模型返回后打印 usage（prompt/completion/reasoning_tokens）并在 analyze 结束时打印合计，供校准思考估算。
  */
 struct commentAnalysis{
     bool ok = false;

@@ -19,12 +19,16 @@ namespace builder{
  *   （focus/style 可省略；range 缺省 24h）。成功 HTTP 202 { "ok": true, "jobId": "rjob_YYYYMMDD_NNN" }；
  *   参数非法 400 { "message": "..." }。生成在后台线程执行，立即返回。
  * GET  /api/reports/jobs/{jobId}      200 { jobId, range, status: queued|analyzing|done|failed, progress: 0..100,
- *   stage, streamChars, streamTokens, report? (done), message? (failed) }；不存在 404 { "message": "任务不存在" }。
+ *   stage, streamChars, streamTokens, streamThinkingChars, streamThinkingTokens, report? (done), message? (failed) }；
+ *   不存在 404 { "message": "任务不存在" }。
  *
  * 后台 job 进度：收到任务 0「排队中」→ 取数/构建输入约 8 → 调模型期间 stage「AI 正在生成简报」，
  * streamChars=已收 delta.content 字符数（UTF-8 码点，仅非思考正文），streamTokens=round(streamChars/3)，
- * progress=min(95, 8 + 87*min(1, streamChars/AIReportExpectedChars))（期望值默认 3000，不用 max_tokens 当分母）
- * → 校验/存档 → done 100。AI 未启用、超时、解析/校验失败仍 done 并回退模板（source=rules）；仅取数失败等
+ * streamThinkingChars=已收思考文本（delta.reasoning_content / reasoning）字符数，streamThinkingTokens=round(streamThinkingChars/3)；
+ * progress=min(95, 8 + 87*min(1, (thinkingTokens + contentTokens)/(AIReportExpectedThinkingTokens + AIReportExpectedChars/3)))
+ * （思考期望默认 3000 tokens，正文期望默认 3000 字符 = 1000 tokens；不用 max_tokens 当分母）。
+ * 重试时计数归零重新累计，progress 用 max 保持单调。→ 校验/存档 → done 100。
+ * AI 未启用、超时、解析/校验失败仍 done 并回退模板（source=rules）；仅取数失败等
  * 无法归档时 job 为 failed（message 给出原因）。
  *
  * Report 字段（契约 4.6）：id / title / period / status / date / dateShort / weekday / issue / range，
@@ -50,10 +54,12 @@ public:
      * @brief 旧同步接口：生成一份简报、归档并落盘（内部/测试保留）。成功时 out 为完整 report 对象。
      * @param onProgress 可选：阶段进度回调 (progress 0..100, stage)；在调用线程同步执行。
      * @param onContentProgress 可选：AI 流式正文累计字符数回调（重试清空时回调 0）。
+     * @param onReasoningProgress 可选：AI 流式思考文本累计字符数回调（重试清空时回调 0）。
      */
     ReturnStatus generate(const nlohmann::json& request,nlohmann::json& out,std::string& error,
                           const std::function<void(int,const std::string&)>& onProgress=nullptr,
-                          const std::function<void(long long)>& onContentProgress=nullptr);
+                          const std::function<void(long long)>& onContentProgress=nullptr,
+                          const std::function<void(long long)>& onReasoningProgress=nullptr);
 
     /** @brief 异步生成：校验 range 后建 job 并立即返回 jobId；后台线程负责生成/归档/回退。 */
     ReturnStatus startGenerate(const nlohmann::json& request,std::string& jobId,std::string& error);
@@ -70,6 +76,8 @@ private:
         std::string stage;
         long long streamChars = 0;
         long long streamTokens = 0;
+        long long streamThinkingChars = 0;
+        long long streamThinkingTokens = 0;
         nlohmann::json report = nlohmann::json::object();
         std::string message;
     };
