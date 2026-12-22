@@ -6,6 +6,8 @@
 #include<filesystem>
 #include<fstream>
 #include<string>
+#include<thread>
+#include<utility>
 #include<vector>
 
 #include<spdlog/spdlog.h>
@@ -16,6 +18,7 @@
 #include "builder/keywordsBuilder.h"
 #include "builder/overviewBuilder.h"
 #include "core/base.h"
+#include "core/config.h"
 
 namespace builder{
 namespace{
@@ -48,6 +51,47 @@ std::string weekdayName(int weekday){
 
 std::string reportsPath(){
     return (std::filesystem::path(core::dataPath)/"reports.json").string();
+}
+
+int configInt(const std::string& key,int fallback){
+    const std::string text=core::Config::getInstance().get(key).toString();
+    if(text.empty()){ return fallback; }
+    try{ return std::stoi(text); }
+    catch(...){ return fallback; }
+}
+
+std::string paddedNumber(int value,int width){
+    char buffer[24]={};
+    std::snprintf(buffer,sizeof(buffer),"%0*d",width,value);
+    return std::string(buffer);
+}
+
+/** @brief 当前本地日期 YYYYMMDD（用于异步任务号 rjob_YYYYMMDD_NNN）。 */
+std::string compactDay(){
+    const std::time_t now=std::time(nullptr);
+    std::tm tm{};
+#ifdef _WIN32
+    localtime_s(&tm,&now);
+#else
+    localtime_r(&now,&tm);
+#endif
+    char buffer[24]={};
+    std::snprintf(buffer,sizeof(buffer),"%04d%02d%02d",tm.tm_year+1900,tm.tm_mon+1,tm.tm_mday);
+    return std::string(buffer);
+}
+
+/** @brief 解析并校验 range（缺省 24h）；行为与旧同步 generate 入口一致。 */
+bool parseRange(const nlohmann::json& request,std::string& range,std::string& error){
+    range="24h";
+    if(request.is_object() && request.contains("range")){
+        if(!request["range"].is_string()){ error="range 必须是字符串（24h / 7d / 30d）"; return false; }
+        range=request["range"].get<std::string>();
+    }
+    if(range!="24h" && range!="7d" && range!="30d"){
+        error="range 只支持 24h / 7d / 30d";
+        return false;
+    }
+    return true;
 }
 
 std::string titleFor(const std::string& range){
@@ -142,16 +186,13 @@ nlohmann::json reportService::list() const{
     return items;
 }
 
-ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::json& out,std::string& error){
-    std::string range="24h";
-    if(request.is_object() && request.contains("range")){
-        if(!request["range"].is_string()){ error="range 必须是字符串（24h / 7d / 30d）"; return ReturnStatus::error; }
-        range=request["range"].get<std::string>();
-    }
-    if(range!="24h" && range!="7d" && range!="30d"){
-        error="range 只支持 24h / 7d / 30d";
-        return ReturnStatus::error;
-    }
+ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::json& out,std::string& error,
+                                      const std::function<void(int,const std::string&)>& onProgress,
+                                      const std::function<void(long long)>& onContentProgress){
+    std::string range;
+    if(!parseRange(request,range,error)){ return ReturnStatus::error; }
+    auto notify=[&](int value,const std::string& label){ if(onProgress){ onProgress(value,label); } };
+    notify(3,"准备数据");
 
     nlohmann::json overview;
     nlohmann::json events;
@@ -165,6 +206,7 @@ ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::jso
         error=std::string("取数失败: ")+exception.what();
         return ReturnStatus::error;
     }
+    notify(8,"准备数据");
 
     const std::time_t now=std::time(nullptr);
     std::tm tm{};
@@ -218,12 +260,14 @@ ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::jso
     bool aiGenerated=false;
     if(ai::reportAnalyst::getInstance().enabled()){
         try{
+            notify(8,"构建输入");
             const nlohmann::json data=ai::reportAnalyst::getInstance().buildData(range,titleFor(range),periodFor(range),
                 generatedAt,overview,events,keywords);
+            notify(8,"AI 正在生成简报");
             nlohmann::json document;
             std::string aiError;
             long long aiLatencyMs=0;
-            if(ai::reportAnalyst::getInstance().analyze(data,document,aiError,&aiLatencyMs)){
+            if(ai::reportAnalyst::getInstance().analyze(data,document,aiError,&aiLatencyMs,onContentProgress)){
                 aiFields=ai::reportAnalyst::reportFields(document,ai::aiClient::getInstance().model());
                 aiGenerated=true;
                 spdlog::info("AI 舆情简报生成成功：来源 model，模型 {}，耗时 {} ms，TopEvents {} 个，评论事件 {} 个",
@@ -239,8 +283,10 @@ ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::jso
         }
     }
     else{
+        notify(8,"生成模板汇总");
         spdlog::info("AI 舆情简报未启用（AIReportEnabled=false 或 AI 未配置），使用模板汇总");
     }
+    notify(96,"校验与归档");
 
     nlohmann::json report;
     {
@@ -278,11 +324,138 @@ ReturnStatus reportService::generate(const nlohmann::json& request,nlohmann::jso
         out=report;
     }
     save();
+    notify(100,"生成完成");
     spdlog::info("简报已生成并归档：{} {}（{}，来源 {}）",report.value("id",std::string()),titleFor(range),range,report.value("source",std::string()));
     return ReturnStatus::ok;
 }
 
+ReturnStatus reportService::startGenerate(const nlohmann::json& request,std::string& jobId,std::string& error){
+    std::string range;
+    if(!parseRange(request,range,error)){ return ReturnStatus::error; }
+    jobId.clear();
+    {
+        std::lock_guard<std::mutex> lock(jobsMtx);
+        const std::string day=compactDay();
+        if(day!=jobDate){ jobDate=day; jobSequence=0; }
+        ++jobSequence;
+        jobId="rjob_"+day+"_"+paddedNumber(jobSequence,3);
+        jobState job;
+        job.jobId=jobId;
+        job.range=range;
+        job.status="queued";
+        job.progress=0;
+        job.stage="排队中";
+        jobs[jobId]=std::move(job);
+    }
+    try{
+        std::thread([this,jobId,request](){
+            auto notify=[this,jobId](int progress,const std::string& stage){
+                std::lock_guard<std::mutex> lock(jobsMtx);
+                const auto found=jobs.find(jobId);
+                if(found==jobs.end()){ return; }
+                jobState& job=found->second;
+                if(job.status=="done" || job.status=="failed"){ return; }
+                job.status="analyzing";
+                job.progress=std::max(0,std::min(100,progress));
+                job.stage=stage;
+            };
+            int expectedChars=configInt("AIReportExpectedChars",3000);
+            if(expectedChars<=0){ expectedChars=3000; }
+            auto onContentProgress=[this,jobId,expectedChars](long long chars){
+                if(chars<0){ chars=0; }
+                std::lock_guard<std::mutex> lock(jobsMtx);
+                const auto found=jobs.find(jobId);
+                if(found==jobs.end()){ return; }
+                jobState& job=found->second;
+                if(job.status=="done" || job.status=="failed"){ return; }
+                job.streamChars=chars;
+                job.streamTokens=(chars+1)/3;
+                const double ratio=std::min(1.0,static_cast<double>(chars)/static_cast<double>(expectedChars));
+                const int computed=8+static_cast<int>(87.0*ratio);
+                // 流中断重试时 streamChars 归零再累计；进度不回退，仍随公式平滑增长直到 95。
+                job.progress=std::max(job.progress,std::min(95,computed));
+                job.status="analyzing";
+                job.stage="AI 正在生成简报";
+            };
+            nlohmann::json report;
+            std::string genError;
+            ReturnStatus status=ReturnStatus::error;
+            try{
+                status=generate(request,report,genError,notify,onContentProgress);
+            }
+            catch(const std::exception& exception){
+                status=ReturnStatus::error;
+                genError=std::string("简报生成异常: ")+exception.what();
+            }
+            catch(...){
+                status=ReturnStatus::error;
+                genError="简报生成异常";
+            }
+            {
+                std::lock_guard<std::mutex> lock(jobsMtx);
+                const auto found=jobs.find(jobId);
+                if(found==jobs.end()){ return; }
+                jobState& job=found->second;
+                if(status==ReturnStatus::ok){
+                    job.status="done";
+                    job.progress=100;
+                    job.stage="生成完成";
+                    job.report=std::move(report);
+                    job.message.clear();
+                }
+                else{
+                    job.status="failed";
+                    job.stage="生成失败";
+                    job.message=genError.empty()?"简报生成失败":genError;
+                }
+            }
+            if(status==ReturnStatus::ok){
+                spdlog::info("简报异步任务完成: {}",jobId);
+            }
+            else{
+                spdlog::warn("简报异步任务失败: {}（{}）",jobId,genError);
+            }
+        }).detach();
+    }
+    catch(const std::exception& exception){
+        {
+            std::lock_guard<std::mutex> lock(jobsMtx);
+            const auto found=jobs.find(jobId);
+            if(found!=jobs.end()){
+                found->second.status="failed";
+                found->second.stage="生成失败";
+                found->second.message="无法启动后台生成线程";
+            }
+        }
+        error=std::string("无法启动简报生成任务: ")+exception.what();
+        jobId.clear();
+        return ReturnStatus::error;
+    }
+    spdlog::info("简报异步任务已创建: {}（range={}）",jobId,range);
+    return ReturnStatus::ok;
+}
+
+ReturnStatus reportService::getJob(const std::string& jobId,nlohmann::json& out) const{
+    std::lock_guard<std::mutex> lock(jobsMtx);
+    const auto found=jobs.find(jobId);
+    if(found==jobs.end()){ return ReturnStatus::notFound; }
+    const jobState& job=found->second;
+    nlohmann::json result;
+    result["jobId"]=job.jobId;
+    result["range"]=job.range;
+    result["status"]=job.status;
+    result["progress"]=job.progress;
+    result["stage"]=job.stage;
+    result["streamChars"]=job.streamChars;
+    result["streamTokens"]=job.streamTokens;
+    if(job.status=="done"){ result["report"]=job.report; }
+    if(job.status=="failed"){ result["message"]=job.message.empty()?"简报生成失败":job.message; }
+    out=std::move(result);
+    return ReturnStatus::ok;
+}
+
 void reportService::save(){
+    std::lock_guard<std::mutex> saveLock(saveMtx);
     nlohmann::json document;
     {
         std::lock_guard<std::mutex> lock(mtx);

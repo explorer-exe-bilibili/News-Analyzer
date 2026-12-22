@@ -47,6 +47,13 @@ std::string lowerText(std::string text){
     return text;
 }
 
+/** @brief UTF-8 码点计数（续字节 0b10xxxxxx 不计数，delta 切在多字节字符中间也正确）。 */
+long long countUtf8Chars(const std::string& text){
+    long long count=0;
+    for(unsigned char ch:text){ if((ch&0xC0)!=0x80){ ++count; } }
+    return count;
+}
+
 /** @brief 把 \uXXXX 的 4 位十六进制解成码点；失败返回 -1。 */
 int hex4(const std::string& raw,std::size_t start){
     int value=0;
@@ -140,7 +147,8 @@ bool commentAnalyst::enabled() const{
 }
 
 commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const deltaCallback& onDelta,
-                                        const std::function<void()>& onReset)const{
+                                        const std::function<void()>& onReset,
+                                        const std::function<void(long long)>& onContentProgress)const{
     commentAnalysis out;
     out.source="rules";
     if(!comments.is_array() || comments.empty()){ out.error="没有评论可分析"; return out; }
@@ -176,6 +184,8 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
     nlohmann::json allFindings=nlohmann::json::array();
     std::string summary;
     int positive=0,neutral=0,negative=0;
+    // 仅统计 chatStream 的 delta.content（非思考正文）；跨批累加，重试时回到本次 attempt 前。
+    long long contentChars=0;
 
     for(int start=0;start<total;start+=batchSize){
         const int end=std::min(total,start+batchSize);
@@ -198,16 +208,24 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
             const long long remain=remainingSeconds();
             if(remain<=0){ chunkError="超出评论 AI 分析总预算"; break; }
             const int thisTimeout=static_cast<int>(std::min<long long>(timeoutSec,remain));
+            const long long attemptStartChars=contentChars;
             std::string raw;
             std::string lastSent;
             const chatResult result=aiClient::getInstance().chatStream(
                 messages,
                 [&](const std::string& delta){
+                    contentChars+=countUtf8Chars(delta);
+                    if(onContentProgress){ onContentProgress(contentChars); }
                     raw+=delta;
                     std::string partial=partialSummary(raw);
                     if(!partial.empty() && partial!=lastSent && onDelta){ lastSent=partial; onDelta(partial); }
                 },
-                maxTokens,0.3,nullptr,thisTimeout,0,options);
+                maxTokens,0.3,
+                [&](){
+                    contentChars=attemptStartChars;
+                    if(onContentProgress){ onContentProgress(contentChars); }
+                    if(onReset){ onReset(); }
+                },thisTimeout,0,options);
             if(result.ok){
                 nlohmann::json parsed;
                 if(extractJson(result.content,parsed) && parsed.is_object() &&
@@ -224,6 +242,8 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
             spdlog::warn("评论 AI 第 {} 批第 {}/{} 次失败: {}（评论 {}~{}）",
                          start/batchSize+1,attempt,retry+1,chunkError,start,end-1);
             if(attempt<=retry){
+                contentChars=attemptStartChars;
+                if(onContentProgress){ onContentProgress(contentChars); }
                 if(onReset){ onReset(); }
                 if(remainingSeconds()<=0){ chunkError="超出评论 AI 分析总预算"; break; }
                 sleepRetry(attempt);

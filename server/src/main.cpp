@@ -295,11 +295,17 @@ int main(){
             if(request.is_discarded()){ sendJson(res,message("请求体不是合法 JSON"),400); return; }
             if(!request.is_object()){ sendJson(res,message("请求体必须是 JSON 对象"),400); return; }
         }
-        nlohmann::json report;
+        std::string jobId;
         std::string error;
-        const auto status=builder::reportService::getInstance().generate(request,report,error);
+        const auto status=builder::reportService::getInstance().startGenerate(request,jobId,error);
         if(status!=ReturnStatus::ok){ sendJson(res,message(error.empty()?"简报生成失败":error),400); return; }
-        sendJson(res,nlohmann::json{{"ok",true},{"report",report}});
+        sendJson(res,nlohmann::json{{"ok",true},{"jobId",jobId}},202);
+    });
+    svr.Get(R"(/api/reports/jobs/([A-Za-z0-9_\-]+))",[](const httplib::Request& req,httplib::Response& res){
+        nlohmann::json out;
+        const auto status=builder::reportService::getInstance().getJob(req.matches[1].str(),out);
+        if(status!=ReturnStatus::ok){ sendJson(res,message("任务不存在"),404); return; }
+        sendJson(res,out);
     });
     svr.Post("/api/analysis/comments",[](const httplib::Request& req,httplib::Response& res){
         if(!req.is_multipart_form_data()){ sendJson(res,message("请使用 multipart/form-data 上传"),400); return; }

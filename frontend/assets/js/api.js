@@ -132,9 +132,37 @@
       return request(CFG.ENDPOINTS.reports);
     },
 
-    generateReport(range = "24h") {
-      // 同步等待模型：AIReportTimeoutSec 默认 300s、最多尝试 2 次（失败重试 1 次），客户端超时须覆盖两轮 + 退避。
-      return request(CFG.ENDPOINTS.generateReport, { method: "POST", body: { range }, timeoutMs: 660000 });
+    reportJob(jobId) {
+      return request(CFG.ENDPOINTS.reportJob(jobId), { timeoutMs: 15000 });
+    },
+
+    async generateReport(range = "24h", onProgress = () => {}) {
+      // 异步 job：POST 立即返回 202 { jobId }，随后轮询 GET /api/reports/jobs/{jobId} 展示流式进度。
+      // AIReportTimeoutSec 默认 300s、最多尝试 2 次（失败重试 1 次），总 deadline 覆盖两轮 + 退避。
+      const deadline = Date.now() + 660000;
+      const accepted = await request(CFG.ENDPOINTS.generateReport, { method: "POST", body: { range }, timeoutMs: 30000 });
+      const jobId = accepted && accepted.jobId ? String(accepted.jobId) : "";
+      if (!jobId) throw new ApiError("简报任务创建失败：未返回 jobId", 202, accepted);
+      let last = null;
+      while (Date.now() < deadline) {
+        const data = await api.reportJob(jobId);
+        last = data;
+        try {
+          onProgress(data || {});
+        } catch (error) {
+          /* 进度展示失败不应中断任务轮询 */
+        }
+        if (data && data.status === "done") {
+          if (!data.report || typeof data.report !== "object") throw new ApiError("简报任务已完成但未返回报告", 200, data);
+          return { ok: true, report: data.report, jobId: data.jobId || jobId, mode: "live" };
+        }
+        if (data && data.status === "failed") {
+          throw new ApiError((data && data.message) || "简报生成失败，请稍后重试", 200, data);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 600));
+      }
+      const suffix = last && last.progress != null ? `（最后进度 ${last.progress}%）` : "";
+      throw new ApiError(`简报生成超时（超过 11 分钟），请稍后重试${suffix}`, 0, last);
     },
 
     aiStatus() {

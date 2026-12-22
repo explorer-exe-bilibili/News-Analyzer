@@ -22,10 +22,11 @@ void core::Config::setDefaultConfig() {
     setifno("AICommentTimeoutSec", ConfigItem("600"));               // 单次评论模型请求超时（秒）
     setifno("AICommentBudgetSec", ConfigItem("3600"));               // 评论模型分析总预算（秒）
     setifno("AICommentMaxTokens", ConfigItem("120000"));             // 单次回复上限（4K 会截断 labels）
-    // ---- AI 舆情简报（同步生成，默认 AIModel；失败回退模板，不影响归档） ----
+    // ---- AI 舆情简报（异步 job 生成，默认 AIModel；失败回退模板，不影响归档） ----
     setifno("AIReportEnabled", ConfigItem("true"));                    // false = 不调用模型，直接用模板
     setifno("AIReportTimeoutSec", ConfigItem("300"));                  // 单次请求超时（秒）；最多尝试 2 次
     setifno("AIReportMaxTokens", ConfigItem("12000"));                 // 单次回复上限；过小会截断 JSON 导致回退
+    setifno("AIReportExpectedChars", ConfigItem("3000"));             // 流式进度分母：期望正文总字符数（不是 max_tokens）
 
     // ---- 热点榜单（hot_news 公开 API）----
     setifno("hotNewsBaseUrl", ConfigItem("https://news.orz.ai"));

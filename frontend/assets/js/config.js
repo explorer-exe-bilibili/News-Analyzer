@@ -25,6 +25,7 @@ window.GUANLAN_CONFIG = {
     alert: (id) => `/api/alerts/${encodeURIComponent(id)}`,
     reports: "/api/reports",
     generateReport: "/api/reports/generate",
+    reportJob: (id) => `/api/reports/jobs/${encodeURIComponent(id)}`,
     sources: "/api/sources",
     hotTopics: "/api/hot-topics",
     hotNewsStatus: "/api/hotnews",

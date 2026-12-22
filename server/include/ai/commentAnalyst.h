@@ -53,9 +53,12 @@ public:
      *                调用方把它追加到 analysisJob 的 streamText，A9 轮询原样返回给前端显示。
      *                为 nullptr 时用普通非流式请求。
      * @param onReset 可选：流式中断要重试、需清空已显示文本时调用。
+     * @param onContentProgress 可选：只统计 chatStream 的 delta.content（非思考正文）累计字符数（UTF-8 码点）；
+     *                          每次正文增量、以及重试 onReset 回到本次 attempt 前计数时回调。
      */
     commentAnalysis analyze(const nlohmann::json& comments,const deltaCallback& onDelta=nullptr,
-                            const std::function<void()>& onReset=nullptr)const;
+                            const std::function<void()>& onReset=nullptr,
+                            const std::function<void(long long)>& onContentProgress=nullptr)const;
 };
 
 }

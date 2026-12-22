@@ -1,5 +1,6 @@
 #pragma once
 
+#include<functional>
 #include<nlohmann/json.hpp>
 #include<string>
 
@@ -9,8 +10,10 @@ namespace ai{
  * @brief AI 舆情简报：把全量数据包装进 user 消息，要求默认模型返回严格 JSON，并做校验。
  *
  * 口径：
- *   - 同步调用 aiClient::chatStream（不传 onDelta，等完整返回）；超时/模型上限分别读
+ *   - 流式调用 aiClient::chatStream 并等完整返回；超时/模型上限分别读
  *     AIReportTimeoutSec（默认 300）/ AIReportMaxTokens（默认 12000）；retryOverride=1（最多 2 次尝试）。
+ *     通过 onContentProgress 只上报 delta.content（非思考正文）的累计字符数，供异步 job 展示进度；
+ *     流中断重试时回调 0（streamChars 归零重新累计）。
  *   - 仅当 AIReportEnabled=true 且 aiClient 可用时调用模型；任何失败由 reportService 回退模板。
  *   - overview/platforms/hotList 是最新快照；trends 的 24h/7d/30d 才是历史窗口。
  *   - 成功时 source="model"，模板回退时 source="rules"，两者都带 generatedAt。
@@ -49,8 +52,10 @@ public:
      * @param[out] out 成功时为规范化后的文档（headline/executiveSummary/sections/keySignals/suggestions/citedEventIds/dataGaps）
      * @param[out] error 失败原因（不含 key、不含模型原文）
      * @param[out] latencyMs 可选：本次模型调用耗时
+     * @param onContentProgress 可选：流式正文累计字符数（UTF-8 码点）；重试清空时回调 0。
      */
-    bool analyze(const nlohmann::json& data,nlohmann::json& out,std::string& error,long long* latencyMs=nullptr) const;
+    bool analyze(const nlohmann::json& data,nlohmann::json& out,std::string& error,long long* latencyMs=nullptr,
+                 const std::function<void(long long)>& onContentProgress=nullptr) const;
 
     /** @brief 系统提示词（严格 JSON schema 与硬约束；纯函数便于单测）。 */
     static std::string systemPrompt();

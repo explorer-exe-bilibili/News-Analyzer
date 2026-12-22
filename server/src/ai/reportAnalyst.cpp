@@ -106,6 +106,13 @@ std::string truncateChars(const std::string& text,std::size_t limit){
     return text.substr(0,index)+"…";
 }
 
+/** @brief UTF-8 码点计数（续字节 0b10xxxxxx 不计数）；只用于正文流式进度统计。 */
+long long countUtf8Chars(const std::string& text){
+    long long count=0;
+    for(unsigned char ch:text){ if((ch&0xC0)!=0x80){ ++count; } }
+    return count;
+}
+
 std::string platformName(const std::string& code){
     if(code=="weibo"){ return "微博"; }
     if(code=="zhihu"){ return "知乎"; }
@@ -467,7 +474,8 @@ nlohmann::json reportAnalyst::reportFields(const nlohmann::json& document,const 
     return fields;
 }
 
-bool reportAnalyst::analyze(const nlohmann::json& data,nlohmann::json& out,std::string& error,long long* latencyMs) const{
+bool reportAnalyst::analyze(const nlohmann::json& data,nlohmann::json& out,std::string& error,long long* latencyMs,
+                             const std::function<void(long long)>& onContentProgress) const{
     error.clear();
     if(latencyMs!=nullptr){ *latencyMs=0; }
     if(!enabled()){ error="AI 简报未启用"; return false; }
@@ -480,8 +488,21 @@ bool reportAnalyst::analyze(const nlohmann::json& data,nlohmann::json& out,std::
     messages.push_back(nlohmann::json{{"role","system"},{"content",systemPrompt()}});
     messages.push_back(nlohmann::json{{"role","user"},{"content",data.dump()}});
     const auto started=std::chrono::steady_clock::now();
-    // 同步等待完整回复：不传 onDelta；retryOverride=1（失败最多再试一次）；默认 AIModel。
-    const chatResult result=aiClient::getInstance().chatStream(messages,nullptr,maxTokens,0.3,nullptr,timeoutSec,1,chatOptions());
+    // 流式等待完整回复：onDelta 只计 delta.content 字符数；retryOverride=1（失败最多再试一次）；默认 AIModel。
+    // 已收到部分正文后流中断重试时，aiClient 先调 reset，本函数把正文计数归零后重新累计。
+    long long contentChars=0;
+    const chatResult result=aiClient::getInstance().chatStream(
+        messages,
+        [&](const std::string& delta){
+            contentChars+=countUtf8Chars(delta);
+            if(onContentProgress){ onContentProgress(contentChars); }
+        },
+        maxTokens,0.3,
+        [&](){
+            contentChars=0;
+            if(onContentProgress){ onContentProgress(0); }
+        },
+        timeoutSec,1,chatOptions());
     const long long elapsedMs=static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now()-started).count());
     if(latencyMs!=nullptr){ *latencyMs=elapsedMs; }

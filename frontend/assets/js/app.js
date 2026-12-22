@@ -2426,14 +2426,39 @@
     body.innerHTML = `<div class="gen-steps">
       <div class="gen-step running">
         <span class="step-dot">${icon("doc")}</span>
-        <span><b style="display:block;font-size:10.5px;font-weight:600">AI 正在生成，请稍候…</b><span style="display:block;font-size:8.5px;color:var(--muted-2);margin-top:1px">汇总热榜与评论数据并等待模型返回，最长约 10 分钟，请勿关闭页面</span></span>
-        <span class="gen-time">进行中</span>
+        <span><b style="display:block;font-size:10.5px;font-weight:600">AI 正在生成简报，请稍候…</b><span data-gen-stage style="display:block;font-size:8.5px;color:var(--muted-2);margin-top:1px">正在创建生成任务…</span></span>
+        <span class="gen-time" data-gen-percent>0%</span>
       </div>
     </div>
-    <div class="modal-note">${icon("info")}生成由后端同步等待模型返回；若模型不可用或校验失败，会自动回退为模板汇总。结果需人工复核。</div>`;
+    <div class="up-track"><i data-gen-bar style="width:0%"></i></div>
+    <div class="up-progress-head" style="margin-top:8px"><span>流式进度</span><b data-gen-count>已生成 0 字 · 约 0 tokens</b></div>
+    <div class="modal-note">${icon("info")}任务在后台生成并写入归档；若模型不可用或校验失败，会自动回退为模板汇总。最长约 10 分钟，请勿关闭页面。结果需人工复核。</div>`;
+
+    const stageEl = $("[data-gen-stage]", modal);
+    const percentEl = $("[data-gen-percent]", modal);
+    const barEl = $("[data-gen-bar]", modal);
+    const countEl = $("[data-gen-count]", modal);
+    const updateProgress = (data) => {
+      if (!data || !document.body.contains(modal)) return;
+      const value = Math.max(0, Math.min(100, Math.round(Number(data.progress) || 0)));
+      if (percentEl) percentEl.textContent = `${value}%`;
+      if (barEl) barEl.style.width = `${value}%`;
+      if (stageEl) stageEl.textContent = data.stage || (data.status === "queued" ? "排队中" : "AI 正在生成简报");
+      if (countEl) {
+        const hasChars = data.streamChars != null && data.streamChars !== "" && Number.isFinite(Number(data.streamChars));
+        const hasTokens = data.streamTokens != null && data.streamTokens !== "" && Number.isFinite(Number(data.streamTokens));
+        if (hasChars || hasTokens) {
+          const chars = Math.max(0, Math.round(Number(data.streamChars) || 0));
+          const tokens = hasTokens ? Math.max(0, Math.round(Number(data.streamTokens) || 0)) : Math.round(chars / 3);
+          countEl.textContent = `已生成 ${chars} 字 · 约 ${tokens} tokens`;
+        } else {
+          countEl.textContent = "正在准备数据…";
+        }
+      }
+    };
 
     try {
-      const result = await API.generateReport(range);
+      const result = await API.generateReport(range, updateProgress);
       if (!result || result.ok !== true) throw new Error((result && result.message) || "简报生成失败");
       state.reportIndex = 0;
       if (document.body.contains(modal)) close();
@@ -2685,6 +2710,7 @@
         <div class="up-progress-head"><span data-up-stage>准备上传</span><b data-up-percent>0%</b></div>
         <div class="up-track"><i data-up-bar></i></div>
         <div class="up-progress-steps"><span>上传</span><span>解析</span><span>情感 / 立场</span><span>洞察</span></div>
+        <div data-up-meta hidden style="margin-top:7px;color:var(--muted-2);font-size:8.5px;line-height:1.6"></div>
         <div class="up-stream" data-up-stream hidden>
           <span class="up-stream-label">${icon("sparkles")} AI 观点摘要生成中…</span>
           <p data-up-stream-text></p>
@@ -2715,6 +2741,7 @@
     const barEl = $("[data-up-bar]", uploader);
     const streamBox = $("[data-up-stream]", uploader);
     const streamTextEl = $("[data-up-stream-text]", uploader);
+    const metaEl = $("[data-up-meta]", uploader);
     const startBtn = $("[data-up-start]", uploader);
     const resultBox = $("[data-up-result]", uploader);
     const select = $("[data-up-event]", uploader);
@@ -2744,11 +2771,28 @@
       streamTextEl.textContent = value;
     }
 
+    // A9 流式正文进度：仅当后端返回 streamChars / streamTokens 时显示；旧后端无字段维持原样。
+    function setTokenMeta(data) {
+      if (!metaEl) return;
+      const hasChars = data && data.streamChars != null && data.streamChars !== "" && Number.isFinite(Number(data.streamChars));
+      const hasTokens = data && data.streamTokens != null && data.streamTokens !== "" && Number.isFinite(Number(data.streamTokens));
+      if (!hasChars && !hasTokens) {
+        metaEl.hidden = true;
+        metaEl.textContent = "";
+        return;
+      }
+      const chars = Math.max(0, Math.round(Number(data.streamChars) || 0));
+      const tokens = hasTokens ? Math.max(0, Math.round(Number(data.streamTokens) || 0)) : Math.round(chars / 3);
+      metaEl.textContent = `已生成 ${chars} 字 · 约 ${tokens} tokens`;
+      metaEl.hidden = false;
+    }
+
     function resetResult() {
       resultBox.hidden = true;
       resultBox.innerHTML = "";
       progress.hidden = true;
       setStream("");
+      setTokenMeta(null);
       setError("");
     }
 
@@ -2769,6 +2813,7 @@
       resultBox.innerHTML = "";
       progress.hidden = true;
       setStream("");
+      setTokenMeta(null);
       setError("");
     }
 
@@ -2873,6 +2918,7 @@
       resultBox.hidden = true;
       setError("");
       setStream("");
+      setTokenMeta(null);
       setProgress(0, "准备上传");
 
       try {
@@ -2882,7 +2928,10 @@
         setProgress(100, "文件已上传，等待分析");
         const result = await API.analysisJob(upload.jobId, (p, stage, data) => {
           setProgress(p, stage);
-          if (data) setStream(data.streamText || "");
+          if (data) {
+            setStream(data.streamText || "");
+            setTokenMeta(data);
+          }
         });
         if (result.status === "failed") throw new Error(result.message || "分析失败");
         setStream("");
@@ -2961,6 +3010,7 @@
         toast(`已解锁「${event ? event.title : eventId}」的评论洞察`, { title: "分析完成" });
       } catch (error) {
         setStream("");
+        setTokenMeta(null);
         setError(error.message || "分析失败，请稍后重试。");
         startBtn.disabled = false;
         startBtn.innerHTML = `${icon("upload")}重新尝试`;

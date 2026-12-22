@@ -285,6 +285,18 @@ void analysisManager::process(const std::string& jobId){
 
     // 评论模型分析（流式）：成功则覆盖规则版 score/stance，并把观点摘要写进 A9 的 streamText/insight；
     // 失败/超时/超预算保持规则版，并标注 source="rules"。
+    // 非思考正文进度：expectedChars=500+参与分析的评论条数*70，把 55→90 平滑映射；
+    // 计数仅来自 chatStream 的 delta.content（commentAnalyst 已过滤思考内容）。
+    const long long expectedChars=500LL+static_cast<long long>(enriched.size())*70LL;
+    auto setJobContentProgress=[this,jobId,expectedChars](long long receivedChars){
+        std::lock_guard<std::mutex> lock(mtx);
+        const auto found=jobs.find(jobId);
+        if(found==jobs.end()){ return; }
+        const double ratio=expectedChars>0?std::min(1.0,static_cast<double>(receivedChars)/static_cast<double>(expectedChars)):1.0;
+        const int progress=55+static_cast<int>(35.0*ratio);
+        found->second->advance(jobStatus::analyzing,std::min(90,progress),"AI 情感与立场分析（流式生成中）");
+        found->second->setStreamChars(receivedChars);
+    };
     nlohmann::json commentInsight;
     std::string insightModel;
     if(ai::commentAnalyst::getInstance().enabled()){
@@ -293,7 +305,8 @@ void analysisManager::process(const std::string& jobId){
         for(const auto& item:enriched){ inputs.push_back(nlohmann::json{{"text",item.value("text",std::string())}}); }
         const ai::commentAnalysis result=ai::commentAnalyst::getInstance().analyze(inputs,
             [&](const std::string& text){ setJobStream(text); },
-            [&](){ clearJobStream(); });
+            [&](){ clearJobStream(); },
+            [&](long long chars){ setJobContentProgress(chars); });
         if(result.ok){
             for(const auto& label:result.labels){
                 const int index=label.value("index",-1);

@@ -16,7 +16,8 @@ enum class jobStatus{
  * @brief 一次「上传 CSV -> 分析」任务。
  *
  * 只存状态与统计，不存评论正文（正文在 corpusStore）。
- * build() 输出契约 A9 的字段：status/progress/stage/sampleCount/message。
+ * build() 输出契约 A9 的字段：status/progress/stage/sampleCount/message，
+ * 以及流式进度统计 streamChars（已收非思考正文字符数）/ streamTokens（约 round(streamChars/3)）。
  */
 class analysisJob{
     std::string id;          // job_20261214_001
@@ -32,6 +33,7 @@ class analysisJob{
     std::string createdAt;
     std::string finishedAt;
     std::string streamText;                              // 评论 AI：流式「观点摘要」当前文本（A9 的 streamText）
+    long long streamChars = 0;                           // 评论 AI：已收非思考正文字符数（仅 delta.content，跨批累加）
     nlohmann::json insight;                              // 评论洞察：{summary,keywords[],keyFindings[],positive,neutral,negative,source}
 public:
     analysisJob() = default;
@@ -46,6 +48,9 @@ public:
     /** @brief 流式观点摘要：AI 回调里全量替换当前文本；空串表示清空。 */
     void setStreamText(const std::string& text);
     void clearStreamText();
+    /** @brief 更新流式正文字符数（streamTokens 在 build() 中按 round(streamChars/3) 估算）。 */
+    void setStreamChars(long long chars);
+    long long getStreamChars() const;
     /** @brief 写入评论洞察结果（模型版或规则降级版）。 */
     void setInsight(const nlohmann::json& value);
     jobStatus getStatus() const;
