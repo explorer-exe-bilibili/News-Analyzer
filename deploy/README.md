@@ -9,7 +9,7 @@
 | 方式 | 适用场景 | 构建 | 启动 | 数据目录 | 详细说明 |
 | --- | --- | --- | --- | --- | --- |
 | **Windows 一键部署** | 课程演示、本地演示机、答辩现场 | `deploy\windows\build.bat`（CMake preset `release`） | 双击打包生成的 `启动.bat` | `dist\data` | [`deploy/windows/README.md`](windows/README.md) |
-| **Ubuntu + 宝塔面板** | 服务器 / 需要域名与 HTTPS | `deploy/linux/build.sh` | systemd（`guanlan.service`）或宝塔「进程守护」 | `/www/wwwroot/guanlan/data` | [`deploy/baota/README.md`](baota/README.md) |
+| **Ubuntu + 宝塔面板** | 服务器 / 需要域名与 HTTPS | `deploy/linux/build.sh` | systemd（`guanlan.service`）或宝塔「进程守护」 | `/www/wwwroot/guanlan.1class.top/data` | [`deploy/baota/README.md`](baota/README.md) |
 
 > 两种方式运行的是同一份后端代码、同一套 `/api` 契约；接口文档见 [`docs/api-integration.md`](../docs/api-integration.md)，模块与数据流见 [`docs/backend-architecture.md`](../docs/backend-architecture.md)。
 
@@ -24,7 +24,7 @@
 ## 3. 部署产物结构
 
 ```text
-dist/                       # Windows 打包目录；Linux 对应 /www/wwwroot/guanlan/
+dist/                       # Windows 打包目录；Linux 对应 /www/wwwroot/guanlan.1class.top/
 ├─ News-Analyzer-server.exe # Linux 下为无后缀的 News-Analyzer-server
 ├─ *.dll                    # Windows 动态链接时的运行库（随打包脚本复制）
 ├─ frontend/                # 静态前端（index.html 所在目录）
@@ -50,7 +50,7 @@ dist/                       # Windows 打包目录；Linux 对应 /www/wwwroot/g
 部署脚本目前仍写旧名字（兼容可用）：
 
 - Windows 打包生成的 `启动.bat` 中固定有 `set "PLUGFOUNDRY_DATA_DIR=%~dp0data"`；
-- 宝塔部署在守护进程 / `guanlan.service` 中设置 `PLUGFOUNDRY_DATA_DIR=/www/wwwroot/guanlan/data`。
+- 宝塔部署在守护进程 / `guanlan.service` 中设置 `PLUGFOUNDRY_DATA_DIR=/www/wwwroot/guanlan.1class.top/data`。
 
 > 新部署建议改用 `NEWS_ANALYZER_DATA_DIR`：两个变量同时存在时以新名字为准；启动日志的 `Data path:` 行会打印最终生效目录。
 
@@ -85,7 +85,7 @@ dist/                       # Windows 打包目录；Linux 对应 /www/wwwroot/g
 | `hotNewsVerifySSL` | `false` | 是否校验上游 TLS 证书；Windows 本地默认关闭，Ubuntu 建议改为 `true` |
 | `hotNewsUserAgent` | `News-Analyzer/0.1` | 请求上游时的 User-Agent |
 
-> `config.json` 里还可能出现 `AIBaseUrl` / `AIModel` / `AIKeyEnv` 三个键，它们是预留配置，当前版本未使用。
+> `config.json` 里还可出现 AI 相关键（`AIBaseUrl` / `AIModel` / `AIKeyEnv` / `AIComment*` / `AIReport*` 等），当前版本已用于事件 AI 研判、评论全量模型分析与 AI 舆情简报；默认值见 [`docs/api-integration.md`](../docs/api-integration.md) §14.5。`AIKeyEnv` 只是环境变量名，真实 key 只放运行环境变量（如 systemd `Environment=` / `EnvironmentFile=`）。
 
 修改配置后需重启进程生效；`config.json` 缺失时服务按内置默认值运行（当前**不会**自动写回该文件，可参考 `deploy/windows/deploy.ps1` 的生成方式手工创建）。
 
@@ -93,7 +93,7 @@ dist/                       # Windows 打包目录；Linux 对应 /www/wwwroot/g
 
 **Windows**：双击 `dist\启动.bat`（会自动打开浏览器）；停止用 `dist\停止.bat`。
 
-**Linux**：`cd /www/wwwroot/guanlan && ./News-Analyzer-server`，或用 `deploy/baota/guanlan.service`。
+**Linux**：`cd /www/wwwroot/guanlan.1class.top && ./News-Analyzer-server`，或用 `deploy/baota/guanlan.service`。
 
 启动日志会打印版本号、数据目录、前端目录与监听地址，例如：
 
@@ -128,7 +128,7 @@ curl -s "http://127.0.0.1:8080/api/hotnews"
 | 页面打开但接口全空 | 上游不可达或 TLS 校验失败 | 查日志 `hotNews[...] 拉取失败`；必要时设 `hotNewsVerifySSL=false` |
 | 数据不在 `data/` | 启动脚本里的环境变量未生效，或被另一个变量覆盖 | 检查 `NEWS_ANALYZER_DATA_DIR` / `PLUGFOUNDRY_DATA_DIR`，并以日志 `Data path:` 为准 |
 | GBK CSV 分析为空 | 系统缺少 iconv | Ubuntu 自带 glibc 的 iconv，无需额外安装；Alpine（musl）需装 `libiconv` |
-| 上传返回 400 | 文件为空 / 超过 10 MB / 缺 `eventId` | 按接口文档检查表单字段与大小 |
+| 上传返回 400 | 文件为空 / 缺 `eventId` 或为空白 / 落盘失败 | 按接口文档检查表单字段；评论上传已无大小与行数上限 |
 | 前端显示「接口异常」 | `/api` 请求失败或返回非 JSON | 用 `curl -i` 检查状态码与 `Content-Type` |
 
 ## 9. GitHub Actions 自动构建
@@ -162,4 +162,4 @@ curl -s "http://127.0.0.1:8080/api/hotnews"
 4. 新数据文件：`data/ai/eventInsights.json`（事件 AI 缓存）、`data/reports.json`（简报归档）。升级代码时保留它们；手动删掉 eventInsights.json 会重新生成（要花模型调用）。
 5. 新接口：`GET /api/ai/status`（事件 AI 进度，前端进度条）、`POST /api/reports/generate`、`GET /api/reports` 现在返回真实归档。启动后先 `curl http://127.0.0.1:8080/api/ai/status` 确认 `enabled=true`。
 6. 调度：热榜现在每小时整点 +1 秒刷新一次（启动时缓存过期/为空会立即首刷），手动刷新冷却 60 秒不变；history 同小时只留一条（手动刷新覆盖当小时点）。
-7. 评论分析走流式模型后可能等几分钟（总预算 AICommentBudgetSec 默认 300 秒）；前端轮询上限从 84 秒改到约 330 秒，见 docs/frontend-week16-handoff.md。
+7. 评论分析默认走 4M 评论模型全量分析（`AICommentBatch=0`、单次超时 600 秒、总预算 3600 秒），可能等数分钟；前端轮询上限已放宽到 60 分钟并展示流式估算。以上为第16周历史说明的当前更正，最新口径见 [`docs/api-integration.md`](../docs/api-integration.md) §14。

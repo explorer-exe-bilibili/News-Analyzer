@@ -8,8 +8,8 @@
 
 - **HTTP 与静态托管同端口**：`cpp-httplib` 提供路由、multipart 上传、CORS 头与 `frontend/` 目录挂载；
 - **数据来源只有两类**：公开热榜 API（6 个平台）与人工导入的评论 CSV；
-- **计算全部是规则/统计**：标题分类与极性、事件归并、词频聚合、评论打分，均不调用模型；
-- **运行数据集中在数据目录**：`config.json`、`hotnews.json`、`events.json`、`corpus/`、`uploads/`、`logs/`。
+- **规则/统计 + 模型**：标题分类与极性、事件归并、词频聚合、健康度等仍为规则/统计；事件 AI 研判、评论情感/立场与洞察、AI 舆情简报调用 OpenAI 兼容模型（默认 `deepseek-v4.1-flash`；评论默认 4M 上下文的 `subq-savant-1.4-free`），模型失败/未启用时回退规则/模板版（`source=rules` / `labelSource=rules`），AI 结论需人工复核；
+- **运行数据集中在数据目录**：`config.json`、`hotnews.json`、`events.json`、`corpus/`、`uploads/`、`commentInsights.json`、`reports.json`、`ai/eventInsights.json`、`logs/`。
 
 ```text
 ┌────────────────────────────────────────────────────────────┐
@@ -35,11 +35,12 @@
 | `core/` | 基础设施：可执行文件目录、数据目录、JSON 配置（含默认值回落）、返回状态、日志 | `base.cpp`、`config.cpp`、`configItem.cpp`、`defaultConfig.cpp` |
 | `api/` | 数据源：热榜采集与快照缓存、语料 JSONL 读写、数据源注册表 | `hot_news.cpp`、`file.cpp`、`manager.h`、`base.h` |
 | `event/` | 事件身份：id 生成、标题别名、归并、`events.json` 持久化 | `event.cpp`、`eventManager.cpp` |
-| `analysis/` | 上传任务：CSV 解析（编码/列别名）、任务状态机、单线程执行与进度 | `csvParser.cpp`、`analysisJob.cpp`、`analysisManager.cpp` |
-| `builder/` | 读模型：把内存/文件数据组装成页面 JSON | `overviewBuilder.cpp`、`eventsBuilder.cpp`、`sourcesBuilder.cpp`、`keywordsBuilder.cpp` |
+| `analysis/` | 上传任务：CSV 解析（编码/列别名）、任务状态机、单线程执行、跨批去重、评论洞察持久化与流式进度 | `csvParser.cpp`、`analysisJob.cpp`、`analysisManager.cpp` |
+| `ai/` | 模型接入：OpenAI 兼容客户端（流式/非流式）、事件 AI 研判后台服务、评论 AI 分析、AI 舆情简报分析 | `aiClient.cpp`、`eventAi.cpp`、`commentAnalyst.cpp`、`reportAnalyst.cpp` |
+| `builder/` | 读模型与简报服务：把内存/文件数据组装成页面 JSON；简报异步 job 与归档 | `overviewBuilder.cpp`、`eventsBuilder.cpp`、`sourcesBuilder.cpp`、`keywordsBuilder.cpp`、`reportService.cpp` |
 | `util/` | 文本算法：标题归一化、2-gram 相似度、分类与情绪词表 | `titleAnalyzer.cpp`、`titleMatcher.cpp` |
 
-依赖方向：`main → builder → (event / api / analysis) → util / core`。`builder` 只读；写入集中在热榜后台线程（热榜缓存、事件库）、分析任务线程（语料）与退出时的统一落盘。
+依赖方向：`main → builder / ai → (event / api / analysis) → util / core`。写入集中在热榜后台线程（热榜缓存、事件库）、分析任务线程（语料、`commentInsights.json`）、简报 job 线程（`reports.json`）、事件 AI worker（`ai/eventInsights.json`）与退出时的统一落盘。
 
 ## 3. 数据流
 
@@ -82,33 +83,42 @@ HTTP handler（httplib 线程池）
 
 | 接口 | 主要数据来源 | 说明 |
 | --- | --- | --- |
-| `GET /api/overview` | `hotNewsApi` 6 平台缓存 + `history` + `eventManager` | `volume/scanned` 为缓存条目数；`active` 为近 1 天事件数；正/中/负为标题规则估计；`trend` 由 `history` 按小时/日分桶 |
-| `GET /api/events` | `eventManager.list(withinDays)` + `fileApi.stats` | 默认 `withinDays=3`；卡片字段现算，按 `rank` 升序 |
-| `GET /api/events/{id}` | 卡片 + `fileApi.loadComments` + `rankHistory` | 评论最多 200 条按点赞降序；内联 24h 趋势；`metrics.platforms` = 来源平台数 |
+| `GET /api/overview` | `hotNewsApi` 6 平台缓存 + `history` + `eventManager` + `eventsBuilder.buildTopList(10)` | `volume/scanned` 为缓存条目数；`active` 为近 1 天事件数（过滤前）；`activeTop10` 为当前快照各平台 Top10 事件数（过滤后，= 默认事件列表长度）；正/中/负为标题规则估计；`trend` 由 `history` 按小时/日分桶 |
+| `GET /api/events` | 默认 `buildTopList(10)`；`scope=all` / `withinDays` 走 `eventManager.list(withinDays)` + `fileApi.stats` | 默认/`scope=top10`：当前快照各平台前 10（存在 `top10_pin.json` 时用冻结列表），带 `topRank` 并按 `topRank` 升序；`scope=all` 全量（`withinDays=0`），按 `rank` 升序；列表仅卡片字段（`ai` 有缓存时附带） |
+| `GET /api/events/{id}` | 卡片 + `fileApi.loadComments` + `rankHistory` + `eventAiService.get` + `analysisManager.getCommentInsight` | 评论最多 200 条按点赞降序；内联 24h 趋势、`timeline`、`related`（候选池限当前 Top10）；有评论时聚合 `sentiment`/`stance`；有缓存时返回 `ai`；分析过则返回持久化 `commentInsight` |
 | `GET /api/events/{id}/trend` | 事件 `rankHistory` | 每个时间桶统计「在榜次数」，不是声量 |
-| `GET /api/sources` | `hotNewsApi.status()` | 6 平台 `count/share/status/latency/tone`；`pipeline`/`models` 为静态文案 |
+| `GET /api/sources` | `hotNewsApi.status()` | 6 平台 `count/share/status/latency/tone`；`pipeline`/`models` 为固定静态文案 |
 | `GET /api/keywords` | `hotNewsApi.history` | 窗口内词频累加，取前 30，`weight` 相对最高词 |
-| `GET /api/alerts`、`/api/reports` | 无 | 暂无数据源，固定返回 `[]` |
-| `GET /api/hotnews`、`POST /api/hotnews/refresh` | `hotNewsApi` 状态与手动刷新 | 运维接口，见契约 §7.3 |
+| `GET /api/alerts` | 无 | 预警引擎未接入，固定返回 `[]`（`PATCH /api/alerts/{id}` 未实现 → 404） |
+| `GET /api/reports` | `reportService::list()`（`data/reports.json`） | 真实归档数组（新→旧，最多 200 条） |
+| `POST /api/reports/generate`、`GET /api/reports/jobs/{jobId}` | `reportService::startGenerate` / `getJob` | 异步简报 job：`202 {ok,jobId}`，后台线程生成（AI 模型或模板回退）并归档；job 状态仅存内存 |
+| `GET /api/ai/status` | `ai::eventAiService::progress()` | 事件 AI 研判进度（enabled/model/topN/total/done/degraded/running/pending/failed/updatedAt） |
+| `POST /api/analysis/comments` / `GET /api/analysis/jobs/{jobId}` | `analysisManager::createJob` / `getJob` | 上传落盘 + 入队返回 `202 {jobId}`；任务单线程处理，含全局去重、规则/模型评论分析与流式进度 |
+| `GET /api/hotnews`、`POST /api/hotnews/refresh` | `hotNewsApi` 状态与手动刷新 | 运维接口（前端也用于同步时间与刷新按钮），见契约 §7.3 |
 
 ### 3.3 评论 CSV → 语料 → 事件详情
 
 ```text
 POST /api/analysis/comments (multipart)
   └─ analysisManager::createJob()
-       ├─ 校验：eventId 非空且事件存在；文件非空且 ≤10MB
+       ├─ 校验：eventId 非空且事件存在；文件非空（不限大小与行数）
        ├─ 生成 jobId = job_YYYYMMDD_NNN、batchId = b_<jobId>
        ├─ 原始字节落盘 uploads/<jobId>.csv
        ├─ 入队并立即返回 202 {jobId}
        └─ 后台单线程 process():
-            parsing(5)   → csvParser：BOM/UTF-8/GBK 识别、RFC4180 引号、列名别名
-            analyzing(30) 清洗去重：归一化文本 + 平台，同批次去重
+            parsing(5)   → csvParser：BOM/UTF-8/GBK 识别、RFC4180 引号、列名别名，解析上限 INT_MAX 行；rowCount=解析行数
+            analyzing(30) 清洗去重：载入该事件已有语料 + 本次行，按 normalize(text)+"|"+平台码 全局去重；无新增则 failed
             analyzing(55) 规则标注：titleAnalyzer 极性 → score=极性/100、stance 阈值映射
+                          └─ 若 AICommentEnabled：全量（AICommentBatch=0）流式送评论模型（默认 subq-savant-1.4-free），
+                             流式回调更新 streamText / streamChars（ticker 估算 streamThinkingTokens），progress 55~90；
+                             成功覆盖逐条 score/stance 并写 labelSource=model + insight{summary,keywords,keyFindings,positive,neutral,negative,source=model}；
+                             失败/超预算保留规则值并写 insight.source=rules
             analyzing(90) 按平台码分组 → fileApi.append(corpus/<eventId>/<platform>.jsonl)
+                          → 写 commentInsights.json（items[eventId]={eventId,batchId,jobId,summary,keywords,keyFindings,positive,neutral,negative,source,model,sampleCount,generatedAt}）
             done(100)     bindCorpus(eventId, batchId)，sampleCount = 实际写入条数
 ```
 
-失败（编码无法识别、无有效行、写入失败等）会转 `failed` 并带 `message`，任务接口如实返回；HTTP 层只对「参数/文件/事件不存在」报 4xx。
+失败（编码无法识别、无有效行、全部与已有语料重复、写入失败等）会转 `failed` 并带 `message`；HTTP 层只对「参数/文件/事件不存在」报 4xx。`streamChars` / `streamTokens`（≈字符/3）/ `streamThinkingTokens` 见契约 §4.7、§5.9。
 
 ## 4. 线程模型与并发
 
@@ -117,15 +127,18 @@ POST /api/analysis/comments (multipart)
 | 主线程 | 1 | 初始化、注册路由、`listen()`、退出时按序停止 | —— |
 | HTTP 工作线程 | `max(8, CPU-1)`（cpp-httplib 默认） | 处理 `/api/*` 与静态文件；只读内存快照 | 各单例内部互斥量 |
 | 热榜线程 | 1 | 定时/手动刷新上游，写缓存与历史，回调同步事件 | `hotNewsApi::mtx`（数据）、`httpMtx`（客户端）、条件变量 |
-| 分析线程 | 1 | 串行处理上传任务，写 `corpus/`，并把批次写入事件的 `corpusIds`（随下次 `save()` 落盘） | `analysisManager::mtx`、队列锁、条件变量 |
+| 分析线程 | 1 | 串行处理上传任务：解析/去重/规则或模型分析，写 `corpus/`、`commentInsights.json`，并把批次写入事件的 `corpusIds`（随下次 `save()` 落盘） | `analysisManager::mtx`、队列锁、条件变量 |
+| 事件 AI worker | `AIEventConcurrency`（默认 15，1~32） | 从队列取当前快照 Top10 候选（截前 `AIEventTopN` 默认 60）调模型生成研判，写 `ai/eventInsights.json`；失败写规则版 `source=rules`，下轮整点重试 | `eventAiService::mtx`、条件变量、`save()` 独立写临时文件 |
+| 简报 job 线程 | 每个生成请求 1 个（detach） | `POST /api/reports/generate` 后台取数、构建数据包、流式调模型或回退模板，归档 `reports.json` | `reportService::mtx`（items）、`jobsMtx`（job 表）、`saveMtx`（落盘） |
 
 要点：
 
 - **接口路径不依赖上游网络**：上游拉取只发生在热榜线程，接口读的是内存快照；因此刷新期间页面照常响应（可能看到旧快照）。
 - **写入方少且固定**：热榜缓存只由热榜线程写，语料只由分析线程写，事件库由两者分别加锁写；读方（HTTP）只加短锁取数据。
 - **耗时操作不持锁**：`saveCache()` / `save()` 先在锁内构建 JSON，再在锁外用临时文件 + `rename` 落盘，避免阻塞请求。
-- **退出顺序**：`listen()` 返回 → `analysisManager.stop()`（等当前任务）→ `hotNewsApi.stopWorker()` → `eventManager.save()`，保证最后一次事件写入落盘。
-- 任务与 job 状态只存在内存：进程重启后旧 `jobId` 查询返回 404，`events.json` / `corpus/` 不受影响。
+- **退出顺序**：`listen()` 返回 → `analysisManager.stop()`（等当前任务）→ `hotNewsApi.stopWorker()` → `eventAiService.stop()`（等 worker 并保存）→ `eventManager.save()`，保证最后一次事件写入落盘。
+- 任务与 job 状态只存在内存：进程重启后旧评论 `jobId` 与简报 `jobId` 查询返回 404；`events.json`、`corpus/`、`commentInsights.json`、`reports.json`、`ai/eventInsights.json` 不受影响。
+- 模型调用均带超时与重试（`AIRetry` 默认 8 次指数退避 + 抖动，封顶 15 秒）；评论模型 `AICommentTimeoutSec=600` / 总预算 `AICommentBudgetSec=3600`；简报模型 `AIReportTimeoutSec=300` / 最多 2 次尝试；事件 AI `chat()` 非流式、`max_tokens=900`。模型失败不阻塞数据入库（回退规则/模板版）。
 
 ## 5. 存储布局
 
@@ -145,6 +158,9 @@ POST /api/analysis/comments (multipart)
 | `duplicates.log` | 相似度 0.60~0.90 的待确认记录（TSV） | 热榜线程 | 追加写 |
 | `corpus/<eventId>/<platform>.jsonl` | 评论，一行一条，只追加 | 分析线程 | `append` + `flush` |
 | `uploads/<jobId>.csv` | 上传的原始文件 | 上传请求 | 直接写 |
+| `commentInsights.json` | 评论洞察持久化 `{updatedAt, items:{eventId:{eventId,batchId,jobId,summary,keywords,keyFindings,positive,neutral,negative,source,model,sampleCount,generatedAt}}}` | 分析线程 | 临时文件 + `rename` |
+| `reports.json` | 简报归档 `{updatedAt, items:[report...]}`（最多 200 条） | 简报 job 线程 | 临时文件 + `rename`（`saveMtx` 串行） |
+| `ai/eventInsights.json` | 事件 AI 研判缓存 `{model, updatedAt, items:{eventId:ai对象}}` | 事件 AI worker | 临时文件 + `rename` |
 | `logs/log.txt` | spdlog 文件日志（同时输出控制台） | 全进程 | 追加 |
 
 ### 5.1 `hotnews.json`
@@ -181,7 +197,7 @@ POST /api/analysis/comments (multipart)
       "rankHistory": [ { "time": "2026-12-14 16:30:00", "platform": "weibo", "rank": 3 } ],
       "corpusIds": ["b_job_20261214_001"],
       "summary": "多所高校试点“无手机课堂”，……",
-      "url": "https://example.com/news/123",
+      "url": "https://news.yourdomain.test/news/123",
       "source": "weibo"
     }
   ]
@@ -230,16 +246,21 @@ POST /api/analysis/comments (multipart)
 - 数据规模是「数百条热榜标题 + 万级评论」，JSON 足够；课程演示可直接用文本编辑器查看、复制备份。
 - `nlohmann/json` 负责解析，spdlog 记录运行日志；没有 ORM、没有迁移脚本，字段新增由 `fromJson` 的默认值兜底。
 
-### 6.5 规则估计而非模型
+### 6.5 规则估计 + 模型研判（双轨，明确标注来源）
 
-- 标题：8 类关键词表命中最多者分类；正/负词表每命中一个词贡献 ±35 分（截断到 ±100），`≤ -30` 判负面、`≥ 30` 判正面（总览与热榜历史快照统计使用同一阈值）。
-- 评论：同一套词表打分得到 `score`（-1~1），再映射 `stance`：`score ≤ -0.30` 质疑、`≥ 0.30` 支持、其余中立。
-- 因此文档与页面统一标注「规则版 / 基于标题用词的估计」，不宣称模型识别或全网民意。
+- 标题/总览：8 类关键词表命中最多者分类；正/负词表每命中一个词贡献 ±35 分（截断到 ±100），`≤ -30` 判负面、`≥ 30` 判正面（总览与热榜历史快照统计使用同一阈值）；`positive/neutral/negative` 是标题用词估计，不是全网民意。
+- 评论规则版：同一套词表打分得到 `score`（-1~1），再映射 `stance`：`score ≤ -0.30` 质疑、`≥ 0.30` 支持、其余中立。
+- 评论模型版：默认 `AICommentEnabled=true`，全部评论（`AICommentBatch=0`）送 `subq-savant-1.4-free`，流式输出 JSON（`summary` 150~250 字、`keywords` 3~6、`keyFindings` 3~5、`labels[]`）；成功时逐条 `score/stance` 被模型覆盖并写 `labelSource=model`，`insight.source=model`；失败/超预算保留规则值并标 `labelSource=rules`、`insight.source=rules`。模型漏标评论保留规则值并标 `rules`。
+- 事件 AI 研判：`/api/ai/status` 后台 worker 对 Top10 候选调模型（`AIModel=deepseek-v4.1-flash`），校验 JSON 后缓存 `ai{headline,summary,insights,suggestions,confidence,responseWindow,source,generatedAt}`；失败写规则模板 `source=rules`。
+- AI 舆情简报：`POST /api/reports/generate` 创建异步 job，模型输出 `headline/executiveSummary/sections(6)/keySignals/suggestions/citedEventIds/dataGaps`；`executiveSummary` 归档为 `summary`；失败/校验失败回退 `source=rules` 模板（不调用模型）。
+- 页面与文档按来源标注「规则版 / 基于标题用词的估计 / AI 生成 · 需人工复核」等，不把规则版宣称为模型识别，也不把模型结论当作已核实事实。
 
-### 6.6 单线程任务
+### 6.6 单线程评论任务与异步简报/研判
 
-- 上传只做校验 + 落盘 + 入队，立即返回 `202`；解析与标注在单独线程串行执行，避免并发写同一 JSONL 文件。
-- 任务进度用固定阶段（5 / 30 / 55 / 90 / 100）上报，前端按 700ms 轮询；规则标注通常 1~2 秒完成。
+- 上传只做校验 + 落盘 + 入队，立即返回 `202`；解析、去重、分析、写语料与 `commentInsights.json` 在单独线程串行执行，避免并发写同一 JSONL 文件。
+- 评论任务进度：固定阶段 5 / 30 / 55 / 90 / 100；启用评论模型时 55→90 由 `streamChars` 与思考估算（每条 38 tokens、120 tokens/s 上限）平滑推进，前端每 700ms 轮询并展示 `streamText`、`streamChars/streamTokens/streamThinkingTokens`；无大小/行数上限，跨次上传按事件全局去重，全部重复则 `failed` 并带 message。
+- 简报生成：`POST /api/reports/generate` 立即返回 `202 {ok,jobId}`，每请求一个后台线程执行；`GET /api/reports/jobs/{jobId}` 返回 `progress`（8→95→96→100）、`stage`、`streamChars/streamTokens/streamThinkingChars/streamThinkingTokens`（均按字符数/2 估算 token，分母 `AIReportExpectedThinkingTokens=2600 + AIReportExpectedChars/2=1500`）；模型失败/校验失败回退 `source=rules` 归档且 job 仍 `done`，仅取数等无法归档时 `failed`；归档 `reports.json` 最多 200 条。
+- 事件研判：`eventAiService` 后台 worker 在启动/整点刷新后调度当前快照 Top10 候选，`AIEventTopN=60` 覆盖全部；结果缓存 `ai/eventInsights.json`，进度经 `GET /api/ai/status` 暴露。
 
 ### 6.7 同端口托管与统一错误
 
@@ -251,34 +272,40 @@ POST /api/analysis/comments (multipart)
 
 | 接口 | 组装 / 处理 | 数据来源 | 状态 |
 | --- | --- | --- | --- |
-| A1 `GET /api/overview` | `overviewBuilder` | 热榜缓存 + `history` + 事件库 | 已实现 |
-| A2 `GET /api/events` | `eventsBuilder::buildList` | 事件库 + 语料索引 | 已实现 |
-| A3 `GET /api/events/{id}` | `eventsBuilder::buildDetail` | 事件库 + `fileApi.loadComments` + `rankHistory` | 已实现 |
+| A1 `GET /api/overview` | `overviewBuilder::build` | 热榜缓存 + `history` + 事件库 + Top10 | 已实现（含 `activeTop10`） |
+| A2 `GET /api/events` | `eventsBuilder::buildTopList(10)` / `buildList(withinDays)` | 快照 Top10 标题→别名 / 事件库 + 语料索引 | 已实现（默认 Top10；`scope=all` 全量） |
+| A3 `GET /api/events/{id}` | `eventsBuilder::buildDetail` | 事件库 + `fileApi.loadComments` + `rankHistory` + AI 缓存 + 评论洞察 | 已实现（含 `ai` / `sentiment` / `stance` / `commentInsight`） |
 | A4 `GET /api/events/{id}/trend` | `eventsBuilder::buildTrend` | `rankHistory` | 已实现 |
-| A5 `GET /api/alerts` | 无 | 无数据源 | 固定 `[]` |
+| A5 `GET /api/alerts` | 无 | 无数据源（预警引擎未接入） | 固定 `[]` |
 | A6 `GET /api/sources` | `sourcesBuilder` | `hotNewsApi.status()` + 静态文案 | 已实现 |
-| A7 `GET /api/reports` | 无 | 无数据源 | 固定 `[]` |
-| A8 `POST /api/analysis/comments` | `analysisManager::createJob` | 上传字节 | 已实现 |
-| A9 `GET /api/analysis/jobs/{jobId}` | `analysisManager::getJob` | 内存任务表 | 已实现 |
+| A7 `GET /api/reports` | `reportService::list` | `data/reports.json` | 已实现（异步生成归档） |
+| A8 `POST /api/analysis/comments` | `analysisManager::createJob` | 上传字节（无大小/行数限制） | 已实现 |
+| A9 `GET /api/analysis/jobs/{jobId}` | `analysisManager::getJob` | 内存任务表 + 流式字段/`insight` | 已实现 |
 | A10 `GET /api/keywords` | `keywordsBuilder` | `history` 词频 | 已实现 |
 | O1 `GET /api/hotnews` | `hotNewsApi::status` | 刷新状态 | 已实现 |
 | O2 `POST /api/hotnews/refresh` | `hotNewsApi::requestRefresh` | 后台线程 | 已实现 |
-| R1 / R2 / R3 | —— | —— | 未实现（404） |
+| O3 `GET /api/ai/status` | `eventAiService::progress` | 事件 AI worker 状态 | 已实现 |
+| R1a `POST /api/reports/generate` | `reportService::startGenerate` | 后台简报 job（模型/模板） | 已实现（异步 `202 {ok,jobId}`） |
+| R1b `GET /api/reports/jobs/{jobId}` | `reportService::getJob` | 内存 job 表 | 已实现 |
+| R2 `PATCH /api/alerts/{id}`、R3 `GET /api/hot-topics` | —— | —— | 未实现（404） |
 
 ## 8. 已知限制与 TODO
 
 1. **评论缺 `tag` 字段**：契约保留该字段但后端不产出，前端缺失时只渲染正文。
-2. **无预警 / 简报 / AI 数据源**：`/api/alerts`、`/api/reports` 恒为 `[]`，`pendingAlerts` 恒为 0，事件不返回 `ai` / `risk` / `heat` / `timeline` / `related`。
-3. **情感与立场为规则估计**：词典命中，非模型识别；页面按「规则版」标注。
-4. **跨批次去重缺失**：只在同一次上传内按「归一化文本 + 平台」去重，跨批次重复评论会重复计入；`duplicates.log` 只记录不处理。
-5. **事件合并无 HTTP 入口**：`eventManager::merge` 已实现但未暴露，灰区记录需要人工改 `events.json`。
-6. **任务状态仅内存**：`jobs` 不持久化，进程重启后旧 `jobId` 变 404；`analysisManager::prune` 已实现但未调用，长期运行会累积任务对象。
-7. **上传文件不清理**：`uploads/` 只增不减，需要定期人工清理。
-8. **无鉴权、单进程**：课程演示定位；公网部署需在反向代理层加访问控制。
-9. **时间均为服务器本地时区**：`time` / `firstSeen` / 日志都按本机时区生成，跨时区部署需先设 `TZ` / `timedatectl`。
-10. **TLS 校验默认关闭**：`hotNewsVerifySSL` 默认 `false`（Windows 无 CA 时的便利），Ubuntu 建议改为 `true`。
-11. **词表有重复项**：`titleAnalyzer` 的负面词表里「事故」出现两次，会重复计分（±35 的倍数），属待清理的小问题。
-12. **请求体上限 11 MB**：与前端 10 MB 文件限制之间存在 multipart 开销余量，但边界情况下仍需同时检查两处。
+2. **预警引擎未接入**：`/api/alerts` 恒为 `[]`、`pendingAlerts` 恒为 0；`PATCH /api/alerts/{id}`（R2）与 `/api/hot-topics`（R3）未实现（404）；前端预警页只显示空态，本机标记只写 `localStorage`。
+3. **未返回字段**：`risk` / `riskLevel` / `heat` / `heatDelta` / `mood` / `volumeDelta` / `negativeDelta` / `activeDelta` 仍不返回；事件页高风险计数恒 0、按风险排序退化。
+4. **来源口径混合**：评论默认规则标注，AI 成功时逐条覆盖并标 `labelSource=model`，失败/漏标保留规则值并标 `rules`；`/api/sources` 的 `pipeline`/`models` 仍是静态文案（`models` 中「简报生成」tag 仍写「本地模板」），不反映 AI 已接入。
+5. **事件简报无后端接口**：详情页「生成事件简报」是前端本地 Markdown 汇总（非模型生成）；各 AI system prompt 仍硬编码在 `server/src/ai/*.cpp`，未外置。
+6. **事件合并无 HTTP 入口**：`eventManager::merge` 已实现但未暴露，`duplicates.log` 只记录不处理，灰区记录需要人工改 `events.json`。
+7. **任务状态仅内存**：评论 `jobs` 与简报 `jobs` 不持久化，进程重启后旧 `jobId` 变 404；`analysisManager::prune` 已实现但未调用，长期运行会累积任务对象。
+8. **上传文件与任务不自动清理**：`uploads/` 只增不减，需要定期人工清理；`corpus/`、`commentInsights.json`、`reports.json`（最多 200 条）、`ai/eventInsights.json` 持久化。
+9. **无鉴权、单进程、无账号**：课程演示定位；无监测清单导出、无自动删除/纠错接口；公网部署需在反向代理层加访问控制。
+10. **时间均为服务器本地时区**：`time` / `firstSeen` / 日志都按本机时区生成，跨时区部署需先设 `TZ` / `timedatectl`。
+11. **TLS 校验默认关闭**：`hotNewsVerifySSL` 默认 `false`（Windows 无 CA 时的便利），Ubuntu 建议改为 `true`。
+12. **词表有重复项**：`titleAnalyzer` 的负面词表里「事故」出现两次，会重复计分（±35 的倍数），属待清理的小问题。
+13. **评论全量模型的资源风险**：`AICommentBatch=0` 让全部评论一次送 4M 上下文评论模型；语料很大时单次请求耗时/内存/失败风险高，可按部署情况调 `AICommentBatch`/关闭 `AICommentEnabled`（降级规则版）。评论思考 token 与简报/评论流式 token 均为估算，非实际 usage（实际 usage 仅记日志）。
+14. **无大小/行数限制依赖资源**：`set_payload_max_length` 设为 `size_t` 最大值，评论 CSV 解析按 `INT_MAX` 行走；大文件/大语料实际受内存与磁盘约束，反向代理仍需按需配置 `client_max_body_size`。
+15. **模型 key 仅环境变量**：`AIKeyEnv=OPENCODE_API_KEY` 指向的环境变量需在运行环境中提供，不写入 config.json 或仓库；缺失时 AI 能力自动降级为规则/模板。
 
 ## 9. 附：两个典型请求的路径
 
@@ -287,7 +314,8 @@ POST /api/analysis/comments (multipart)
 ```text
 main.cpp handler → overviewBuilder::build("7d")
   ├─ getVolume()     遍历 6 平台 cache，统计带 title 的条目数
-  ├─ getActive()     eventManager.list(1) 的数量（近 1 天）
+  ├─ getActive()     eventManager.list(1) 的数量（近 1 天，过滤前）
+  ├─ activeTop10     eventsBuilder.buildTopList(10).size()（过滤后，当前快照各平台前 10）
   ├─ countSentiment() 标题逐条 titleAnalyzer::analyze → positive/neutral/negative 取整
   ├─ getHealth()     clamp(100 - 2*negative)
   └─ buildTrend(7d)  history 按日分桶 → labels/total/negative/peak/peakIndex/sum
@@ -298,9 +326,9 @@ main.cpp handler → overviewBuilder::build("7d")
 ```text
 main.cpp handler → 校验 multipart 与 file 字段
   → analysisManager::createJob(eventId, filename, bytes)
-      ├─ 事件不存在 → 404；字节为空/超限 → 400
+      ├─ 事件不存在 → 404；eventId 为空/文件为空/落盘失败 → 400（无大小或行数上限）
       ├─ 写 uploads/job_YYYYMMDD_NNN.csv → 入队 → 202 {jobId}
-      └─ 分析线程 process()（见 3.3）→ 写 corpus/ → 更新 job 状态
+      └─ 分析线程 process()（见 3.3）→ 解析/去重/规则或模型分析 → 写 corpus/ 与 commentInsights.json → 更新 job 状态
 ```
 
 ## 10. 相关文档
@@ -314,12 +342,12 @@ main.cpp handler → 校验 multipart 与 file 字段
 ## 第16周新增模块（2026-12-19）
 
 - `server/include/ai/aiClient.h` / `src/ai/aiClient.cpp`：OpenAI 兼容 chat 客户端（`AIBaseUrl` 自动补 `/chat/completions`，默认 opencode go 的 OpenAI 入口）；`chat()` 非流式，`chatStream()` 走 SSE 增量；带超时、`AIRetry`（默认 8）指数退避 + 抖动、JSON 提取 `extractJson()`；`enabled()` 由 `AIKeyEnv` 指向的环境变量是否有值决定（系统里 `OPENCODE_API_KEY`）。opencode.ai 主机自动带 `x-opencode-session` 头与自报 UA。
-- `server/include/ai/eventAi.h` / `src/ai/eventAi.cpp`：`eventAiService`，15 个 worker（`AIEventConcurrency`，默认 15）从同一队列取事件，按 rank 取前 `AIEventTopN`（默认 20；-1=全部；0=关）；缓存 `data/ai/eventInsights.json`（`{model,updatedAt,items}`，ai 对象外加 source/generatedAt）；模型失败写 `source=rules` 规则模板，下一轮整点 schedule 重试；`progress()` 供 `GET /api/ai/status`。
-- `server/include/ai/commentAnalyst.h` / `src/ai/commentAnalyst.cpp`：评论批量流式分析（`AICommentBatch` 60/批，`AICommentTimeoutSec` 60/次，`AICommentBudgetSec` 300 总预算，重试沿用 AIRetry 8）。流式响应是 JSON，要求 summary 在第一个字段，服务端 `partialSummary()` 边收边抽 `summary` 文本回调；成功返回 labels（逐条 sentiment/score/stance）与 insight（summary/keywords/positive/neutral/negative/source=model）。失败/超预算返回 ok=false，调用方保留规则版并标 source=rules。
-- `analysisJob` 新增 `streamText`（A9 可选字段）与 `insight`；`analysisManager::process()` 在写语料前调用模型（成功覆盖规则 score/stance 并写 labelSource=model；失败或不启用写 labelSource=rules + 规则模板 insight）。
-- `server/include/builder/reportService.h` / `src/builder/reportService.cpp`：简报生成与归档。`data/reports.json` = `{updatedAt,items:[report...]}`；`POST /api/reports/generate` 模板式生成（overview+events+keywords，不调模型）→ 插入 items 头部、保存、返回 `{ok:true,report}`；`GET /api/reports` 返回 items 数组；report 额外 createdAt/summary/sections。
+- `server/include/ai/eventAi.h` / `src/ai/eventAi.cpp`：`eventAiService`，15 个 worker（`AIEventConcurrency`，默认 15）从同一队列取事件；候选为当前快照 Top10（`buildTopList(10)`），再截前 `AIEventTopN`（默认 60；-1=全部候选；0=关，第17周更新）；缓存 `data/ai/eventInsights.json`（`{model,updatedAt,items}`，ai 对象外加 source/generatedAt）；模型失败写 `source=rules` 规则模板，下一轮整点 schedule 重试；`progress()` 供 `GET /api/ai/status`。
+- `server/include/ai/commentAnalyst.h` / `src/ai/commentAnalyst.cpp`：评论全量流式分析（第17周更新：`AICommentModel=subq-savant-1.4-free`，`AICommentBatch=0` 全部一次送，`AICommentReasoningEffort=low` 仅 subq* 携带，`AICommentTimeoutSec=600`，`AICommentBudgetSec=3600`，`AICommentMaxTokens=120000`，重试 `AIRetry=8`）。流式响应是 JSON，要求 summary 在第一个字段，服务端 `partialSummary()` 边收边抽 `summary` 文本回调；成功返回 labels（逐条 sentiment/score/stance）与 insight（summary/keywords（3~6）/keyFindings（3~5）/positive/neutral/negative 百分比/source=model）。失败/超预算返回 ok=false，调用方保留规则版并标 source=rules。思考进度估算参数 `AICommentExpectedThinkingTokensPerItem=38`、`AICommentThinkingTokensPerSecond=120`。
+- `analysisJob` 新增 `streamText`、`streamChars`、`streamTokens`（`ceil(chars/3)`）、`streamThinkingTokens`、`insight`；`analysisManager::process()` 做跨批全局去重（`normalize(text)|平台码`，全部重复 → failed「本次上传没有新增评论（为空或与已有语料重复）」），在写语料前调用模型（成功覆盖规则 score/stance 并写 labelSource=model；失败或不启用写 labelSource=rules + 规则模板 insight），写语料成功后持久化 `data/commentInsights.json`（`{updatedAt, items:{eventId:{eventId,batchId,jobId,summary,keywords,keyFindings,positive,neutral,negative,source,model,sampleCount,generatedAt}}}`），详情接口以 `commentInsight` 返回。
+- `server/include/builder/reportService.h` / `src/builder/reportService.cpp`：简报生成与归档。`data/reports.json` = `{updatedAt,items:[report...]}`（最多 200 条）；`POST /api/reports/generate` 创建异步 job 返回 `202 {ok:true,jobId:"rjob_YYYYMMDD_NNN"}`，后台线程取 overview(60 个内 Top10 事件)/keywords/全量数据包（含三套趋势、平台热榜、Top10 事件、评论聚合与 `commentCoverage`）调 `reportAnalyst`（默认 `deepseek-v4.1-flash`，`AIReportTimeoutSec=300` 最多 2 次尝试，`AIReportMaxTokens=12000`）；成功报告 `source=model`，含 `headline`/`summary`（模型 `executiveSummary` 映射，250~350 字）/`sections`（6 节）/`keySignals`/`suggestions`/`citedEventIds`（校验为 topEvents 内 id）/`dataGaps`/`model`；AI 未启用/失败/校验失败回退模板 `source=rules`（summary+模板 sections），job 仍 done；仅取数等无法归档时 failed。`GET /api/reports` 返回 items 数组；`GET /api/reports/jobs/{jobId}` 返回流式进度字段（`progress` 8→95→96→100、`streamChars/streamTokens/streamThinkingChars/streamThinkingTokens`，token=ceil(字符/2)，分母 `AIReportExpectedThinkingTokens=2600 + AIReportExpectedChars/2=1500`）与 `report`/`message`。
 - `main.cpp`：startup 顺序新增 reportService.init / eventAiService.init；hot 成功时 eventAi.start → setRefreshHook(整点刷新回调里先 syncEventsFromHotNews 再 eventAiService.schedule) → hot.startWorker → 立刻 schedule；新增路由 `GET /api/ai/status`、`POST /api/reports/generate`；`GET /api/reports` 改真实；退出 stop eventAi。`eventsBuilder::buildCard` 末尾并入 eventAiService.get(id)（有则 card.ai）。
-- `defaultConfig.cpp` 新默认值：AIBaseUrl=https://opencode.ai/inference/go/openai/v1、AIModel=deepseek-v4.1-flash、AIKeyEnv=OPENCODE_API_KEY、AITimeoutSec=60、AIRetry=8、AIMaxTokens=1024、AIVerifySSL=true、AIEventTopN=20、AIEventConcurrency=15、AICommentEnabled=true、AICommentBatch=60、AICommentTimeoutSec=60、AICommentBudgetSec=300。
+- `defaultConfig.cpp` 当前默认值（以源码为准）：AIBaseUrl=https://opencode.ai/inference/go/openai/v1、AIModel=deepseek-v4.1-flash、AIKeyEnv=OPENCODE_API_KEY、AITimeoutSec=60、AIRetry=8、AIMaxTokens=1024、AIVerifySSL=true、AIEventTopN=60、AIEventConcurrency=15、AICommentEnabled=true、AICommentModel=subq-savant-1.4-free、AICommentReasoningEffort=low、AICommentBatch=0、AICommentTimeoutSec=600、AICommentBudgetSec=3600、AICommentMaxTokens=120000、AICommentExpectedThinkingTokensPerItem=38、AICommentThinkingTokensPerSecond=120、AIReportEnabled=true、AIReportTimeoutSec=300、AIReportMaxTokens=12000、AIReportExpectedChars=3000、AIReportExpectedThinkingTokens=2600；热榜默认 hotNewsBaseUrl=https://news.orz.ai、hotNewsPath=/api/v1/dailynews/、hotNewsPlatforms=weibo,zhihu,douyin,bilibili,baidu,cctv、hotNewsTimeoutSec=15、hotNewsCacheMinutes=30、hotNewsManualCooldownSec=60、hotNewsHistoryDays=30、hotNewsVerifySSL=false。完整表格见 `docs/api-integration.md` §14.5。
 - 调度：`hotNewsApi::startWorker` 改为启动 1 秒后首刷（缓存未过期跳过），之后每整点 +1 秒强制刷新；手动请求随时插队；`history` 同一本地小时只留一条。
 
 
@@ -331,3 +359,11 @@ main.cpp handler → 校验 multipart 与 file 字段
 - `overviewBuilder::build` 新增 `activeTop10 = buildTopList(10).size()`；`active` 仍为 `eventManager.list(1).size()`（过滤前）。
 - `main.cpp /api/events`：无参/`scope=top10` → buildTopList；`scope=all` → 全量（可带 withinDays）；显式 `withinDays=N` 走旧窗口。
 - `eventAiService::schedule` 候选改为 `buildTopList(10)`，`AIEventTopN` 默认 60。`reportService` 重点事件改 Top10，summary 用 activeTop10 + 过滤前 active。
+
+
+## 第17周收尾与模型接入（2026-12-23）
+
+- **评论全量模型分析**：取消文件大小与行数限制；`AICommentModel=subq-savant-1.4-free`、`AICommentBatch=0`、`AICommentTimeoutSec=600`、`AICommentBudgetSec=3600`、`AICommentMaxTokens=120000`、`AICommentReasoningEffort=low`（仅 subq*）；成功输出 `insight{summary,keywords,keyFindings,positive,neutral,negative,source=model}` 并逐条覆盖 `score/stance/labelSource`；失败/超预算回退规则版；`analysisManager::process()` 跨批全局去重（含已有语料），全部重复返回 failed；写语料成功后持久化 `data/commentInsights.json`；A9 响应含 `streamText/streamChars/streamTokens/streamThinkingTokens`。
+- **AI 舆情简报**：`reportService::startGenerate` 异步 job（`202 {ok,jobId}`，`rjob_YYYYMMDD_NNN`）+ `getJob`（`progress/stage/streamChars/streamTokens/streamThinkingChars/streamThinkingTokens/report?/message?`）；`reportAnalyst` 组装全量数据包（overview、三套趋势、平台/热榜、关键词、Top10 事件及评论聚合/洞察、commentCoverage）流式调 `AIModel`；成功 `source=model`（`headline/summary(executiveSummary 映射)/sections(6)/keySignals/suggestions/citedEventIds/dataGaps/model/generatedAt`），失败/校验失败回退 `source=rules` 模板；归档 `data/reports.json`（最多 200 条，`saveMtx` 串行原子写）。进度分母 `AIReportExpectedThinkingTokens=2600 + AIReportExpectedChars/2=1500`，token 估算为 `ceil(字符/2)`，progress `8 + int(87×ratio)` 封顶 95 → 96 → 100。
+- **事件 AI 研判**：`AIEventTopN` 默认 60（覆盖当前 Top10 全部候选），工作线程 15；`/api/ai/status` 供前端总览/事件页每 3s 轮询；`event.ai` 有缓存即返回。
+- **前端 v1.4.0**：`activeTop10` KPI、`scope=all` 导入/搜索、评论上传去掉文件大小/行数拦截并展示流式估算与 `keyFindings`、详情优先 `event.commentInsight`、简报页接入异步 job、昵称打码 `maskUser`、真实团队信息与占位清理；`/api/alerts` 仍恒 `[]`，`PATCH /api/alerts/{id}` 与 `/api/hot-topics` 未实现，`/api/sources` 的 `models` 静态文案仍写「本地模板」。
