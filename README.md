@@ -116,7 +116,7 @@ curl -s "http://127.0.0.1:8080/api/events" | head -c 400
 
 - 无登录/账号/权限，属课程演示定位；仅支持本机 `localStorage` 保存预警/重点监测标记与评论上传记录，清除本机记录不影响服务端语料与洞察。
 - 预警引擎未接入（`/api/alerts` 恒 `[]`）；`risk` / `riskLevel` / `heat` / `heatDelta` / `mood` / 评论 `tag` 不返回，因此事件页高风险计数恒 0、按风险排序退化。
-- 事件简报是前端本地 Markdown 汇总；AI 提示词未外置；`/api/sources` 的 `pipeline`/`models` 为静态文案（`models` 中「简报生成」tag 仍写「本地模板」）。
+- 事件简报是前端本地 Markdown 汇总；AI 提示词未外置；`/api/sources` 的 `pipeline`/`models` 为静态展示文案（已按当前 AI 能力更新，不随 AI 开关实时变化）。
 - 无监测清单导出、无服务端自动删除/纠错接口；`uploads/` 与任务表不自动清理；任务状态仅存内存（重启后旧 `jobId` 返回 404）。
 - 模型 key 仅环境变量；模型失败降级规则/模板版，思考/token 进度为估算值而非实际 usage；AI 生成内容需人工复核。
 

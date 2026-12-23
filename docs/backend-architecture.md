@@ -294,7 +294,7 @@ POST /api/analysis/comments (multipart)
 1. **评论缺 `tag` 字段**：契约保留该字段但后端不产出，前端缺失时只渲染正文。
 2. **预警引擎未接入**：`/api/alerts` 恒为 `[]`、`pendingAlerts` 恒为 0；`PATCH /api/alerts/{id}`（R2）与 `/api/hot-topics`（R3）未实现（404）；前端预警页只显示空态，本机标记只写 `localStorage`。
 3. **未返回字段**：`risk` / `riskLevel` / `heat` / `heatDelta` / `mood` / `volumeDelta` / `negativeDelta` / `activeDelta` 仍不返回；事件页高风险计数恒 0、按风险排序退化。
-4. **来源口径混合**：评论默认规则标注，AI 成功时逐条覆盖并标 `labelSource=model`，失败/漏标保留规则值并标 `rules`；`/api/sources` 的 `pipeline`/`models` 仍是静态文案（`models` 中「简报生成」tag 仍写「本地模板」），不反映 AI 已接入。
+4. **来源口径混合**：评论默认规则标注，AI 成功时逐条覆盖并标 `labelSource=model`，失败/漏标保留规则值并标 `rules`；`/api/sources` 的 `pipeline`/`models` 为静态展示文案（不随 AI 开关实时变化），已按当前 AI 能力与规则/模板兜底口径更新。
 5. **事件简报无后端接口**：详情页「生成事件简报」是前端本地 Markdown 汇总（非模型生成）；各 AI system prompt 仍硬编码在 `server/src/ai/*.cpp`，未外置。
 6. **事件合并无 HTTP 入口**：`eventManager::merge` 已实现但未暴露，`duplicates.log` 只记录不处理，灰区记录需要人工改 `events.json`。
 7. **任务状态仅内存**：评论 `jobs` 与简报 `jobs` 不持久化，进程重启后旧 `jobId` 变 404；`analysisManager::prune` 已实现但未调用，长期运行会累积任务对象。
@@ -366,4 +366,4 @@ main.cpp handler → 校验 multipart 与 file 字段
 - **评论全量模型分析**：取消文件大小与行数限制；`AICommentModel=subq-savant-1.4-free`、`AICommentBatch=0`、`AICommentTimeoutSec=600`、`AICommentBudgetSec=3600`、`AICommentMaxTokens=120000`、`AICommentReasoningEffort=low`（仅 subq*）；成功输出 `insight{summary,keywords,keyFindings,positive,neutral,negative,source=model}` 并逐条覆盖 `score/stance/labelSource`；失败/超预算回退规则版；`analysisManager::process()` 跨批全局去重（含已有语料），全部重复返回 failed；写语料成功后持久化 `data/commentInsights.json`；A9 响应含 `streamText/streamChars/streamTokens/streamThinkingTokens`。
 - **AI 舆情简报**：`reportService::startGenerate` 异步 job（`202 {ok,jobId}`，`rjob_YYYYMMDD_NNN`）+ `getJob`（`progress/stage/streamChars/streamTokens/streamThinkingChars/streamThinkingTokens/report?/message?`）；`reportAnalyst` 组装全量数据包（overview、三套趋势、平台/热榜、关键词、Top10 事件及评论聚合/洞察、commentCoverage）流式调 `AIModel`；成功 `source=model`（`headline/summary(executiveSummary 映射)/sections(6)/keySignals/suggestions/citedEventIds/dataGaps/model/generatedAt`），失败/校验失败回退 `source=rules` 模板；归档 `data/reports.json`（最多 200 条，`saveMtx` 串行原子写）。进度分母 `AIReportExpectedThinkingTokens=2600 + AIReportExpectedChars/2=1500`，token 估算为 `ceil(字符/2)`，progress `8 + int(87×ratio)` 封顶 95 → 96 → 100。
 - **事件 AI 研判**：`AIEventTopN` 默认 60（覆盖当前 Top10 全部候选），工作线程 15；`/api/ai/status` 供前端总览/事件页每 3s 轮询；`event.ai` 有缓存即返回。
-- **前端 v1.4.0**：`activeTop10` KPI、`scope=all` 导入/搜索、评论上传去掉文件大小/行数拦截并展示流式估算与 `keyFindings`、详情优先 `event.commentInsight`、简报页接入异步 job、昵称打码 `maskUser`、真实团队信息与占位清理；`/api/alerts` 仍恒 `[]`，`PATCH /api/alerts/{id}` 与 `/api/hot-topics` 未实现，`/api/sources` 的 `models` 静态文案仍写「本地模板」。
+- **前端 v1.4.0**：`activeTop10` KPI、`scope=all` 导入/搜索、评论上传去掉文件大小/行数拦截并展示流式估算与 `keyFindings`、详情优先 `event.commentInsight`、简报页接入异步 job、昵称打码 `maskUser`、真实团队信息与占位清理；`/api/alerts` 仍恒 `[]`，`PATCH /api/alerts/{id}` 与 `/api/hot-topics` 未实现；`/api/sources` 的 `models` 静态文案已同步为 AI 评论模型/简报（失败回退模板）。
