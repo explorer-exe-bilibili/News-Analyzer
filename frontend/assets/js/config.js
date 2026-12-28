@@ -23,8 +23,6 @@ window.GUANLAN_CONFIG = {
     events: "/api/events",
     event: (id) => `/api/events/${encodeURIComponent(id)}`,
     keywords: "/api/keywords",
-    alerts: "/api/alerts",
-    alert: (id) => `/api/alerts/${encodeURIComponent(id)}`,
     reports: "/api/reports",
     generateReport: "/api/reports/generate",
     reportJob: (id) => `/api/reports/jobs/${encodeURIComponent(id)}`,

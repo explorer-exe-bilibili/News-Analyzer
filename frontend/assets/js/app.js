@@ -22,11 +22,6 @@
   const WEEKDAYS = "日一二三四五六";
   const DAY_MS = 86400000;
   const STANCE_LABEL = { support: "支持", neutral: "中立", question: "质疑" };
-  const ALERT_STATUS = {
-    pending: "待处理",
-    watching: "观察中",
-    closed: "已关闭",
-  };
 
   const state = {
     range: "24h",
@@ -34,15 +29,12 @@
     eventCategory: "全部",
     eventSort: "heat",
     eventQuery: "",
-    alertFilter: "all",
     reportIndex: 0,
     reportsCache: [],
     eventsCache: [],
     searchPool: null,
-    alertsCache: [],
     sourcesCache: null,
     commentTab: "all",
-    alertMap: readJSON("guanlan-alerts", {}),
     watch: readJSON("guanlan-watch", []),
     analysis: readJSON("guanlan-analysis", {}),
     hotNewsUpdatedAt: "",
@@ -146,18 +138,6 @@
     if (!el) return;
     el.textContent = String(count || 0);
     el.hidden = !count;
-  }
-
-  function setAlertBadges(alerts) {
-    const list = Array.isArray(alerts) ? alerts : [];
-    const pending = list.filter((a) => (state.alertMap[a.id] || a.status) === "pending").length;
-    const navBadge = document.getElementById("nav-alert-count");
-    const dot = document.getElementById("top-alert-dot");
-    if (navBadge) {
-      navBadge.textContent = String(pending);
-      navBadge.hidden = !pending;
-    }
-    if (dot) dot.hidden = !pending;
   }
 
   function fmtNum(n) {
@@ -519,7 +499,7 @@
     if (parts[0] === "events" && parts[1]) {
       return { name: "event", id: decodeURIComponent(parts[1]) };
     }
-    if (["dashboard", "events", "alerts", "reports", "sources", "import"].includes(parts[0])) {
+    if (["dashboard", "events", "reports", "sources", "import"].includes(parts[0])) {
       return { name: parts[0] };
     }
     return { name: "dashboard" };
@@ -540,7 +520,6 @@
       dashboard: ["工作台", "态势总览"],
       events: ["工作台", "热点事件"],
       event: ["热点事件", eventTitle || "事件详情"],
-      alerts: ["工作台", "预警中心"],
       reports: ["工作台", "舆情简报"],
       import: ["数据", "数据导入"],
       sources: ["数据", "数据与信源"],
@@ -584,7 +563,6 @@
     document.title = page.title || "观澜 GUANLAN · 新闻热点分析";
     if (page.mount) page.mount();
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    setAlertBadges(state.alertsCache);
   }
 
   async function buildPage(route) {
@@ -593,8 +571,6 @@
         return eventsPage();
       case "event":
         return eventDetailPage(route.id);
-      case "alerts":
-        return alertsPage();
       case "reports":
         return reportsPage();
       case "import":
@@ -696,7 +672,7 @@
       : errorBlock("总览指标暂不可用", overviewError);
 
     const heroSub = overview
-      ? `本次抓取 <strong>${fmtNum(scanned || 0)}</strong> 条热榜内容，覆盖 <strong>${sourceCount == null ? "—" : sourceCount}</strong> 个信源，识别 <strong>${isNum(activeCount) ? activeCount : "—"}</strong> 个活跃议题，触发 <strong>${isNum(overview.pendingAlerts) ? overview.pendingAlerts : "—"}</strong> 条风险提示。`
+      ? `本次抓取 <strong>${fmtNum(scanned || 0)}</strong> 条热榜内容，覆盖 <strong>${sourceCount == null ? "—" : sourceCount}</strong> 个信源，识别 <strong>${isNum(activeCount) ? activeCount : "—"}</strong> 个活跃议题。`
       : "数据服务暂不可用，以下指标与图表将显示空态。";
 
     const scores = sorted.map(eventScore);
@@ -832,7 +808,6 @@
           <p class="hero-sub">${heroSub}</p>
           <div class="hero-actions">
             <button class="btn btn-primary" type="button" data-action="generate-brief">${icon("sparkles")}生成今日简报</button>
-            <a class="btn btn-ghost" href="#/alerts">${icon("bell")}查看预警<span class="tag tag-negative" style="margin-left:2px">${isNum(overview && overview.pendingAlerts) ? overview.pendingAlerts : "—"}</span></a>
           </div>
         </div>
         <aside class="hero-aside" aria-label="今日概况">
@@ -1800,161 +1775,21 @@
   }
 
   /* ---------------------------------------------------------
-     Alerts
-     --------------------------------------------------------- */
-
-  async function alertsPage() {
-    const alerts = await API.alerts();
-    const list = Array.isArray(alerts) ? alerts : [];
-    state.alertsCache = list.map((a) => ({ ...a, status: state.alertMap[a.id] || a.status }));
-    setAlertBadges(state.alertsCache);
-
-    const html = `
-      <section class="page-head">
-        <div>
-          <div class="eyebrow">Early Warning</div>
-          <h1>预警中心</h1>
-          <p>基于热榜排名跃升、跨平台扩散与重复出现等可观测信号的分级提示。当前版本尚未接入规则引擎与预警触发，列表可能为空；页面上的状态操作仅作本机标记。</p>
-        </div>
-        <div class="page-head-actions">
-          <button class="btn btn-primary" type="button" data-action="generate-brief">${icon("sparkles")}生成简报</button>
-        </div>
-      </section>
-
-      <div id="alert-stats" class="alert-stats"></div>
-
-      <div class="alert-toolbar">
-        <div class="filter-chips" role="group" aria-label="预警状态筛选">
-          ${alertFilterBtn("all", "全部")}
-          ${alertFilterBtn("pending", "待处理")}
-          ${alertFilterBtn("watching", "观察中")}
-          ${alertFilterBtn("closed", "已关闭")}
-        </div>
-        <span class="result-line" style="margin:0" id="alert-result-line"></span>
-      </div>
-
-      <div id="alert-list" class="alert-list"></div>
-
-      <div class="alert-rule-note">${icon("info")}预警规则引擎尚未接入；页面上的观察、关闭与重新打开仅在本机标记并保存于当前浏览器，不会回写服务端或同步到其他设备。</div>`;
-
-    return {
-      title: "预警中心 · 观澜 GUANLAN",
-      html,
-      mount() {
-        paintAlerts();
-
-        $$("[data-alert-filter]", view).forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.alertFilter = btn.dataset.alertFilter;
-            $$("[data-alert-filter]", view).forEach((b) => b.classList.toggle("active", b === btn));
-            paintAlerts();
-          });
-        });
-
-        const list = $("#alert-list");
-        list.addEventListener("click", (e) => {
-          const btn = e.target.closest("[data-alert-action]");
-          if (!btn) return;
-          const id = btn.dataset.id;
-          const action = btn.dataset.alertAction;
-          const alert = state.alertsCache.find((a) => a.id === id);
-          if (!alert) return;
-          const next = action === "ack" ? "watching" : action === "close" ? "closed" : "pending";
-          state.alertMap[id] = next;
-          writeJSON("guanlan-alerts", state.alertMap);
-          alert.status = next;
-          paintAlerts();
-          setAlertBadges(state.alertsCache);
-          const text = { ack: "已在本机标记为观察中", close: "已在本机标记为已关闭", reopen: "已在本机标记为待处理" }[action] || "本机标记已更新";
-          toast(`${text}（仅保存于当前浏览器）`, { title: "本机标记已保存" });
-        });
-
-        const briefBtn = $('[data-action="generate-brief"]', view);
-        if (briefBtn) {
-          briefBtn.addEventListener("click", () => {
-            state.autoOpenGenerate = true;
-            location.hash = "#/reports";
-          });
-        }
-      },
-    };
-  }
-
-  function alertFilterBtn(key, label) {
-    return `<button class="filter-chip ${state.alertFilter === key ? "active" : ""}" type="button" data-alert-filter="${key}">${label}</button>`;
-  }
-
-  function paintAlerts() {
-    const alerts = state.alertsCache || [];
-    const pending = alerts.filter((a) => a.status === "pending").length;
-    const watching = alerts.filter((a) => a.status === "watching").length;
-    const closed = alerts.filter((a) => a.status === "closed").length;
-    const stats = $("#alert-stats");
-    if (stats) {
-      stats.innerHTML = `
-        <div class="alert-stat"><span class="alert-stat-icon red">${icon("alert")}</span><div><b>${pending}</b><span>待处理 · 仅本机标记</span></div></div>
-        <div class="alert-stat"><span class="alert-stat-icon gold">${icon("eye")}</span><div><b>${watching}</b><span>观察中 · 仅本机标记</span></div></div>
-        <div class="alert-stat"><span class="alert-stat-icon green">${icon("check")}</span><div><b>${closed}</b><span>已关闭 · 仅本机标记</span></div></div>`;
-    }
-    const filtered = state.alertFilter === "all" ? alerts : alerts.filter((a) => a.status === state.alertFilter);
-    const line = $("#alert-result-line");
-    if (line) line.innerHTML = `共 <b>${filtered.length}</b> 条 · 按触发时间排序`;
-    const list = $("#alert-list");
-    if (list) list.innerHTML = filtered.length ? filtered.map(alertCardHTML).join("") : `<div class="empty-state">${icon("shield")}<strong>当前没有该状态的预警</strong><p>预警规则引擎接入后，触发的提示会显示在这里。</p></div>`;
-  }
-
-  function alertCardHTML(alert) {
-    const statusText = ALERT_STATUS[alert.status] || "未知状态";
-    const metrics = Array.isArray(alert.metrics) ? alert.metrics : [];
-    const actions = alert.status === "pending"
-      ? `<button class="btn btn-ghost btn-sm" type="button" data-alert-action="ack" data-id="${alert.id}">${icon("eye")}转入观察</button>
-         <button class="btn btn-ghost btn-sm" type="button" data-alert-action="close" data-id="${alert.id}">${icon("check")}关闭预警</button>`
-      : alert.status === "watching"
-        ? `<button class="btn btn-ghost btn-sm" type="button" data-alert-action="close" data-id="${alert.id}">${icon("check")}关闭预警</button>`
-        : `<button class="btn btn-ghost btn-sm" type="button" data-alert-action="reopen" data-id="${alert.id}">${icon("refresh")}重新打开</button>`;
-    return `<article class="alert-item ${esc(alert.level || "")} ${alert.status === "closed" ? "closed" : ""}">
-      <span class="alert-stripe"></span>
-      <div class="alert-content">
-        <div class="alert-head">
-          <span class="alert-level"><i></i>${esc(alert.levelLabel || "预警")}</span>
-          ${alert.priority ? `<span class="alert-priority">${esc(alert.priority)}</span>` : ""}
-          <span class="alert-status ${esc(alert.status || "")}"><i></i>${statusText}</span>
-        </div>
-        <h3 class="alert-title"><a href="#/events/${alert.eventId}">${esc(alert.title || "未命名预警")}</a></h3>
-        ${alert.trigger ? `<p class="alert-trigger">${esc(alert.trigger)}</p>` : ""}
-        <div class="alert-meta-row">
-          ${metrics.map((m) => `<span class="alert-metric">${esc(m.label)} <b>${esc(m.value)}</b></span>`).join("")}
-          ${alert.time ? `<span class="alert-time">${esc(alert.time)}</span>` : ""}
-        </div>
-        <div class="alert-actions">
-          ${alert.owner ? `<span class="alert-owner"><span class="avatar">${esc(String(alert.owner).slice(0, 1))}</span>${esc(alert.owner)} · 负责人</span>` : ""}
-          <a class="btn btn-sm btn-ghost" href="#/events/${alert.eventId}">${icon("external")}查看事件</a>
-          ${actions}
-        </div>
-      </div>
-    </article>`;
-  }
-
-  /* ---------------------------------------------------------
      Reports
      --------------------------------------------------------- */
 
   async function reportsPage() {
-    const [reportsRes, eventsRes, overviewRes, alertsRes] = await Promise.allSettled([
+    const [reportsRes, eventsRes, overviewRes] = await Promise.allSettled([
       API.reports(),
       API.events(),
       API.overview(state.range),
-      API.alerts(),
     ]);
     const reports = reportsRes.status === "fulfilled" && Array.isArray(reportsRes.value) ? reportsRes.value : [];
     const events = eventsRes.status === "fulfilled" && Array.isArray(eventsRes.value) ? eventsRes.value : [];
     const overview = overviewRes.status === "fulfilled" ? overviewRes.value : null;
-    const alerts = alertsRes.status === "fulfilled" && Array.isArray(alertsRes.value) ? alertsRes.value : [];
 
     state.eventsCache = events;
-    state.alertsCache = alerts;
     setEventCount(events.length);
-    setAlertBadges(alerts);
 
     const allReports = reports;
     state.reportsCache = allReports;
@@ -1967,7 +1802,7 @@
         <div>
           <div class="eyebrow">Situation Briefing</div>
           <h1>舆情简报</h1>
-          <p>汇总公开热榜、标题情感估计与预警信号，形成可复核的简报初稿；发布前需人工核对。</p>
+          <p>汇总公开热榜与标题情感估计，形成可复核的简报初稿；发布前需人工核对。</p>
         </div>
         <div class="page-head-actions">
           <button class="btn btn-primary" type="button" data-action="new-report">${icon("sparkles")}生成新简报</button>
@@ -1994,7 +1829,7 @@
               <button class="btn btn-ghost btn-sm" type="button" data-report-action="print" ${hasReport ? "" : "disabled"}>${icon("print")}<span>打印</span></button>
             </div>
           </div>
-          <div id="report-preview">${reportHTML(selected, events, overview, alerts)}</div>
+          <div id="report-preview">${reportHTML(selected, events, overview)}</div>
         </div>
       </div>`;
 
@@ -2008,7 +1843,7 @@
             const report = state.reportsCache[state.reportIndex];
             $$(".report-list-item", view).forEach((b) => b.classList.toggle("active", b === btn));
             const preview = $("#report-preview");
-            if (preview) preview.innerHTML = reportHTML(report, events, overview, alerts);
+            if (preview) preview.innerHTML = reportHTML(report, events, overview);
             window.scrollTo({ top: 0, behavior: "smooth" });
           });
         });
@@ -2024,11 +1859,11 @@
             if (btn.dataset.reportAction === "print") {
               window.print();
             } else if (btn.dataset.reportAction === "copy") {
-              await copyText(reportMarkdown(report, events, overview, alerts));
+              await copyText(reportMarkdown(report, events, overview));
               toast("简报正文已复制为 Markdown", { title: "复制成功" });
             } else if (btn.dataset.reportAction === "download") {
               const stamp = String(report.dateShort || "").replace("/", "-");
-              downloadText(`观澜舆情简报-${stamp}.md`, reportMarkdown(report, events, overview, alerts));
+              downloadText(`观澜舆情简报-${stamp}.md`, reportMarkdown(report, events, overview));
               toast("Markdown 文件已开始下载", { title: "下载中" });
             }
           });
@@ -2144,14 +1979,13 @@
     return lines.join("\n");
   }
 
-  function reportHTML(report, events, overview, alerts) {
+  function reportHTML(report, events, overview) {
     if (!report) return emptyBlock("暂无简报", "后端尚未返回简报归档，生成后将展示在这里。");
     if (Array.isArray(report.sections) && report.sections.length) return reportWithSectionsHTML(report);
     const top = (Array.isArray(events) ? events : [])
       .slice()
       .sort((a, b) => eventScore(b) - eventScore(a))
       .slice(0, 3);
-    const pending = (Array.isArray(alerts) ? alerts : []).filter((a) => (state.alertMap[a.id] || a.status) === "pending");
     const date = dateMeta();
     const primary = top[0] || null;
     const sentiment =
@@ -2193,13 +2027,9 @@
         <div class="report-highlight"><b>口径说明：</b>情感比例基于热榜标题估计，仅反映标题层面的倾向；未经评论样本复核，不应作为最终结论。</div>`
       : `<p>暂无情感与立场数据（需后端提供标题情感估计或评论样本分析）。</p>`;
 
-    const riskList = pending.length
-      ? pending.slice(0, 3).map((a) => `<li><b>${esc(a.levelLabel || "预警")}：</b>${esc(a.title || "")}${a.trigger ? `。${esc(a.trigger)}` : ""}</li>`).join("")
-      : `<li>暂无待处置预警。</li>`;
-
     const suggestionSection = aiSuggestions.length
       ? `<section class="report-section">
-          <h3><span>05</span>建议动作</h3>
+          <h3><span>04</span>建议动作</h3>
           <ul class="report-list-numbered">${aiSuggestions.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
         </section>`
       : "";
@@ -2226,8 +2056,8 @@
 
         <section class="report-section">
           <h3><span>01</span>总体态势</h3>
-          <p>本期监测窗口内，监测声量为 ${volumeText}，识别 ${activeText}活跃议题，当前待处置预警 ${pending.length} 条。数据来自公开热榜接口，按整点批次同步。</p>
-          <div class="report-highlight"><b>数据说明：</b>本简报只汇总可获取的公开热榜与预警信号；情感为基于标题的估计，未经评论样本复核。</div>
+          <p>本期监测窗口内，监测声量为 ${volumeText}，识别 ${activeText}活跃议题。数据来自公开热榜接口，按整点批次同步。</p>
+          <div class="report-highlight"><b>数据说明：</b>本简报只汇总可获取的公开热榜与标题情感估计；情感未经评论样本复核。</div>
         </section>
 
         <section class="report-section">
@@ -2241,11 +2071,6 @@
           ${sentimentBlock}
         </section>
 
-        <section class="report-section">
-          <h3><span>04</span>风险提示</h3>
-          <ul class="report-list-numbered">${riskList}</ul>
-        </section>
-
         ${suggestionSection}
       </div>
 
@@ -2256,14 +2081,13 @@
     </article>`;
   }
 
-  function reportMarkdown(report, events, overview, alerts) {
+  function reportMarkdown(report, events, overview) {
     if (!report) return "";
     if (Array.isArray(report.sections) && report.sections.length) return reportSectionsMarkdown(report);
     const top = (Array.isArray(events) ? events : [])
       .slice()
       .sort((a, b) => eventScore(b) - eventScore(a))
       .slice(0, 3);
-    const pending = (Array.isArray(alerts) ? alerts : []).filter((a) => (state.alertMap[a.id] || a.status) === "pending");
     const primary = top[0] || null;
     const sentiment =
       overview && validSentiment({ positive: overview.positive, neutral: overview.neutral, negative: overview.negative })
@@ -2271,13 +2095,13 @@
         : null;
     const aiSuggestions = primary && primary.ai && Array.isArray(primary.ai.suggestions) ? primary.ai.suggestions : [];
 
-    return `# 观澜 · 舆情简报\n\n**${report.date || ""} ${report.weekday || ""} · ${report.period || ""}**\n\n> 自动汇总内容，发布前需人工复核。情感为基于标题的估计。\n\n## 01 总体态势\n\n监测声量 ${overview && isNum(overview.volume) ? `${fmtNum(overview.volume)} 条` : "—"}，活跃议题 ${overviewActive(overview) == null ? "—" : overviewActive(overview)} 个，待处置预警 ${pending.length} 条。\n\n## 02 重点事件\n\n${top.length ? top.map((e, i) => {
+    return `# 观澜 · 舆情简报\n\n**${report.date || ""} ${report.weekday || ""} · ${report.period || ""}**\n\n> 自动汇总内容，发布前需人工复核。情感为基于标题的估计。\n\n## 01 总体态势\n\n监测声量 ${overview && isNum(overview.volume) ? `${fmtNum(overview.volume)} 条` : "—"}，活跃议题 ${overviewActive(overview) == null ? "—" : overviewActive(overview)} 个。\n\n## 02 重点事件\n\n${top.length ? top.map((e, i) => {
       const stats = [];
       if (isNum(e.heat)) stats.push(`声量 ${fmtHeat(e.heat)}`);
       else if (isNum(e.rank)) stats.push(`排名 #${e.rank}`);
       if (validSentiment(e.sentiment)) stats.push(`负面 ${e.sentiment.negative}%`);
       return `${i + 1}. **${e.title}**（${e.category || "未分类"}${stats.length ? `，${stats.join("，")}` : ""}）`;
-    }).join("\n") : "暂无事件数据。"}\n\n## 03 情绪与立场\n\n${sentiment ? `正面 ${sentiment.positive}% / 中性 ${sentiment.neutral}% / 负面 ${sentiment.negative}%（基于热榜标题估计）` : "暂无情感数据。"}\n\n## 04 风险提示\n\n${pending.map((a) => `- **${a.levelLabel || "预警"}**：${a.title || ""}${a.trigger ? `。${a.trigger}` : ""}`).join("\n") || "- 暂无待处置预警。"}${aiSuggestions.length ? `\n\n## 05 建议动作\n\n${aiSuggestions.map((s) => `- ${s}`).join("\n")}` : ""}\n\n---\n\n观澜 GUANLAN · 数据来源：公开热榜 + 人工导入样本\n`;
+    }).join("\n") : "暂无事件数据。"}\n\n## 03 情绪与立场\n\n${sentiment ? `正面 ${sentiment.positive}% / 中性 ${sentiment.neutral}% / 负面 ${sentiment.negative}%（基于热榜标题估计）` : "暂无情感数据。"}${aiSuggestions.length ? `\n\n## 04 建议动作\n\n${aiSuggestions.map((s) => `- ${s}`).join("\n")}` : ""}\n\n---\n\n观澜 GUANLAN · 数据来源：公开热榜 + 人工导入样本\n`;
   }
 
   function openGenerateModal() {
@@ -3174,7 +2998,7 @@
         ${modelsBody}
       </section>
 
-      <div class="alert-rule-note" style="margin-top:16px">${icon("shield")}热搜只读取公开榜单；评论由用户主动上传 CSV，前端仅做字段校验与预览。请勿上传含敏感个人信息的评论数据。</div>`;
+      <div class="rule-foot" style="margin-top:16px">${icon("shield")}热搜只读取公开榜单；评论由用户主动上传 CSV，前端仅做字段校验与预览。请勿上传含敏感个人信息的评论数据。</div>`;
 
     return {
       title: "数据与信源 · 观澜 GUANLAN",
@@ -3319,17 +3143,6 @@
         });
       },
     });
-  }
-
-  async function refreshAlertBadges() {
-    try {
-      const alerts = await API.alerts();
-      state.alertsCache = Array.isArray(alerts) ? alerts : [];
-      setAlertBadges(state.alertsCache);
-    } catch (error) {
-      state.alertsCache = [];
-      setAlertBadges([]);
-    }
   }
 
   function closeMobileNav() {
@@ -3515,7 +3328,6 @@
     }
   });
 
-  refreshAlertBadges();
   updateImportBadge();
   updateSyncTimeEl();
   API.hotNewsStatus()

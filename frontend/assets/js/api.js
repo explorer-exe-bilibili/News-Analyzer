@@ -120,10 +120,6 @@
       return request(`${CFG.ENDPOINTS.keywords}?range=${encodeURIComponent(range)}`);
     },
 
-    alerts() {
-      return request(CFG.ENDPOINTS.alerts);
-    },
-
     sources() {
       return request(CFG.ENDPOINTS.sources);
     },
