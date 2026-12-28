@@ -347,7 +347,7 @@ nlohmann::json eventsBuilder::buildComments(const std::string& eventId)const{
     std::stable_sort(ranked.begin(),ranked.end(),[](const auto& left,const auto& right){
         return left.first>right.first;
     });
-    for(std::size_t i=0;i<ranked.size() && i<200;++i){ comments.push_back(ranked[i].second); }
+    for(const auto& item:ranked){ comments.push_back(item.second); }
     return comments;
 }
 

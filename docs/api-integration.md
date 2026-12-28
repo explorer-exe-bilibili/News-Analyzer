@@ -6,15 +6,15 @@
 
 | --- | --- |
 
-| 文档版本 | v1.5 |
+| 文档版本 | v1.6 |
 
-| 更新日期 | 2026-12-23 |
+| 更新日期 | 2026-12-28 |
 
-| 对应前端 | v1.4.0（第17周收尾：Top10 过滤、评论全量模型分析、AI 简报异步 job） |
+| 对应前端 | v1.4.0（第17周收尾 + 删除预警同步：Top10 过滤、评论全量模型分析、AI 简报异步 job；前端已移除预警页/入口） |
 
 | 对接方式 | HTTP + JSON（UTF-8），前端为纯静态站点 |
 
-| 后端现状 | `server/` 为 C++23（CMake + vcpkg）工程，已实现本契约的 A1–A10、O1–O3、R1（异步生成 + 任务轮询）及事件/评论/简报的模型接入；预警 `/api/alerts` 仍无数据源恒返回 `[]`，`PATCH /api/alerts/{id}`（R2）与 `/api/hot-topics`（R3）未实现 |
+| 后端现状 | `server/` 为 C++23（CMake + vcpkg）工程，已实现本契约的 A1–A4、A6–A10、O1–O3、R1（异步生成 + 任务轮询）及事件/评论/简报的模型接入；**预警功能与 `/api/alerts`、`PATCH /api/alerts/{id}`（原 A5 / R2）已于 v1.6 删除**；仅 `/api/hot-topics`（R3）仍未实现（404） |
 
 
 
@@ -22,7 +22,7 @@
 
 >
 
-> v1.4 起同步了后端已实现的口径（数值单位、字段取舍、运维接口与错误码）。v1.5（2026-12-23）同步第17周收尾与模型接入：Top10 过滤与 `scope=all`、评论取消文件大小与行数限制并全量送 4M 评论模型、评论洞察持久化、流式 token 估算字段、AI 舆情简报异步 job；当前前端 v1.4.0 已同步上述契约，仅剩的真实差异与未实现项集中记录在第 10 节。
+> v1.4 起同步了后端已实现的口径（数值单位、字段取舍、运维接口与错误码）。v1.5（2026-12-23）同步第17周收尾与模型接入：Top10 过滤与 `scope=all`、评论取消大小/行数限制并全量送 4M 评论模型、评论洞察持久化、流式 token 估算字段、AI 舆情简报异步 job。v1.6（2026-12-28）同步第17周后续：**删除预警功能、`/api/alerts` 与 `pendingAlerts`，前端同步移除预警页/入口**；`GET /api/events/{id}` 的 `comments` 取消 200 条上限；评论模型 `labels` 增加唯一全覆盖校验与重试；`/api/sources` 静态文案同步为当前 AI 能力。其余第17周内容沿用 v1.5（见 §14、§15）；仍存在的真实差异集中记录在第 10 节。
 
 >
 
@@ -146,7 +146,7 @@ python -m http.server 8080
 
 | 协议 | HTTP/1.1（HTTP/2 亦可，前端无特殊要求） |
 
-| 方法 | `GET` 读取、`POST` 上传 / 手动刷新；`PATCH`（R2）预留，当前未实现（返回 `404`） |
+| 方法 | `GET` 读取、`POST` 上传 / 手动刷新 / 创建简报任务；`PATCH` 当前无业务接口（未匹配的 `/api/*` 返回 `404`） |
 
 | 路径前缀 | `/api`（与 `config.js` 的 `ENDPOINTS` 完全一致，后端不要改动路径） |
 
@@ -204,8 +204,6 @@ python -m http.server 8080
 
 | `event.firstSeen` | `今天 HH:mm` / `昨天 HH:mm` / `M月D日 HH:mm` | `昨天 21:10` | 详情页「首发」 |
 
-| `alert.time` | `今天 HH:mm` / `昨天 HH:mm` | `今天 15:42` | 预警卡片 |
-
 | `timeline[].time` | `HH:mm` | `10:30` | 详情页议题演化 |
 
 | `report.date` | `M月D日` | `12月6日` | 简报刊头、Markdown 导出 |
@@ -222,7 +220,7 @@ python -m http.server 8080
 
 >
 
-> `event.firstSeen` 与 `event.time` 都由后端转成展示文本；`timeline[].time` 由 `rankHistory` 中的时间生成（`HH:mm`）；`report.*` 由异步简报 job 生成归档（见 4.6 / 5.11）；`alert.time` 仍无数据源（预警引擎未接入，见 5.5）。
+> `event.firstSeen` 与 `event.time` 都由后端转成展示文本；`timeline[].time` 由 `rankHistory` 中的时间生成（`HH:mm`）；`report.*` 由异步简报 job 生成归档（见 4.6 / 5.11）。
 
 
 
@@ -270,8 +268,6 @@ python -m http.server 8080
 
 | A4 | `GET` | `/api/events/{id}/trend?range=24h\|7d\|30d` | 详情页切换时间范围 | **必需** |
 
-| A5 | `GET` | `/api/alerts` | 预警中心、简报页 | **必需** |
-
 | A6 | `GET` | `/api/sources` | 总览页信源分布、数据与模型页 | **必需** |
 
 | A7 | `GET` | `/api/reports` | AI 简报页归档列表 | **必需** |
@@ -285,8 +281,6 @@ python -m http.server 8080
 | R1a | `POST` | `/api/reports/generate` | 创建 AI 舆情简报任务（简报页「生成新简报」已调用，返回 202 + `jobId`） | **必需（已实现）** |
 
 | R1b | `GET` | `/api/reports/jobs/{jobId}` | 轮询简报生成进度与流式 token 估算（每 600ms，最长约 11 分钟） | **必需（已实现）** |
-
-| R2 | `PATCH` | `/api/alerts/{id}` | 预警状态流转（未实现，返回 404；前端本机标记只写 `localStorage`） | 预留 |
 
 | R3 | `GET` | `/api/hot-topics` | 公开热搜榜原始快照（未实现，返回 404；页面用 `/api/events` 与 `/api/hotnews` 代替） | 预留 |
 
@@ -316,13 +310,15 @@ python -m http.server 8080
 
 | `#/events/:id` | A2 / A3 / A4 / O3 | 事件完整对象、`comments`、`trend`、`timeline`、`related`、`corpus`、`ai`、`commentInsight` |
 
-| `#/alerts` | A5 | 后端恒 `[]`，前端显示空态；状态筛选/本机标记只写 `localStorage` |
-
-| `#/reports` | A1 / A2 / A5 / A7 / R1a / R1b | 指标 + 热点事件 + 归档 + 异步生成 job 进度与结果（不再本地模拟） |
+| `#/reports` | A1 / A2 / A7 / R1a / R1b | 指标 + 热点事件 + 归档 + 异步生成 job 进度与结果（不再本地模拟） |
 
 | `#/import` | A2(`scope=all`) / A8 / A9 | 全量事件下拉框、评论 CSV 上传、分析任务进度、流式摘要与本地记录 |
 
 | `#/sources` | A6 | `sources` / `pipeline` / `models` |
+
+
+
+> **v1.6 编号说明**：预警功能已整体删除，原 `A5`（`GET /api/alerts`）与 `R2`（`PATCH /api/alerts/{id}`）不再存在于契约，编号不复用（避免与历史文档/交接中的引用错位）；`A6`–`A10` 与 `R3` 保持原编号。前端已同步移除 `#/alerts` 预警页、侧栏/顶栏预警入口与铃铛角标、`/api/alerts` 请求以及 `localStorage` 的预警状态；访问 `#/alerts` 会按未知路由回退到 `#/dashboard`。简报页与总览页不再展示或请求预警信息。原 §4.4（Alert 数据模型）与 §5.5（`GET /api/alerts`）已删除，其余小节编号保持不变以兼容既有引用。
 
 
 
@@ -369,8 +365,6 @@ python -m http.server 8080
 | `neutral` | number | 是 | 中性占比（0–100 整数），基于标题用词估计 |
 
 | `scanned` | number | 是 | 与 `volume` 相同（同一份快照），用于首屏「本次抓取」文案 |
-
-| `pendingAlerts` | number | 是 | 待处置预警数；**当前恒为 `0`**（预警模块未接入） |
 
 | `trend` | Trend | 是 | 与请求的 `range` 对应；**无历史快照时返回空对象 `{}`**（前端显示空态） |
 
@@ -468,7 +462,7 @@ python -m http.server 8080
 
 | `timeline` | array | 否 | 仅详情返回，议题演化节点（见 4.3.3），由 `rankHistory` 生成、按时间升序；列表不返回 |
 
-| `comments` | array | 否 | 仅详情返回，代表性评论（见 4.3.4），最多 200 条、按 `likes` 降序；无语料时 `[]`。前端展示时对 `user` 打码（见 4.3.4） |
+| `comments` | array | 否 | 仅详情返回，该事件语料的**全部评论**（v1.6 起取消 200 条上限）、按 `likes` 降序；无语料时 `[]`。前端展示时对 `user` 打码（见 4.3.4） |
 
 | `related` | string[] | 否 | 仅详情返回，最多 2 个其它事件 id，按关键词 Jaccard 相似度（0.65）与标题 2-gram Jaccard 相似度（0.35）加权从高到低排序（同分按 id 升序）；至少共享一个关键词或标题足够相似才入选；无关联时为 `[]`；列表不返回 |
 
@@ -590,7 +584,7 @@ python -m http.server 8080
 
 | `score` | number | 是 | 情感分 `-1`–`1`（前端保留 2 位小数并加正负号）。默认 `词表极性 / 100`；模型成功标注时写模型返回的 `score`（截断到 ±1） |
 
-| `labelSource` | string | 是 | 该条评论标签来源：`model`（模型标注）或 `rules`（规则版）。AI 未启用/失败/超预算，或模型未覆盖该条时按规则值落盘并标 `rules` |
+| `labelSource` | string | 是 | 该条评论标签来源：`model`（模型标注）或 `rules`（规则版）。模型成功时须唯一覆盖本批全部评论并标 `model`；AI 未启用/失败/超预算/重试后仍未全覆盖时，整批保留规则值并标 `rules` |
 
 | `batchId` | string | 是 | 导入批次，形如 `b_job_20261214_001` |
 
@@ -598,7 +592,7 @@ python -m http.server 8080
 
 
 
-> 标签口径：默认规则映射为 `score ≤ -0.30` → `question`（质疑）、`score ≥ 0.30` → `support`（支持）、其余 `neutral`（负面为负分）。当评论 AI 分析成功（默认 `AICommentEnabled=true` 且模型可用）时，模型返回的逐条 `sentiment` / `score` / `stance` 会覆盖规则值并写 `labelSource: "model"`；AI 未启用、失败、超时/超预算或模型漏标时保留规则值并写 `labelSource: "rules"`。前端对 `labelSource === "rules"` 的评论标「规则版」，`insight.source === "rules"` 时观点摘要标「规则版观点摘要」，不要笼统宣称全部为模型识别。详情 `sentiment` / `stance` 聚合按落盘后的 `score` / `stance` 统计。
+> 标签口径：默认规则映射为 `score ≤ -0.30` → `question`（质疑）、`score ≥ 0.30` → `support`（支持）、其余 `neutral`（负面为负分）。当评论 AI 分析成功（默认 `AICommentEnabled=true` 且模型可用）时，服务端要求 `labels` 用唯一 `index` 覆盖本批全部评论（遗漏、重复或越界即判该次返回不合规并重试）；通过校验后逐条 `sentiment` / `score` / `stance` 覆盖规则值并写 `labelSource: "model"`。AI 未启用、失败、超时/超预算或重试耗尽仍未全覆盖时保留规则值并写 `labelSource: "rules"`。前端对 `labelSource === "rules"` 的评论标「规则版」，`insight.source === "rules"` 时观点摘要标「规则版观点摘要」，不要笼统宣称全部为模型识别。详情 `sentiment` / `stance` 聚合按落盘后的 `score` / `stance` 统计。
 
 
 
@@ -769,46 +763,6 @@ python -m http.server 8080
 
 
 > 前端详情页优先使用 `event.commentInsight` 展示评论洞察（`source: "rules"` 时标「规则版」）；`localStorage` 中的旧摘要记录仅作兜底。上传任务 `done` 时 job 的 `insight` 字段不含 `eventId` / `batchId` / `jobId` / `model` / `sampleCount` / `generatedAt`，其余字段一致（见 4.7）。
-
-
-
-### 4.4 Alert（预警）
-
-
-
-> 当前实现：预警引擎/数据源尚未接入，`GET /api/alerts` 恒返回空数组 `[]`（HTTP 200），前端显示空态；`PATCH /api/alerts/{id}`（R2）未实现。下表为未来接入预警引擎后的字段约定。
-
-
-
-| 字段 | 类型 | 必填 | 说明 |
-
-| --- | --- | --- | --- |
-
-| `id` | string | 是 | 唯一标识 |
-
-| `level` | string | 是 | `red` / `orange` / `yellow`，对应红/橙/黄三级（CSS 类名） |
-
-| `levelLabel` | string | 是 | 展示用等级名，如 `红色预警` |
-
-| `priority` | string | 是 | 优先级，如 `P1` / `P2` / `P3` |
-
-| `eventId` | string | 是 | 关联事件 id，必须能在 `/api/events` 中找到（用于「去处置」跳转） |
-
-| `title` | string | 是 | 预警标题 |
-
-| `trigger` | string | 是 | 触发原因说明 |
-
-| `time` | string | 是 | 触发时间展示文本 |
-
-| `status` | string | 是 | `pending`（待处置）/ `watching`（观察中）/ `closed`（已关闭） |
-
-| `owner` | string | 是 | 负责人角色名（示例用中性角色，不写真实人名） |
-
-| `metrics` | array | 是 | `[{ "label": "负面增幅", "value": "+42%" }]`，前端按 `label value` 展示，值建议为字符串 |
-
-
-
-> 预警页当前只显示空态（`/api/alerts` 恒为 `[]`）；前端若收到数据，会把用户在本机的状态标记写入 `localStorage`（`guanlan-alerts`）并覆盖接口返回值，不回传后端（R2 未实现）。原「规则配置」硬编码弹窗与「归档/处置记录」类文案已在第17周清理。
 
 
 
@@ -1044,7 +998,7 @@ python -m http.server 8080
 | `summary` | string | 观点摘要。模型版 150~250 字；规则版为「规则版分析：共 N 条评论，正面 x 条、中立 y 条、负面 z 条。」 |
 | `keywords` | string[] | 3~6 个关键词（模型版；跨批去重，最多 6 个）；规则版 `[]` |
 | `keyFindings` | string[] | 3~5 条关键发现，每条一句话（模型版；跨批去重，最多 8 个）；规则版 `[]` |
-| `positive` / `neutral` / `negative` | number | 百分比整数（合计 100）。模型版按模型给出的逐条情感标签计数换算（模型漏标的评论不计入分母）；规则版按规则 polarity 以 ±30 分界计数换算。**不是条数** |
+| `positive` / `neutral` / `negative` | number | 百分比整数（合计 100）。模型版按模型给出的逐条情感标签计数换算（模型成功时已要求 `labels` 唯一全覆盖，故分母为本批全部评论）；规则版按规则 polarity 以 ±30 分界计数换算。**不是条数** |
 | `source` | string | `model` 或 `rules` |
 
 > `insight` 是任务内嵌对象，不含 `eventId` / `batchId` / `jobId` / `model` / `sampleCount` / `generatedAt`；这些字段由服务端在写语料成功后持久化到 `data/commentInsights.json`，并通过 `GET /api/events/{id}` 的 `commentInsight` 返回（见 4.3.6）。模型名为 `AICommentModel`（默认 `subq-savant-1.4-free`）。
@@ -1054,7 +1008,7 @@ python -m http.server 8080
 - **不限制文件大小 / 行数**：前端不再拦截文件大小或行数；后端 HTTP 请求体上限设为最大值，CSV 解析按 `INT_MAX` 计行（实际受内存/磁盘约束）。前端读取整个文件做字段校验与前 3 条预览，大文件会提示「读取与上传可能需要等待」，上传 XHR 超时 `600000ms`，随后任务轮询总时限约 60 分钟（每 700ms 一次，轮询请求沿用默认 8s 超时）。
 - **跨次上传全局去重**：每次任务先载入该事件已有语料，按 `normalize(text) + "|" + 规范平台码` 建立 `seen`；同批次内也去重。重复旧评论不再追加、也不再送模型。若本次上传没有任何新增评论，任务 `failed`，`message` 为「本次上传没有新增评论（为空或与已有语料重复）」，前端直接展示该 message。去重按事件隔离；同一段文本出现在不同平台（或不同事件）仍分别计数。
 - **全量送模型**：默认 `AICommentEnabled=true`、`AICommentModel=subq-savant-1.4-free`（4M 上下文免费模型）、`AICommentBatch=0`（全部评论一次送；正数为分批兼容）、`AICommentReasoningEffort=low`（仅 `subq*` 模型请求携带 `reasoning_effort`，换用其他模型不带）、`AICommentTimeoutSec=600`（单次请求）、`AICommentBudgetSec=3600`（任务总预算）、`AICommentMaxTokens=120000`、`AIRetry=8`（最多尝试 9 次，退避 1/2/4/8/15 秒封顶）；`AICommentExpectedThinkingTokensPerItem=38`、`AICommentThinkingTokensPerSecond=120` 仅用于思考进度估算。以上默认值以 `defaultConfig.cpp` 为准（汇总见 §14.5）。
-- **模型输出**：要求只输出 JSON，字段顺序 `summary` 最前，随后 `keywords`（3~6 个）、`keyFindings`（3~5 条）、`labels`（与评论一一对应的 `{index, sentiment, score, stance}`）。`summary` 在第一个字段便于服务端流式抽取 `streamText`。模型成功时逐条覆盖 `score` / `stance` 并写 `labelSource: "model"`；失败/超时/超预算保留规则值并写 `labelSource: "rules"`，任务仍可为 `done`（只是 `insight.source = "rules"`）。模型成功但个别评论未被 `labels` 覆盖时，该评论保留规则值并标 `rules`。
+- **模型输出**：要求只输出 JSON，字段顺序 `summary` 最前，随后 `keywords`（3~6 个）、`keyFindings`（3~5 条）、`labels`（与评论一一对应的 `{index, sentiment, score, stance}`）。`summary` 在第一个字段便于服务端流式抽取 `streamText`。服务端校验 `labels`：对本批全部评论必须用唯一 `index`（0≤index<本批条数）全覆盖，遗漏、重复或越界即判该次返回不合规（`模型返回的 labels 未覆盖全部评论（有效 x/y）` 等），按 `AIRetry` 重试；重试耗尽后整批回退规则版，不会静默接受部分结果。校验通过后逐条覆盖 `score` / `stance` 并写 `labelSource: "model"`；失败/超时/超预算/重试耗尽保留规则值并写 `labelSource: "rules"`，任务仍可为 `done`（只是 `insight.source = "rules"`）。
 - **进度估算**：评论阶段 `expectedChars = 500 + 条数 × 70`，正文期望 token = `expectedChars / 3`，思考期望 = `条数 × 38`；`ratio = min(1, (估计思考 tokens + streamChars/3) / (思考期望 + 正文期望 token))`，`progress = max(已有进度, min(90, 55 + int(35 × ratio)))`。AI 未启用时直接从 55 进入写语料/90。
 - **失败语义**：CSV 无有效行、无有效评论（全部重复）、语料写入失败等使任务 `failed` 并带 `message`；AI 模型失败本身不会使任务失败，只会降级为规则版。任务终态后写入 `commentInsight` 持久化文件。
 
@@ -1115,8 +1069,6 @@ python -m http.server 8080
   "health": 72,
 
   "healthLabel": "需要关注",
-
-  "pendingAlerts": 0,
 
   "trend": {
 
@@ -1279,7 +1231,7 @@ python -m http.server 8080
 
 
 
-**响应**：单个 Event（见 4.3），额外包含 `comments`（最多 200 条，按 `likes` 降序；无语料时 `[]`）、内联 24h `trend`、`timeline`（议题演化）与 `related`（最多 2 个关联事件 id，候选池限当前 Top10）；`sources` 非空时附带 `metrics{platforms}`；`ai` 有缓存时返回；有评论语料时返回 `sentiment` / `stance` 聚合；该事件完成过评论分析时返回 `commentInsight`。不返回 `topRank` / `risk` / `riskLevel` / `heat` / `heatDelta` / `mood` / 评论 `tag`。
+**响应**：单个 Event（见 4.3），额外包含 `comments`（该事件全部评论、按 `likes` 降序，v1.6 起不再有 200 条上限；无语料时 `[]`）、内联 24h `trend`、`timeline`（议题演化）与 `related`（最多 2 个关联事件 id，候选池限当前 Top10）；`sources` 非空时附带 `metrics{platforms}`；`ai` 有缓存时返回；有评论语料时返回 `sentiment` / `stance` 聚合；该事件完成过评论分析时返回 `commentInsight`。不返回 `topRank` / `risk` / `riskLevel` / `heat` / `heatDelta` / `mood` / 评论 `tag`。
 
 
 
@@ -1438,7 +1390,7 @@ python -m http.server 8080
 v1.5 起解锁与展示口径（前端 v1.4.0）：
 
 - **解锁条件**：`unlocked = 本机有该事件的已完成分析记录（localStorage 键 `guanlan-analysis`）|| event.commentInsight 存在 || event.corpus.count > 0 || event.comments.length > 0`。即服务端已有语料/洞察或本机旧记录均可解锁；清理本机上传记录不会删除服务端语料与 `commentInsight`，换设备也能凭服务端数据查看洞察。
-- **评论正文**始终来自本次 `GET /api/events/{id}` 的 `comments` 字段（最多 200 条、按点赞降序）；分析任务接口只返回状态、数量与洞察，不返回评论正文。
+- **评论正文**始终来自本次 `GET /api/events/{id}` 的 `comments` 字段（返回该事件全部语料评论、按点赞降序，v1.6 起无 200 条上限）；分析任务接口只返回状态、数量与洞察，不返回评论正文。
 - **评论洞察**优先使用 `event.commentInsight`（`source` 为 `rules` 时标「规则版」），`localStorage` 中保存的旧摘要/关键词/关键发现只作兜底；评论列表按 `stance` 提供 Tab 过滤（全部 / 支持 / 中立 / 质疑），昵称展示经前端 `maskUser` 打码。
 - **情感/立场聚合**：详情仅在 `comments` 非空时返回 `sentiment` / `stance`（按落盘评论的 `score` 以 ±0.30 分界、`stance` 计数换算为百分比整数），前端据此渲染「舆论场结构」；没有评论时显示空态。
 - `related` 由详情接口返回（最多 2 个其它事件 id，无关联时为 `[]`）；前端据此渲染关联事件（候选池限当前 Top10，找不到的事件忽略）。
@@ -1505,70 +1457,6 @@ v1.5 起解锁与展示口径（前端 v1.4.0）：
 
 
 > `range` 缺省或非法时按 `24h` 处理；前端用 `labels[peakIndex]` 展示峰值时间，`peakIndex` 越界会导致展示异常。
-
-
-
----
-
-
-
-### 5.5 `GET /api/alerts`
-
-
-
-预警中心列表。预警引擎/数据源尚未接入，恒返回空数组 `[]`（HTTP 200），前端显示空态；下面的示例与字段为未来预警引擎实现时的约定（当前不生效）。若未来实现，按触发时间倒序返回 Alert 数组（见 4.4）。
-
-
-
-```json
-
-[
-
-  {
-
-    "id": "alert-1",
-
-    "level": "red",
-
-    "levelLabel": "红色预警",
-
-    "priority": "P1",
-
-    "eventId": "e-20261214-001",
-
-    "title": "景区预约制调整引发负面情绪激增",
-
-    "trigger": "负面声量 30 分钟内上升 42%，超过红色阈值 30%",
-
-    "time": "今天 15:42",
-
-    "status": "pending",
-
-    "owner": "值班员",
-
-    "metrics": [
-
-      { "label": "负面增幅", "value": "+42%" },
-
-      { "label": "排名跃升", "value": "+18" }
-
-    ]
-
-  }
-
-]
-
-```
-
-
-
-**前端行为**
-
-
-
-- 当前 `/api/alerts` 恒为 `[]`：预警页显示「暂无预警」空态，顶部待处置/观察中/已关闭计数均为 0，不展示任何虚构预警或「规则配置」入口（原硬编码规则弹窗与归档/反馈类文案已清理）。
-
-- 若未来接入数据：顶部统计由 `status` 计数得出；用户的「转入观察 / 关闭 / 重新打开」只写本机 `localStorage`（`guanlan-alerts`），不回传后端（R2 未实现）；空数组时显示「当前没有该状态的预警」。
 
 
 
@@ -1987,7 +1875,7 @@ queued → parsing → analyzing → done
 
 ### 5.11 简报生成接口（R1a / R1b，已实现）与预留接口
 
-`R1a POST /api/reports/generate`（创建任务）与 `R1b GET /api/reports/jobs/{jobId}`（轮询任务）均已实现，前端简报页已接入；`R2` / `R3` 仍未实现。
+`R1a POST /api/reports/generate`（创建任务）与 `R1b GET /api/reports/jobs/{jobId}`（轮询任务）均已实现，前端简报页已接入；原 `R2` 已随预警功能在 v1.6 删除，仅 `R3 GET /api/hot-topics` 仍未实现（404）。
 
 #### R1a `POST /api/reports/generate`（异步生成，已实现）
 
@@ -2065,19 +1953,6 @@ queued → parsing → analyzing → done
 ```
 
 > 任务状态仅在内存中（进程重启后旧 `jobId` 返回 404）；归档报告持久化在 `data/reports.json`，重启仍在。`source === "rules"` 的 done 任务返回的 `report` 没有 `headline` / `keySignals` / `suggestions` / `citedEventIds` / `dataGaps` / `model`。
-
-#### R2 `PATCH /api/alerts/{id}`（未实现，预留）
-
-预警状态目前只在本机 `localStorage` 标记，`PATCH /api/alerts/{id}` 未实现（命中 `/api/*` 兜底，返回 `404 {"message":"接口不存在"}`）。未来正式化时建议：
-
-```http
-PATCH /api/alerts/alert-1
-Content-Type: application/json
-
-{ "status": "watching" }
-```
-
-响应返回更新后的 Alert 对象；前端需要同步改造（目前未调用）。
 
 #### R3 `GET /api/hot-topics`（未实现，预留）
 
@@ -2512,7 +2387,7 @@ server {
 
 | 请求非法（非 multipart、缺 `file`、文件为空、缺 `eventId`；简报请求体非法或 `range` 非法） | `400` | `{ "message": "..." }` |
 
-| 资源不存在（事件 / 评论任务 / 简报任务 / 未实现的 `/api/alerts/{id}` PATCH、`/api/hot-topics` / 未知 `/api` 路径） | `404` | `{ "message": "..." }` |
+| 资源不存在（事件 / 评论任务 / 简报任务 / 未实现的 `/api/hot-topics` / 其他未知 `/api` 路径） | `404` | `{ "message": "..." }` |
 
 | 冲突（已有刷新任务） | `409` | `{ "message": "..." }` |
 
@@ -2563,7 +2438,7 @@ server {
 2. GET /api/hotnews 确认热榜快照就绪；GET /api/overview?range=24h 确认 activeTop10 / active 等指标
 3. GET /api/events（默认 Top10，带 topRank，通常约 60 条）；GET /api/events?scope=all（全量）；GET /api/events/{id}
 4. GET /api/events/{id}/trend?range=7d
-5. GET /api/sources、GET /api/keywords?range=24h、GET /api/alerts（应为 []）、GET /api/ai/status
+5. GET /api/sources、GET /api/keywords?range=24h、GET /api/ai/status
 6. GET /api/reports；POST /api/reports/generate + 轮询 GET /api/reports/jobs/{jobId}；再 GET /api/reports 确认归档
 7. POST /api/analysis/comments（选有评论语料的事件）+ 轮询 GET /api/analysis/jobs/{jobId}；GET /api/events/{id} 确认 comments / commentInsight
 8. （可选）运维接口 O1 / O2
@@ -2584,8 +2459,7 @@ curl.exe -i "http://127.0.0.1:8080/api/events?withinDays=7"
 curl.exe -i "http://127.0.0.1:8080/api/events/e-20261222-500"
 curl.exe -i "http://127.0.0.1:8080/api/events/e-20261222-500/trend?range=7d"
 
-# 预警 / 信源 / 简报 / 关键词 / AI 研判进度
-curl.exe -i "http://127.0.0.1:8080/api/alerts"
+# 信源 / 简报 / 关键词 / AI 研判进度
 curl.exe -i "http://127.0.0.1:8080/api/sources"
 curl.exe -i "http://127.0.0.1:8080/api/reports"
 curl.exe -i "http://127.0.0.1:8080/api/keywords?range=24h"
@@ -2619,11 +2493,11 @@ curl.exe -i -X OPTIONS "http://127.0.0.1:8080/api/reports/generate" -H "Origin: 
 - [ ] 评论详情：有评论语料时展示 `sentiment` / `stance` 与评论列表（昵称首字符+`***`、单字符 `***`）；已分析事件优先展示服务端 `commentInsight`（`source=rules` 标规则版）；无评论时显示空态。
 - [ ] 上传评论 CSV：前端只做 `.csv` / 非空 / `text` 列校验与前 3 条预览（不限大小、行数）；上传后进度条推进，流式阶段显示摘要与「已生成 N 字 · 约 M tokens」/「模型思考中 · 约 N tokens」。
 - [ ] 上传完成后：本机导入记录写入 `guanlan-analysis`；重复上传同一批评论时任务 `failed` 并展示「本次上传没有新增评论（为空或与已有语料重复）」；清理本机记录后服务端评论/洞察仍可从详情页看到。
-- [ ] 预警：`/api/alerts` 返回 `[]` 时页面显示空态，无「规则配置」弹窗；本机标记只写 `localStorage`。
+- [ ] 评论详情返回该事件全部语料评论（不再限于 200 条，按 `likes` 降序，昵称打码）；模型 `labels` 必须唯一全覆盖，否则触发重试，重试耗尽整批回退规则版（`labelSource=rules`、`insight.source=rules`）。
 - [ ] 数据与信源页：信源卡片、处理链路、分析能力矩阵正常（`pipeline`/`models` 为后端静态文案）。
 - [ ] 简报页：`/api/reports` 为空时显示「暂无简报」；「生成新简报」走 `202 → 轮询 job`（每 600ms），显示进度/阶段/token 估算；done 后归档刷新并选中新简报；AI 不可用/校验失败时仍归档 `source=rules` 模板报告（页面标「自动汇总 · 需人工复核」）；复制 / 下载 Markdown / 打印正常。
 - [ ] 所有接口 JSON 解析无误（数字不是字符串、数组不是 `null`）；中文无乱码，GBK 编码 CSV 也能分析。
-- [ ] 错误码：未知 `/api/xxx` 返回 `404 {"message":"接口不存在"}`；不存在的 `eventId` 上传返回 `404`；简报非法 `range` 返回 `400`；`PATCH /api/alerts/{id}` 与 `GET /api/hot-topics` 返回 `404`。
+- [ ] 错误码：未知 `/api/xxx` 返回 `404 {"message":"接口不存在"}`；未实现的 `GET /api/hot-topics` 返回 `404`；不存在的 `eventId` 上传返回 `404`；简报非法 `range` 返回 `400`。
 - [ ] 运维：`GET /api/hotnews` 有 `updatedAt` 与 6 个平台状态；`POST /api/hotnews/refresh` 返回 `202`，重复调用命中 `409` / `429`。
 - [ ] 移动端（宽度 < 768px）侧栏抽屉、卡片布局正常。
 
@@ -2634,27 +2508,23 @@ curl.exe -i -X OPTIONS "http://127.0.0.1:8080/api/reports/generate" -H "Origin: 
 
 
 
-## 10. 当前前端与契约的已知差异（v1.5，真实未实现项）
+## 10. 当前前端与契约的已知差异（v1.6，真实未实现项）
 
-v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api/ai/status`，默认 60 覆盖当前 Top10 候选）；趋势单位前端已同步为「条 / 次」；简报生成已改为异步 job（`202` + 轮询 `GET /api/reports/jobs/{jobId}`），`/api/reports` 为真实归档；评论上传已取消文件大小与行数限制并接入全量模型分析与 `commentInsight` 持久化；昵称统一打码。以下只列**当前仍存在**的真实差异与未实现项：
+v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api/ai/status`，默认 60 覆盖当前 Top10 候选）；趋势单位前端已同步为「条 / 次」；简报生成已改为异步 job（`202` + 轮询 `GET /api/reports/jobs/{jobId}`），`/api/reports` 为真实归档；评论上传已取消文件大小与行数限制并接入全量模型分析与 `commentInsight` 持久化；昵称统一打码。v1.6 已删除预警功能/接口/`pendingAlerts` 及前端预警页与入口；详情评论取消 200 条上限；评论模型 `labels` 要求唯一全覆盖（否则重试，耗尽后整批回退规则版）；`/api/sources` 的 `pipeline`/`models` 静态文案已同步为当前 AI 能力（模型 + 规则/模板兜底）。以下只列**当前仍存在**的真实差异与未实现项：
 
 | # | 项 | 当前真实状态 | 说明 / 后续 |
 | --- | --- | --- | --- |
-| 1 | 预警引擎 / R2 | `/api/alerts` 恒 `[]`、`pendingAlerts` 恒 `0`；`PATCH /api/alerts/{id}` 未实现（404）；前端预警页恒空态，本机状态标记只写 `localStorage` | 原「规则配置」硬编码弹窗、假归档/反馈文案已移除；正式接入需后端规则引擎与 R2，不在本轮范围 |
-| 2 | 事件简报 | 详情页「生成事件简报」是**前端本地 Markdown 汇总**（取事件标题/摘要/分类/排名/AI 研判与建议等字段拼接，支持复制/下载），**不是后端模型生成的独立简报接口** | 无对应后端接口；Prompt 外置也未做 |
-| 3 | 提示词外置 | 事件研判、评论分析、舆情简报的 system prompt 仍硬编码在 `server/src/ai/*.cpp` | 未做配置化/外置文件 |
-| 4 | `/api/hot-topics`（R3） | 未实现（404）；前端用 `/api/events`（Top10 / `scope=all`）与 `/api/hotnews` 代替 | 预留 |
-| 5 | 未返回字段 | `risk` / `riskLevel` / `heat` / `heatDelta` / `mood` / 评论 `tag` / `volumeDelta` / `negativeDelta` / `activeDelta` 当前后端不返回 | 因此事件页「高风险」计数恒 0、按风险排序退化；前端不显示风险徽标与热度值，排名回退展示 `#rank` |
-| 6 | 无登录 / 权限 / 账号 | 无鉴权、无用户体系 | 课程演示定位；`Authorization` 仅为未来扩展约定 |
-| 7 | 数据导出 / 删除 | 仅支持舆情简报、事件简报的 Markdown 复制/下载与浏览器打印；**无监测清单导出、无自动删除/纠错接口** | 导入页「清除本机记录」只删 `localStorage`，不删服务端 `corpus/` 与 `commentInsights.json` |
-| 8 | 任务 / 文件生命周期 | 评论任务与简报任务状态仅存内存（重启后旧 `jobId` 404）；`uploads/` 不自动清理；`analysisManager::prune` 未调用；简报归档仅保留最近 200 条 | `corpus/`、`events.json`、`hotnews.json`、`reports.json`、`commentInsights.json`、`ai/eventInsights.json` 持久化 |
-| 9 | 模型降级与估算 | 评论/简报/事件模型失败均降级规则版（`source=rules`、`labelSource=rules`）且不视为任务失败；评论 `streamThinkingTokens` 为 `38/条 + 120t/s` 估算，简报/评论正文 token 为 `字符/2` 或 `字符/3` 估算，均非实际 usage | 实际 usage 仅在日志用于校准 |
-| 10 | 评论全量分析的资源消耗 | 默认 `AICommentBatch=0` 全量一次送 `subq-savant-1.4-free`（4M 上下文），大语料请求耗时/内存/失败风险高；`AICommentBudgetSec=3600`、单次超时 600s | 可按部署情况调 `AICommentBatch` 分批或关闭 `AICommentEnabled`（降级规则版） |
-| 11 | 简报归档旧记录 | 旧版模板报告没有 `source` 字段，前端按非模型版显示「自动汇总」 | 不影响接口读取 |
-| 12 | 评分/标签局限 | 情感、立场、健康度、关键词等仍含规则/统计口径；总览 `positive/neutral/negative` 是标题用词估计，不是全网民意；评论洞察的情感百分比以模型标注评论为分母，与详情 `sentiment`（全部落盘评论按 `score` 规则分界）口径不同 | 页面已分别标注「基于热榜标题的情绪估计」「规则版」等；AI 结论均需人工复核 |
-
-
-
+| 1 | 事件简报 | 详情页「生成事件简报」是**前端本地 Markdown 汇总**（取事件标题/摘要/分类/排名/AI 研判与建议等字段拼接，支持复制/下载），**不是后端模型生成的独立简报接口** | 无对应后端接口；Prompt 外置也未做 |
+| 2 | 提示词外置 | 事件研判、评论分析、舆情简报的 system prompt 仍硬编码在 `server/src/ai/*.cpp` | 未做配置化/外置文件 |
+| 3 | `/api/hot-topics`（R3） | 未实现（404）；前端用 `/api/events`（Top10 / `scope=all`）与 `/api/hotnews` 代替（`hotTopics` 保留在 `config.js` ENDPOINTS 但页面不调用） | 预留 |
+| 4 | 未返回字段 | `risk` / `riskLevel` / `heat` / `heatDelta` / `mood` / 评论 `tag` / `volumeDelta` / `negativeDelta` / `activeDelta` 当前后端不返回 | 因此事件页「高风险」计数恒 0、按风险排序退化；前端不显示风险徽标与热度值，排名回退展示 `#rank` |
+| 5 | 无登录 / 权限 / 账号 | 无鉴权、无用户体系 | 课程演示定位；`Authorization` 仅为未来扩展约定 |
+| 6 | 数据导出 / 删除 | 仅支持舆情简报、事件简报的 Markdown 复制/下载与浏览器打印；**无监测清单导出、无自动删除/纠错接口** | 导入页「清除本机记录」只删 `localStorage`，不删服务端 `corpus/` 与 `commentInsights.json` |
+| 7 | 任务 / 文件生命周期 | 评论任务与简报任务状态仅存内存（重启后旧 `jobId` 404）；`uploads/` 不自动清理；`analysisManager::prune` 未调用；简报归档仅保留最近 200 条 | `corpus/`、`events.json`、`hotnews.json`、`reports.json`、`commentInsights.json`、`ai/eventInsights.json` 持久化 |
+| 8 | 模型降级与估算 | 评论/简报/事件模型失败均降级规则版（`source=rules`、`labelSource=rules`）且不视为任务失败；评论模型 `labels` 必须唯一覆盖本批全部评论，遗漏/重复/越界会重试，耗尽后整批回退规则版（不静默接受部分结果）；评论 `streamThinkingTokens` 为 `38/条 + 120t/s` 估算，简报/评论正文 token 为 `字符/2` 或 `字符/3` 估算，均非实际 usage | 实际 usage 仅在日志用于校准 |
+| 9 | 评论全量分析的资源消耗 | 默认 `AICommentBatch=0` 全量一次送 `subq-savant-1.4-free`（4M 上下文），大语料请求耗时/内存/失败风险高；`AICommentBudgetSec=3600`、单次超时 600s；详情一次返回全部评论，极大语料会增大详情响应体与前端渲染量 | 可按部署情况调 `AICommentBatch` 分批或关闭 `AICommentEnabled`（降级规则版） |
+| 10 | 简报归档旧记录 | 旧版模板报告没有 `source` 字段，前端按非模型版显示「自动汇总」 | 不影响接口读取 |
+| 11 | 评分/标签局限 | 情感、立场、健康度、关键词等仍含规则/统计口径；总览 `positive/neutral/negative` 是标题用词估计，不是全网民意；评论洞察的情感百分比来自模型标签（唯一覆盖全部评论），与详情 `sentiment`（全部落盘评论按 `score` 以 ±0.30 规则分界）口径不同 | 页面已分别标注「基于热榜标题的情绪估计」「规则版」等；AI 结论均需人工复核 |
 ## 11. 附录
 
 
@@ -2689,15 +2559,13 @@ v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api
 
 | 上传限制 | 无大小/行数上限（仅 `.csv` 扩展名、非空、`text` 列；前端仅预览前 3 条，大文件提示等待） | `app.js` / `api.js` |
 
-| `localStorage` 键 | `guanlan-alerts`（预警本机标记）、`guanlan-watch`（重点监测本机标记）、`guanlan-analysis`（本机上传记录与旧洞察兜底；解锁优先服务端 `commentInsight`/`corpus`/`comments`） | `app.js` |
+| `localStorage` 键 | `guanlan-watch`（重点监测本机标记）、`guanlan-analysis`（本机上传记录与旧洞察兜底；解锁优先服务端 `commentInsight`/`corpus`/`comments`） | `app.js` |
 
 | 分类枚举 | 科技 / 娱乐 / 社会 / 财经 / 体育 / 教育 / 健康 / 国际 | `app.js` |
 
 | 风险枚举 | 高 / 中 / 低 ↔ high / medium / low | `app.js` / `style.css` |
 
 | 立场枚举 | support / neutral / question | `app.js` |
-
-| 预警等级 | red / orange / yellow | `CSS` / `app.js` |
 
 | 信源配色 | weibo / douyin / baidu / zhihu / cctv / bili | `app.js` / `style.css` |
 
@@ -2710,6 +2578,8 @@ v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api
 | 版本 | 日期 | 说明 |
 
 | --- | --- | --- |
+
+| v1.6 | 2026-12-28 | 第17周后续（对应前端 v1.4.0 删除预警同步）：**删除预警功能** —— 移除 `GET /api/alerts`、`PATCH /api/alerts/{id}`（原 A5/R2）、`overview.pendingAlerts` 与 §4.4/§5.5 契约，前端同步移除预警页/导航与顶栏入口/铃铛角标/`localStorage` 预警状态；`GET /api/events/{id}` 的 `comments` 取消 200 条上限，返回该事件全部语料评论（按 `likes` 降序）；评论模型 `labels` 增加唯一全覆盖校验与重试（遗漏/重复/越界即重试，耗尽后整批回退规则版）；`/api/sources` 静态文案同步为当前 AI 能力；补充第17周后续说明（§15）。其余第17周内容（Top10、评论全量模型、AI 简报异步 job 等）不变 |
 
 | v1.5 | 2026-12-23 | 第17周收尾与模型接入（对应前端 v1.4.0）：Top10 默认过滤 / `scope=all` / `topRank` / `activeTop10`；评论取消文件大小与行数限制、跨批全局去重、4M 评论模型全量分析（`subq-savant-1.4-free`）、`keyFindings`、`commentInsight` 持久化与流式估算字段；AI 舆情简报改为异步 job（`POST /api/reports/generate` 返回 `202 {ok,jobId}` + `GET /api/reports/jobs/{jobId}`）及 Report 新字段（`executiveSummary` → `summary` 映射等）；AI 事件研判默认 TopN 60 并已接入；更新默认配置表、已知差异与验收清单 |
 
@@ -2767,7 +2637,7 @@ v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api
 
 - `GET /api/events?scope=all`：全量事件库（可叠加 `withinDays=N`）；`?scope=top10` 同默认；`?withinDays=N`（无 scope）仍是旧「近 N 天」窗口。
 
-- **`GET /api/overview`** 新增 `activeTop10`（过滤后的活跃议题数，等于默认事件列表长度）；原 `active` 保留旧口径（过滤前 1 天活跃数，前端右下角小字用）。`volume/scanned/positive/neutral/negative/health/trend/pendingAlerts` 不变。
+- **`GET /api/overview`** 新增 `activeTop10`（过滤后的活跃议题数，等于默认事件列表长度）；原 `active` 保留旧口径（过滤前 1 天活跃数，前端右下角小字用）。`volume/scanned/positive/neutral/negative/health/trend` 不变（当时还含 `pendingAlerts`；该字段已在 v1.6 随预警功能删除）。
 
 - **相关事件 `related`**：候选池缩为当前快照 Top10 内的事件 id（避免指向已被过滤掉的事件）。
 
@@ -2791,7 +2661,7 @@ v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api
 
 - 前端 `config.js` 的 `APP_VERSION` 与侧栏版本文案为 **v1.4.0**；契约文档版本为 **v1.5**（两者不是同一版本序列，前端 v1.4.0 消费本契约）。
 - 前端已同步：总览「活跃议题」主数字改用 `overview.activeTop10`、右下角小字显示过滤前 `active`；事件列表默认消费 Top10；数据导入页与全局搜索改用 `GET /api/events?scope=all`（导入页/搜索请求超时 30s）；评论上传取消文件大小与行数拦截，展示流式 `streamText` 与 `streamChars/streamTokens/streamThinkingTokens`、`insight.keyFindings`；详情页优先消费服务端 `event.commentInsight`；舆情简报页改走异步 job 并展示进度与 token 估算；评论文本/昵称按 `maskUser` 打码（首字符 + `***`，单字符 `***`）；「关于观澜」展示真实团队信息（观澜：2 位成员 夏永韬（后端）、张皓翔（前端）；东华大学信息智能与科学学院；人工智能专业；专业导论；指导教师 宋晖；联系邮箱 guanlan@1class.top），已删假用户 chip、旧版案例栏目、硬编码规则配置、假归档/「已脱敏」等占位或过期文案。
-- 前端无登录/账号体系；`localStorage` 只保存预警/重点监测的本机标记与评论分析本机记录。
+- 前端无登录/账号体系；`localStorage` 只保存重点监测的本机标记与评论分析本机记录（原预警本机标记已随 v1.6 删除预警而移除）。
 
 ### 14.2 Top10 过滤与全量入口
 
@@ -2806,7 +2676,7 @@ v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api
 - 取消前后端文件大小与行数限制；`POST /api/analysis/comments` 接收任意大小 CSV（受内存/磁盘约束），返回 `202 {jobId}`；前端上传 XHR 超时 600000ms，轮询每 700ms、最长 60 分钟。
 - 跨次上传全局去重（同一事件内 `归一化文本 + 规范平台码`；先载入已有语料），全部重复时任务 `failed`，`message` =「本次上传没有新增评论（为空或与已有语料重复）」。
 - 默认 `AICommentEnabled=true`、`AICommentModel=subq-savant-1.4-free`（4M 上下文；空则回退 `AIModel`）、`AICommentBatch=0`（全部评论一次送；正数为兼容分批）、`AICommentReasoningEffort=low`（仅 `subq*` 模型带）、`AICommentTimeoutSec=600`、`AICommentBudgetSec=3600`、`AICommentMaxTokens=120000`、`AICommentExpectedThinkingTokensPerItem=38`、`AICommentThinkingTokensPerSecond=120`、`AIRetry=8`。
-- 模型输出 JSON：`summary`（150~250 字，放第一字段用于流式抽取）、`keywords`（3~6）、`keyFindings`（3~5）、`labels[{index, sentiment, score, stance}]`。成功时逐条覆盖评论 `score` / `stance` 并标 `labelSource="model"`；失败/未启用/超出预算回退规则版（`labelSource="rules"`，`insight.source="rules"`，任务仍 `done`）。
+- 模型输出 JSON：`summary`（150~250 字，放第一字段用于流式抽取）、`keywords`（3~6）、`keyFindings`（3~5）、`labels[{index, sentiment, score, stance}]`。服务端校验 `labels` 必须用唯一 `index` 覆盖本批全部评论（遗漏/重复/越界即重试，重试耗尽整批回退），不接受部分覆盖；成功时逐条覆盖评论 `score` / `stance` 并标 `labelSource="model"`；失败/未启用/超出预算回退规则版（`labelSource="rules"`，`insight.source="rules"`，任务仍 `done`）。
 - 流式字段：`streamText`（观点摘要片段，最新累计值）；`streamChars`（正文 delta 字符数）；`streamTokens=ceil(streamChars/3)`；`streamThinkingTokens=min(条数×38, 已耗时秒×120)`（subq 思考加密，仅为估算，每秒 ticker 推进）。进度 55→90 按 `(估算思考 + streamChars/3)/(条数×38 + (500+条数×70)/3)` 的 `55 + int(35×ratio)` 计算并保持单调；随后 90→100。
 - `done.insight`：`summary` / `keywords[]` / `keyFindings[]` / `positive` / `neutral` / `negative`（百分比整数，不是条数）/ `source`。写语料成功后持久化到 `data/commentInsights.json`，`GET /api/events/{id}` 以 `commentInsight` 返回（额外含 `eventId` / `batchId` / `jobId` / `model` / `sampleCount` / `generatedAt`），详情页优先使用。
 
@@ -2848,7 +2718,39 @@ v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api
 
 ### 14.6 仍保留的真实未实现项
 
-- 预警引擎与 `PATCH /api/alerts/{id}`（R2）未实现：`/api/alerts` 恒 `[]`、`pendingAlerts` 恒 `0`，前端预警页空态。
+- 预警功能已于 v1.6 整体删除（接口、`pendingAlerts`、前端页面/入口），不再作为未实现项保留。
 - 事件简报仍为前端本地 Markdown 汇总，不是后端模型接口；Prompt 外置未做（各 AI system prompt 硬编码在 `server/src/ai/*.cpp`）。
 - `/api/hot-topics`（R3）未实现。
 - 无登录/账号/权限；无监测清单导出；无自动删除或纠错接口（仅可清除浏览器本机记录）；任务表/上传文件不自动清理；风险/热度等字段仍不返回（见 §10）。
+
+
+---
+
+## 15. 第17周后续：删除预警、评论返回与标签校验（v1.6，2026-12-28）
+
+本节记录 v1.6 契约增量；未提及的字段与行为沿用 v1.5（§14）。后端改动已在工作区完成，前端队友同步移除预警页面/入口；本次文档同步不含新部署步骤。
+
+### 15.1 删除预警功能（后端 + 前端同步）
+
+- **后端接口删除**：`GET /api/alerts` 路由已从 `server/src/main.cpp` 移除，命中 `/api/*` 兜底返回 `404 {"message":"接口不存在"}`；`PATCH /api/alerts/{id}` 从未实现，原 R2 契约一并删除，不再保留。原 A5（`GET /api/alerts`）与 R2 编号不复用，其他编号保持稳定。
+- **总览字段删除**：`overviewBuilder` 删除 `getPendingAlerts()` 与 `pendingAlerts` 字段；`GET /api/overview` 返回不再包含 `pendingAlerts`。
+- **简报数据包删除**：`reportAnalyst::buildData()` 的 overview 字段集合与 system prompt 已去掉 `pendingAlerts`/待处置预警说明；模型输入与提示词不再包含任何预警数据。
+- **契约删除**：原 §4.4 Alert 数据模型、§5.5 `GET /api/alerts`、R2 PATCH 全部删除；§2.3 的 `alert.time`、§3/§3.1 的 A5/R2 条目、§8.2 的预警 404 示例、§9 的预警联调/验收、§10 的预警限制、§11.2 的 `guanlan-alerts`/预警等级均同步清理。
+- **前端同步删除**：前端队友移除 `#/alerts` 预警页与路由分支、侧栏「预警中心」与角标、顶栏预警铃铛/提示点、`API.alerts()` 与 `ENDPOINTS.alerts`、`localStorage` 键 `guanlan-alerts` 及预警状态/统计/筛选代码；总览页与简报页不再展示或请求预警信息。访问 `#/alerts` 按未知路由回退 `#/dashboard`。
+- **未改变**：`/api/hot-topics`（R3）仍未实现（404）；无登录/权限、无监测清单导出、无服务端删除/纠错接口等限制不变。
+
+### 15.2 详情评论取消 200 条上限
+
+- `eventsBuilder::buildComments()` 不再截断前 200 条：`GET /api/events/{id}` 的 `comments` 返回该事件语料的**全部评论**，仍按 `likes` 降序（`stable_sort`）。无语料时仍为 `[]`。
+- 影响：前端详情页/评论 Tab 渲染评论数等于服务端语料全部条数，响应体随语料规模增长；`sampleCount`/`corpus.count` 口径不变。分析任务接口不返回评论正文。
+
+### 15.3 评论模型 `labels` 唯一全覆盖校验与重试
+
+- 对模型每次返回的 JSON：在 `labels` 为数组的基础上，服务端按本批评论数 `expected`（单批条数；`AICommentBatch=0` 时即全部评论数）校验 `labels`：用 `index` 是否命中 `[0, expected)`、是否重复、是否覆盖全部 `expected` 条统计有效唯一覆盖数 `covered`。
+- `covered == expected` 才接受该次返回；否则该次尝试判失败并重试（沿用 `AIRetry`，默认 8 → 最多 9 次尝试），错误信息形如「模型返回的 labels 未覆盖全部评论（有效 x/y）」；缺少 `labels` 数组为「模型返回的 JSON 缺少 labels 数组」。
+- 重试耗尽（或超时/超预算/调用失败）时 `commentAnalyst` 返回 `ok=false`，调用方整批保留规则版 `score`/`stance`，评论 `labelSource="rules"`，`insight.source="rules"`；任务仍可为 `done`。不会出现「部分评论用模型标签、其余漏标却当成功」的情况。
+- 通过校验后逐条覆盖 `score`/`stance` 并写 `labelSource="model"`；模型成功时 `insight.positive/neutral/negative` 的分母为全部已覆盖评论。若显式配置 `AICommentBatch>0`，每个批次都需各自完成唯一全覆盖校验。
+
+### 15.4 `/api/sources` 静态文案同步
+
+- `pipeline` 第 5 步语料分析文案更新为「CSV 导入 · AI 评论模型 + 规则兜底」；`models` 更新为：事件抽取（规则版，相似度 + 别名表）、情感估计（模型版，标题规则词表 + AI 评论模型）、立场识别（模型版，AI 评论模型）、简报生成（需人工复核，AI 模型 + 模板兜底）。仍为 `sourcesBuilder.cpp` 中的固定展示文案，不随 AI 开关实时变化。

@@ -29,7 +29,6 @@ class overviewBuilder{
     int getNegative()const;
     int getHealth()const;        // 0-100
     std::string getHealthLabel()const;
-    int getPendingAlerts()const; // 暂无预警模块，返回 0
     nlohmann::json buildTrend(range r)const;   // labels/total/negative/peak/peakIndex/sum
 public:
     ~overviewBuilder() = default;

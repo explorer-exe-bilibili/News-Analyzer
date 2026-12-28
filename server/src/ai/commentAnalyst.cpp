@@ -239,11 +239,27 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
                 nlohmann::json parsed;
                 if(extractJson(result.content,parsed) && parsed.is_object() &&
                    parsed.contains("labels") && parsed["labels"].is_array()){
-                    document=std::move(parsed);
-                    chunkOk=true;
-                    break;
+                    // 覆盖校验：labels 必须用唯一 index 覆盖本批全部评论，否则重试（不能静默接受部分结果）。
+                    const int expected=end-start;
+                    std::vector<bool> seen(static_cast<std::size_t>(expected),false);
+                    int covered=0;
+                    for(const auto& label:parsed["labels"]){
+                        if(!label.is_object()){ continue; }
+                        const int index=label.value("index",-1);
+                        if(index<0 || index>=expected || seen[static_cast<std::size_t>(index)]){ continue; }
+                        seen[static_cast<std::size_t>(index)]=true;
+                        ++covered;
+                    }
+                    if(covered==expected){
+                        document=std::move(parsed);
+                        chunkOk=true;
+                        break;
+                    }
+                    chunkError="模型返回的 labels 未覆盖全部评论（有效 "+std::to_string(covered)+"/"+std::to_string(expected)+"）";
                 }
-                chunkError="模型返回的 JSON 缺少 labels 数组";
+                else{
+                    chunkError="模型返回的 JSON 缺少 labels 数组";
+                }
             }
             else{
                 chunkError=result.error;

@@ -241,7 +241,7 @@ nlohmann::json reportAnalyst::buildData(const std::string& range,const std::stri
     // overview 只取快照指标；趋势统一放到 trends 的三套历史窗口里，避免口径混淆。
     nlohmann::json overviewFields=nlohmann::json::object();
     if(overview.is_object()){
-        for(const char* key:{"volume","active","activeTop10","positive","neutral","negative","health","healthLabel","pendingAlerts"}){
+        for(const char* key:{"volume","active","activeTop10","positive","neutral","negative","health","healthLabel"}){
             const auto found=overview.find(key);
             if(found!=overview.end()){ overviewFields[key]=*found; }
         }
@@ -370,7 +370,7 @@ std::string reportAnalyst::systemPrompt(){
 
 【数据怎么读】
 - meta：generatedAt / range / period / reportTitle / snapshotAt。
-- overview：最新快照的汇总指标（volume 当前热榜条目数、active 活跃议题数、activeTop10 当前 Top10 事件数、positive/neutral/negative 标题情感估计百分比、health/healthLabel 健康度、pendingAlerts 待处置预警）。它是最新快照，不是 24h 窗口统计。
+- overview：最新快照的汇总指标（volume 当前热榜条目数、active 活跃议题数、activeTop10 当前 Top10 事件数、positive/neutral/negative 标题情感估计百分比、health/healthLabel 健康度）。它是最新快照，不是 24h 窗口统计。
 - trends：24h / 7d / 30d 三套历史窗口趋势，各含 labels、total、negative、peak、peakIndex、sum；只能用来描述对应时间窗口的走势，不要拿 trends.sum 当 overview.volume。
 - platforms：六个平台最新快照的条数与中文名；hotList：最新快照的全部热榜条目（platform/rank/title）；keywords：当前 range 的高频关键词 top30（word/weight，weight 是相对权重，不是讨论量）。
 - topEvents：当前各平台 Top10 去重后的全部事件（约 60 个），字段有 id、topRank、rank、title、category、keywords、sources、firstSeen、lastSeen、summary、rankHistory（完整排名历史）、ai（事件 AI 研判，可能为空）、commentData（仅有评论语料的事件才有）。

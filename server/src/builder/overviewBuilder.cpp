@@ -136,8 +136,6 @@ std::string overviewBuilder::getHealthLabel() const{
     return "风险上升";
 }
 
-int overviewBuilder::getPendingAlerts() const{ return 0; }
-
 nlohmann::json overviewBuilder::buildTrend(range r)const{
     const nlohmann::json history=api::hotNewsApi::getInstance().getHistory();
     if(!history.is_array() || history.empty()){ return nlohmann::json::object(); }
@@ -219,7 +217,6 @@ nlohmann::json overviewBuilder::build(const std::string& rangeText){
     result["negative"]=getNegative();
     result["health"]=getHealth();
     result["healthLabel"]=getHealthLabel();
-    result["pendingAlerts"]=getPendingAlerts();
     result["trend"]=buildTrend(r);
     return result;
 }

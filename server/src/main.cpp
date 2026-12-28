@@ -256,8 +256,6 @@ int main(){
         sendJson(res,detail);
     });
 
-    // 暂无数据源：返回空数组，前端已有空态
-    svr.Get("/api/alerts",[](const httplib::Request&,httplib::Response& res){ sendJson(res,json::array()); });
     svr.Get("/api/reports",[](const httplib::Request&,httplib::Response& res){ sendJson(res,builder::reportService::getInstance().list()); });
 
     svr.Get("/api/sources",[](const httplib::Request&,httplib::Response& res){
