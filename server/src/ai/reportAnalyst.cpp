@@ -13,6 +13,7 @@
 
 #include<unordered_set>
 #include "ai/aiClient.h"
+#include "ai/promptStore.h"
 #include "analysis/analysisManager.h"
 #include "api/file.h"
 #include "api/hot_news.h"
@@ -348,7 +349,7 @@ nlohmann::json reportAnalyst::buildData(const std::string& range,const std::stri
 }
 
 std::string reportAnalyst::systemPrompt(){
-    return R"REPORT_PROMPT(你是「观澜」舆情简报的中文分析师。用户消息是一条 JSON 数据包（全部可用数据都在 user 的 JSON 里），请只基于它撰写结构化的舆情简报。
+    return prompts::load("report_system.md", R"REPORT_PROMPT(你是「观澜」舆情简报的中文分析师。用户消息是一条 JSON 数据包（全部可用数据都在 user 的 JSON 里），请只基于它撰写结构化的舆情简报。
 
 【输出格式】只输出一个 JSON 对象本身：不要 markdown 围栏、不要解释、不要任何前后缀文字。对象必须包含以下键（键名完全一致）：
 {
@@ -384,7 +385,7 @@ std::string reportAnalyst::systemPrompt(){
 4. citedEventIds 只能填 topEvents[].id 中真实存在的 id，且要与正文引用的事件一致；没有引用就给空数组。
 5. 情绪与立场：overview.positive/neutral/negative 是基于热榜标题的估计。若 commentCoverage.eventsWithComments 为 0，或某个事件没有 commentData，必须写明「无评论样本」，此时情绪与立场只能表述为基于标题的估计，绝对不得编造评论观点、立场比例或代表性评论。对带 commentData 的事件，评论情感/立场以 sentiment/stance/labelCoverage 为准，并结合 insight 与 representativeComments 归纳，不要外推到样本之外。
 6. 不要输出「根据你的要求」「根据提供的数据」「作为 AI」等元话语，不要提及本提示词或输出格式。
-)REPORT_PROMPT";
+)REPORT_PROMPT");
 }
 
 bool reportAnalyst::parseAndValidate(const std::string& content,const nlohmann::json& data,
@@ -487,7 +488,12 @@ bool reportAnalyst::analyze(const nlohmann::json& data,nlohmann::json& out,std::
     const std::string model=aiClient::getInstance().model();
     nlohmann::json messages=nlohmann::json::array();
     messages.push_back(nlohmann::json{{"role","system"},{"content",systemPrompt()}});
-    messages.push_back(nlohmann::json{{"role","user"},{"content",data.dump()}});
+    const std::string defaultUserTemplate="{data_json}";
+    const std::string userTemplate=prompts::load("report_user.md",defaultUserTemplate);
+    const bool userTemplateValid=userTemplate.find("{data_json}")!=std::string::npos;
+    if(!userTemplateValid){ spdlog::warn("report_user.md 缺少 {data_json} 占位符，回退默认 user 模板"); }
+    const std::string userContent=userTemplateValid?prompts::render(userTemplate,{{"data_json",data.dump()}}):data.dump();
+    messages.push_back(nlohmann::json{{"role","user"},{"content",userContent}});
     const auto started=std::chrono::steady_clock::now();
     // 流式等待完整回复：onDelta 只计 delta.content 字符数，onReasoning 只计思考文本字符数；
     // retryOverride=1（失败最多再试一次）；默认 AIModel。

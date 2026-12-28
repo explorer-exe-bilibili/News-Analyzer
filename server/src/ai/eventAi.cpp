@@ -5,6 +5,7 @@
 #include<chrono>
 #include<ctime>
 #include<filesystem>
+#include<map>
 #include<fstream>
 #include<sstream>
 #include<string>
@@ -14,6 +15,7 @@
 #include<spdlog/spdlog.h>
 
 #include "ai/aiClient.h"
+#include "ai/promptStore.h"
 #include "builder/eventsBuilder.h"
 #include "core/base.h"
 #include "core/config.h"
@@ -76,31 +78,49 @@ std::string eventPath(){
 }
 
 std::string systemPrompt(){
-    return "你是中文舆情分析助手。根据给定的事件信息，输出严格的 JSON 对象，不要 markdown、不要解释文字。"
-           "字段：headline（一句话标题，24 字以内）、summary（事件概述，120 字以内）、"
-           "insights（字符串数组，3 条研判）、suggestions（字符串数组，3 条应对建议）、"
-           "confidence（0 到 100 的整数，表示你对研判的把握）、responseWindow（字符串，如 24 小时）。"
-           "信息不足时 confidence 要给低分，并说明是基于现有标题信息的判断。只输出这个 JSON。";
+    return prompts::load("event_ai_system.md",
+        "你是中文舆情分析助手。根据给定的事件信息，输出严格的 JSON 对象，不要 markdown、不要解释文字。"
+        "字段：headline（一句话标题，24 字以内）、summary（事件概述，120 字以内）、"
+        "insights（字符串数组，3 条研判）、suggestions（字符串数组，3 条应对建议）、"
+        "confidence（0 到 100 的整数，表示你对研判的把握）、responseWindow（字符串，如 24 小时）。"
+        "信息不足时 confidence 要给低分，并说明是基于现有标题信息的判断。只输出这个 JSON。");
 }
 
 std::string buildUserPrompt(const nlohmann::json& item,int rank,const analysis::titleReport& report){
-    std::ostringstream text;
-    text<<"事件信息：\n";
-    text<<"标题："<<fieldText(item,"title")<<"\n";
-    if(!fieldText(item,"summary").empty()){ text<<"摘要："<<fieldText(item,"summary")<<"\n"; }
-    if(!report.category.empty()){ text<<"分类："<<report.category<<"\n"; }
-    if(!report.keywords.empty()){
-        text<<"关键词：";
-        for(std::size_t i=0;i<report.keywords.size();++i){ if(i){ text<<"、"; } text<<report.keywords[i]; }
-        text<<"\n";
-    }
-    if(item.contains("platforms") && item["platforms"].is_array()){
-        text<<"平台："<<joinStrings(item["platforms"],"、")<<"\n";
-    }
-    if(rank>0){ text<<"最新排名：#"<<rank<<"\n"; }
-    if(!fieldText(item,"firstSeen").empty()){ text<<"首次出现："<<fieldText(item,"firstSeen")<<"\n"; }
-    if(!fieldText(item,"lastSeen").empty()){ text<<"最近出现："<<fieldText(item,"lastSeen")<<"\n"; }
-    return text.str();
+    const std::string title=fieldText(item,"title");
+    const std::string summary=fieldText(item,"summary");
+    const std::string category=report.category;
+    std::string keywords;
+    for(std::size_t i=0;i<report.keywords.size();++i){ if(i){ keywords+="、"; } keywords+=report.keywords[i]; }
+    const bool hasPlatforms=item.contains("platforms") && item["platforms"].is_array();
+    const std::string platforms=hasPlatforms?joinStrings(item["platforms"],"、"):std::string();
+    const std::string firstSeen=fieldText(item,"firstSeen");
+    const std::string lastSeen=fieldText(item,"lastSeen");
+
+    std::map<std::string,std::string> values;
+    values["title"]=title;
+    values["summary"]=summary;
+    values["category"]=category;
+    values["keywords"]=keywords;
+    values["platforms"]=platforms;
+    values["rank"]=rank>0?std::to_string(rank):std::string();
+    values["firstSeen"]=firstSeen;
+    values["lastSeen"]=lastSeen;
+    values["summary_line"]=summary.empty()?std::string():"摘要："+summary+"\n";
+    values["category_line"]=category.empty()?std::string():"分类："+category+"\n";
+    values["keywords_line"]=keywords.empty()?std::string():"关键词："+keywords+"\n";
+    values["platforms_line"]=!hasPlatforms?std::string():"平台："+platforms+"\n";
+    values["rank_line"]=rank>0?"最新排名：#"+std::to_string(rank)+"\n":std::string();
+    values["first_seen_line"]=firstSeen.empty()?std::string():"首次出现："+firstSeen+"\n";
+    values["last_seen_line"]=lastSeen.empty()?std::string():"最近出现："+lastSeen+"\n";
+
+    // 文件缺失/为空时回退到与旧版完全一致的行式默认提示（不依赖模板变量）。
+    const std::string legacy="事件信息：\n标题："+title+"\n"+
+        values["summary_line"]+values["category_line"]+values["keywords_line"]+values["platforms_line"]+
+        values["rank_line"]+values["first_seen_line"]+values["last_seen_line"];
+    const std::string loaded=prompts::load("event_ai_user.md","");
+    if(loaded.empty()){ return legacy; }
+    return prompts::render(loaded,values);
 }
 
 bool validateInsight(nlohmann::json& doc){

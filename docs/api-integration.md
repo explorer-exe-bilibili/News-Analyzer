@@ -2514,17 +2514,16 @@ v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api
 
 | # | 项 | 当前真实状态 | 说明 / 后续 |
 | --- | --- | --- | --- |
-| 1 | 事件简报 | 详情页「生成事件简报」是**前端本地 Markdown 汇总**（取事件标题/摘要/分类/排名/AI 研判与建议等字段拼接，支持复制/下载），**不是后端模型生成的独立简报接口** | 无对应后端接口；Prompt 外置也未做 |
-| 2 | 提示词外置 | 事件研判、评论分析、舆情简报的 system prompt 仍硬编码在 `server/src/ai/*.cpp` | 未做配置化/外置文件 |
-| 3 | `/api/hot-topics`（R3） | 未实现（404）；前端用 `/api/events`（Top10 / `scope=all`）与 `/api/hotnews` 代替（`hotTopics` 保留在 `config.js` ENDPOINTS 但页面不调用） | 预留 |
-| 4 | 未返回字段 | `risk` / `riskLevel` / `heat` / `heatDelta` / `mood` / 评论 `tag` / `volumeDelta` / `negativeDelta` / `activeDelta` 当前后端不返回 | 因此事件页「高风险」计数恒 0、按风险排序退化；前端不显示风险徽标与热度值，排名回退展示 `#rank` |
-| 5 | 无登录 / 权限 / 账号 | 无鉴权、无用户体系 | 课程演示定位；`Authorization` 仅为未来扩展约定 |
-| 6 | 数据导出 / 删除 | 仅支持舆情简报、事件简报的 Markdown 复制/下载与浏览器打印；**无监测清单导出、无自动删除/纠错接口** | 导入页「清除本机记录」只删 `localStorage`，不删服务端 `corpus/` 与 `commentInsights.json` |
-| 7 | 任务 / 文件生命周期 | 评论任务与简报任务状态仅存内存（重启后旧 `jobId` 404）；`uploads/` 不自动清理；`analysisManager::prune` 未调用；简报归档仅保留最近 200 条 | `corpus/`、`events.json`、`hotnews.json`、`reports.json`、`commentInsights.json`、`ai/eventInsights.json` 持久化 |
-| 8 | 模型降级与估算 | 评论/简报/事件模型失败均降级规则版（`source=rules`、`labelSource=rules`）且不视为任务失败；评论模型 `labels` 必须唯一覆盖本批全部评论，遗漏/重复/越界会重试，耗尽后整批回退规则版（不静默接受部分结果）；评论 `streamThinkingTokens` 为 `38/条 + 120t/s` 估算，简报/评论正文 token 为 `字符/2` 或 `字符/3` 估算，均非实际 usage | 实际 usage 仅在日志用于校准 |
-| 9 | 评论全量分析的资源消耗 | 默认 `AICommentBatch=0` 全量一次送 `subq-savant-1.4-free`（4M 上下文），大语料请求耗时/内存/失败风险高；`AICommentBudgetSec=3600`、单次超时 600s；详情一次返回全部评论，极大语料会增大详情响应体与前端渲染量 | 可按部署情况调 `AICommentBatch` 分批或关闭 `AICommentEnabled`（降级规则版） |
-| 10 | 简报归档旧记录 | 旧版模板报告没有 `source` 字段，前端按非模型版显示「自动汇总」 | 不影响接口读取 |
-| 11 | 评分/标签局限 | 情感、立场、健康度、关键词等仍含规则/统计口径；总览 `positive/neutral/negative` 是标题用词估计，不是全网民意；评论洞察的情感百分比来自模型标签（唯一覆盖全部评论），与详情 `sentiment`（全部落盘评论按 `score` 以 ±0.30 规则分界）口径不同 | 页面已分别标注「基于热榜标题的情绪估计」「规则版」等；AI 结论均需人工复核 |
+| 1 | 事件简报 | 详情页「生成事件简报」是**前端本地 Markdown 汇总**（取事件标题/摘要/分类/排名/AI 研判与建议等字段拼接，支持复制/下载），**不是后端模型生成的独立简报接口** | 无对应后端接口 |
+| 2 | `/api/hot-topics`（R3） | 未实现（404）；前端用 `/api/events`（Top10 / `scope=all`）与 `/api/hotnews` 代替（`hotTopics` 保留在 `config.js` ENDPOINTS 但页面不调用） | 预留 |
+| 3 | 未返回字段 | `risk` / `riskLevel` / `heat` / `heatDelta` / `mood` / 评论 `tag` / `volumeDelta` / `negativeDelta` / `activeDelta` 当前后端不返回 | 因此事件页「高风险」计数恒 0、按风险排序退化；前端不显示风险徽标与热度值，排名回退展示 `#rank` |
+| 4 | 无登录 / 权限 / 账号 | 无鉴权、无用户体系 | 课程演示定位；`Authorization` 仅为未来扩展约定 |
+| 5 | 数据导出 / 删除 | 仅支持舆情简报、事件简报的 Markdown 复制/下载与浏览器打印；**无监测清单导出、无自动删除/纠错接口** | 导入页「清除本机记录」只删 `localStorage`，不删服务端 `corpus/` 与 `commentInsights.json` |
+| 6 | 任务 / 文件生命周期 | 评论任务与简报任务状态仅存内存（重启后旧 `jobId` 404）；`uploads/` 不自动清理；`analysisManager::prune` 未调用；简报归档仅保留最近 200 条 | `corpus/`、`events.json`、`hotnews.json`、`reports.json`、`commentInsights.json`、`ai/eventInsights.json` 持久化 |
+| 7 | 模型降级与估算 | 评论/简报/事件模型失败均降级规则版（`source=rules`、`labelSource=rules`）且不视为任务失败；评论模型 `labels` 必须唯一覆盖本批全部评论，遗漏/重复/越界会重试，耗尽后整批回退规则版（不静默接受部分结果）；评论 `streamThinkingTokens` 为 `38/条 + 120t/s` 估算，简报/评论正文 token 为 `字符/2` 或 `字符/3` 估算，均非实际 usage | 实际 usage 仅在日志用于校准 |
+| 8 | 评论全量分析的资源消耗 | 默认 `AICommentBatch=0` 全量一次送 `subq-savant-1.4-free`（4M 上下文），大语料请求耗时/内存/失败风险高；`AICommentBudgetSec=3600`、单次超时 600s；详情一次返回全部评论，极大语料会增大详情响应体与前端渲染量 | 可按部署情况调 `AICommentBatch` 分批或关闭 `AICommentEnabled`（降级规则版） |
+| 9 | 简报归档旧记录 | 旧版模板报告没有 `source` 字段，前端按非模型版显示「自动汇总」 | 不影响接口读取 |
+| 10 | 评分/标签局限 | 情感、立场、健康度、关键词等仍含规则/统计口径；总览 `positive/neutral/negative` 是标题用词估计，不是全网民意；评论洞察的情感百分比来自模型标签（唯一覆盖全部评论），与详情 `sentiment`（全部落盘评论按 `score` 以 ±0.30 规则分界）口径不同 | 页面已分别标注「基于热榜标题的情绪估计」「规则版」等；AI 结论均需人工复核 |
 ## 11. 附录
 
 
@@ -2719,7 +2718,7 @@ v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api
 ### 14.6 仍保留的真实未实现项
 
 - 预警功能已于 v1.6 整体删除（接口、`pendingAlerts`、前端页面/入口），不再作为未实现项保留。
-- 事件简报仍为前端本地 Markdown 汇总，不是后端模型接口；Prompt 外置未做（各 AI system prompt 硬编码在 `server/src/ai/*.cpp`）。
+- 事件简报仍为前端本地 Markdown 汇总，不是后端模型接口。AI 提示词已外置到 `<dataPath>/prompts/*.md`（见 §15.5；仓库默认为 `data/prompts/`）。
 - `/api/hot-topics`（R3）未实现。
 - 无登录/账号/权限；无监测清单导出；无自动删除或纠错接口（仅可清除浏览器本机记录）；任务表/上传文件不自动清理；风险/热度等字段仍不返回（见 §10）。
 
@@ -2754,3 +2753,15 @@ v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api
 ### 15.4 `/api/sources` 静态文案同步
 
 - `pipeline` 第 5 步语料分析文案更新为「CSV 导入 · AI 评论模型 + 规则兜底」；`models` 更新为：事件抽取（规则版，相似度 + 别名表）、情感估计（模型版，标题规则词表 + AI 评论模型）、立场识别（模型版，AI 评论模型）、简报生成（需人工复核，AI 模型 + 模板兜底）。仍为 `sourcesBuilder.cpp` 中的固定展示文案，不随 AI 开关实时变化。
+
+### 15.5 提示词外置（2026-12-28）
+
+- 新增 `server/include/ai/promptStore.h` / `server/src/ai/promptStore.cpp`（`ai::prompts::load/render`）：每次模型调用前从 `<dataPath>/prompts/` 重新读取模板（不用重启）。
+- 六个模板与占位符：
+  - `comment_system.md`（无占位符）、`comment_user.md`（`{comment_count}`、`{comments}`）
+  - `event_ai_system.md`（无）、`event_ai_user.md`（`{title}`、`{summary}`、`{category}`、`{keywords}`、`{platforms}`、`{rank}`、`{firstSeen}`、`{lastSeen}`，以及可选整行占位符 `{summary_line}`、`{category_line}`、`{keywords_line}`、`{platforms_line}`、`{rank_line}`、`{first_seen_line}`、`{last_seen_line}`）
+  - `report_system.md`（无）、`report_user.md`（`{data_json}`）
+- 仓库 `data/prompts/` 为默认模板与说明（`data/prompts/README.md`）；线上需同步到运行数据目录的 `prompts/`（生产为 `/www/wwwroot/guanlan.1class.top/data/prompts/`）。
+- 回退：文件缺失时用内置默认（debug 日志）；文件为空、非普通文件或读取出错的打 warning 并回退内置默认；UTF-8 BOM 会剥离；替换值不会再次扫描占位符。`report_user.md` 缺 `{data_json}` 占位符时告警并回退直接发送数据 JSON 的原行为。
+- `comment_system.md` 默认文案同步写明 `labels` 必须用唯一 index 覆盖本批全部评论（0 到 N-1），与 §15.3 的服务端校验一致。
+- 除上述模板内容外，接口、字段与校验规则不变。

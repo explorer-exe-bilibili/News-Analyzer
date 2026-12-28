@@ -26,7 +26,7 @@
 
 - 已完成：公开热榜定时采集与事件归并（每小时整点刷新）；Top10 过滤与全量事件库；事件 AI 研判；评论 CSV 上传、跨批去重、规则/模型分析、流式进度与洞察持久化；AI 舆情简报异步生成与归档；前端 v1.4.0（含真实团队信息、昵称打码与占位文案清理）。
 - v1.6（2026-12-28）后续：**删除预警功能** —— 后端移除 `GET /api/alerts` 与 `overview.pendingAlerts`（原路径返回 404，`PATCH /api/alerts/{id}` 一并取消），简报数据包/提示词不再含预警；前端同步移除预警页、导航/顶栏入口、铃铛角标与相关本地存储。评论模型新增 `labels` 唯一全覆盖校验重试（不静默接受部分标签）；`/api/sources` 静态文案同步为当前 AI 能力。
-- 尚未实现（如实列出）：登录/账号/权限；`GET /api/hot-topics`（R3）；独立的模型版「事件简报」；AI 提示词外置（仍硬编码在 `server/src/ai/*.cpp`）；监测清单导出、服务端自动删除/纠错接口；`risk` / `heat` / `mood` / 评论 `tag` 等字段。
+- 尚未实现（如实列出）：登录/账号/权限；`GET /api/hot-topics`（R3）；独立的模型版「事件简报」；监测清单导出、服务端自动删除/纠错接口；`risk` / `heat` / `mood` / 评论 `tag` 等字段。
 - 存储与资源：评论 CSV 无大小/行数上限，实际受内存/磁盘约束，超大语料一次送 4M 模型有耗时与失败风险（可调 `AICommentBatch` 或关闭 `AICommentEnabled` 降级）；详情一次返回全部评论（无 200 条上限），语料极大时响应体与前端渲染量随之增大；评论/简报任务状态只在内存（重启后旧 `jobId` 404），`uploads/` 不自动清理。
 - 演示冻结快照：数据目录存在 `top10_pin.json`（`{"updatedAt":"...","rows":[{platform,rank,title}]}`）时，Top10 列表、`activeTop10`、事件 AI 候选与 `related` 使用该冻结列表，避免整点换榜；删除文件恢复实时快照。
 
@@ -109,6 +109,7 @@ curl -s "http://127.0.0.1:8080/api/events" | head -c 400
 - [接口契约 v1.6（前后端对接文档）](docs/api-integration.md)：接口、字段、默认配置、错误码、已知差异与 v1.5 / v1.6 变更。
 - [后端架构与数据流](docs/backend-architecture.md)：模块分层、线程模型、存储布局、规则/模型口径与限制。
 - [前端说明](frontend/README.md)：页面/路由、交互口径、配置与本地运行。
+- [AI 提示词说明](data/prompts/README.md)：六个可编辑提示词模板、占位符与回退规则（默认 `<dataPath>/prompts/`，改完不用重启）。
 - [部署总览](deploy/README.md) · [Windows 一键部署](deploy/windows/README.md) · [Ubuntu + 宝塔](deploy/baota/README.md)。
 - 过程材料：`docs/placeholder-audit.md`（占位/过期文案审计）、`docs/frontend-week16-handoff.md`、`docs/frontend-week17-handoff.md`、`docs/frontend-top10-handoff.md`、`docs/progress-report.md`（历史归档）等；历史文档中与当前实现不一致之处，以接口契约 v1.6 与源码为准。
 
@@ -116,7 +117,7 @@ curl -s "http://127.0.0.1:8080/api/events" | head -c 400
 
 - 无登录/账号/权限，属课程演示定位；仅支持本机 `localStorage` 保存重点监测标记与评论上传记录，清除本机记录不影响服务端语料与洞察。
 - `risk` / `riskLevel` / `heat` / `heatDelta` / `mood` / 评论 `tag` 不返回，因此事件页高风险计数恒 0、按风险排序退化。
-- 事件简报是前端本地 Markdown 汇总；AI 提示词未外置；`/api/sources` 的 `pipeline`/`models` 为静态展示文案（已按当前 AI 能力更新，不随 AI 开关实时变化）。
+- 事件简报是前端本地 Markdown 汇总；AI 提示词已外置到运行数据目录 `<dataPath>/prompts/*.md`（仓库默认见 [data/prompts/README.md](data/prompts/README.md)，缺失/空/读坏时回退内置默认）；`/api/sources` 的 `pipeline`/`models` 为静态展示文案（已按当前 AI 能力更新，不随 AI 开关实时变化）。
 - 无监测清单导出、无服务端自动删除/纠错接口；`uploads/` 与任务表不自动清理；任务状态仅存内存（重启后旧 `jobId` 返回 404）。
 - 模型 key 仅环境变量；模型失败降级规则/模板版，思考/token 进度为估算值而非实际 usage；AI 生成内容需人工复核。
 - 评论模型 `labels` 未唯一全覆盖本批评论时会重试，重试耗尽整批回退规则版；`/api/hot-topics` 仍未实现（404）。

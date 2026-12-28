@@ -294,7 +294,7 @@ POST /api/analysis/comments (multipart)
 2. **`/api/hot-topics`（R3）未实现**：返回 `404`；前端用 `/api/events`（Top10 / `scope=all`）与 `/api/hotnews` 代替。预警功能（原 `/api/alerts`、`PATCH /api/alerts/{id}`、`pendingAlerts` 与前端预警页/入口）已于 v1.6 整体删除，不属于未实现项。
 3. **未返回字段**：`risk` / `riskLevel` / `heat` / `heatDelta` / `mood` / `volumeDelta` / `negativeDelta` / `activeDelta` 仍不返回；事件页高风险计数恒 0、按风险排序退化。
 4. **来源口径混合**：评论默认规则标注，AI 成功时（`labels` 唯一全覆盖校验通过）逐条覆盖并标 `labelSource=model`，失败/未唯一全覆盖（重试耗尽）保留规则值并标 `rules`；`/api/sources` 的 `pipeline`/`models` 为静态展示文案（不随 AI 开关实时变化），已按当前 AI 能力与规则/模板兜底口径更新。
-5. **事件简报无后端接口**：详情页「生成事件简报」是前端本地 Markdown 汇总（非模型生成）；各 AI system prompt 仍硬编码在 `server/src/ai/*.cpp`，未外置。
+5. **事件简报无后端接口**：详情页「生成事件简报」是前端本地 Markdown 汇总（非模型生成）。各 AI 提示词已外置到 `<dataPath>/prompts/*.md`（`comment_system/comment_user/event_ai_system/event_ai_user/report_system/report_user`），每次模型调用前重新读取；缺失时静默回退内置默认，空/读坏时打 warning 回退；详见 [data/prompts/README.md](../data/prompts/README.md)。
 6. **事件合并无 HTTP 入口**：`eventManager::merge` 已实现但未暴露，`duplicates.log` 只记录不处理，灰区记录需要人工改 `events.json`。
 7. **任务状态仅内存**：评论 `jobs` 与简报 `jobs` 不持久化，进程重启后旧 `jobId` 变 404；`analysisManager::prune` 已实现但未调用，长期运行会累积任务对象。
 8. **上传文件与任务不自动清理**：`uploads/` 只增不减，需要定期人工清理；`corpus/`、`commentInsights.json`、`reports.json`（最多 200 条）、`ai/eventInsights.json` 持久化。
@@ -375,4 +375,5 @@ main.cpp handler → 校验 multipart 与 file 字段
 - **详情评论取消 200 条上限**：`eventsBuilder::buildComments()` 不再只取前 200 条，返回该事件全部语料评论，仍按 `likes` 降序（`stable_sort`）；无语料返回 `[]`。语料规模大时详情响应体与前端渲染量随之增大。
 - **评论模型 `labels` 唯一全覆盖校验**：`commentAnalyst::analyze()` 在解析出含 `labels` 数组的 JSON 后，以本批评论数 `expected` 为范围检查 `labels`：仅 `index` 在 `[0, expected)` 且未重复的条目计入 `covered`；只有 `covered == expected` 才接受并结束该批重试，否则记 `chunkError =「模型返回的 labels 未覆盖全部评论（有效 x/y）」`（缺 `labels` 数组为「模型返回的 JSON 缺少 labels 数组」），按 `AIRetry` 重试；重试耗尽/超时/超预算时返回 `ok=false`，调用方整批保留规则版（`labelSource="rules"`、`insight.source="rules"`、任务仍 `done`），不静默接受部分标签。模型成功时逐条覆盖 `score/stance` 并写 `labelSource="model"`。
 - **`/api/sources` 静态文案**：`pipeline` 语料分析更新为「CSV 导入 · AI 评论模型 + 规则兜底」；`models` 更新为事件抽取（规则版，相似度 + 别名表）、情感估计（模型版，标题规则词表 + AI 评论模型）、立场识别（模型版，AI 评论模型）、简报生成（需人工复核，AI 模型 + 模板兜底）。仍为固定展示文案，不随 AI 开关实时变化。
+- **提示词外置**：新增 `server/include/ai/promptStore.h` / `server/src/ai/promptStore.cpp`（`ai::prompts::load/render`）；`commentAnalyst`、`eventAi`、`reportAnalyst` 的 system 与 user 提示词改为读取 `<dataPath>/prompts/` 下 6 个 `.md` 模板（仓库 `data/prompts/` 为默认版本，线上同步到运行数据目录）。每次调用前重新读取，改文件不用重启；文件缺失回退内置默认，空/读坏/非普通文件打 warning 并回退；UTF-8 BOM 会剥离。user 模板占位符：`comment_user.md` 用 `{comment_count}`/`{comments}`，`event_ai_user.md` 用 `{title}` 等字段与 `{summary_line}` 等可选整行，`report_user.md` 用 `{data_json}`（缺占位符告警并回退原 data JSON）；替换值不会被二次扫描。`comment_system.md` 默认文案同步要求 labels 的 index 唯一覆盖全批。
 - **未变化**：默认配置、Top10、评论全量模型参数、简报异步 job 与归档、流式字段与估算口径均沿用第17周收尾（见上节与契约 §14/§15）；`GET /api/hot-topics` 仍未实现（404）。

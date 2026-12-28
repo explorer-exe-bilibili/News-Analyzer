@@ -11,6 +11,7 @@
 #include<spdlog/spdlog.h>
 
 #include "ai/aiClient.h"
+#include "ai/promptStore.h"
 #include "core/config.h"
 
 namespace ai{
@@ -124,15 +125,16 @@ void sleepRetry(int attempt){
     std::this_thread::sleep_for(std::chrono::seconds(seconds));
 }
 
-const char* systemPrompt(){
-    return "你是中文舆情分析师。用户给出一批带编号的评论。"
-           "只输出一个 JSON 对象（不要 markdown 围栏、不要解释文字），字段顺序必须是 summary 在最前，随后 keywords、keyFindings、labels。"
-           "summary 是这批评论的整体观点摘要，150 到 250 字，必须写清整体态度、2 到 3 个主要观点或分歧、情绪基调；"
-           "keywords 是 3 到 6 个关键词字符串数组；"
-           "keyFindings 是 3 到 5 条关键发现字符串数组，每条一句话，概括主要观点、分歧或情绪特征；"
-           "labels 是数组，每条含 index（对应评论编号的整数）、sentiment（positive/neutral/negative）、"
-           "score（-1 到 1 的数字，负面为负）、stance（support/neutral/question）。"
-           "labels 要与评论一一对应，不要遗漏，也不要编造评论。";
+std::string systemPrompt(){
+    return prompts::load("comment_system.md",
+        "你是中文舆情分析师。用户给出一批带编号的评论。"
+        "只输出一个 JSON 对象（不要 markdown 围栏、不要解释文字），字段顺序必须是 summary 在最前，随后 keywords、keyFindings、labels。"
+        "summary 是这批评论的整体观点摘要，150 到 250 字，必须写清整体态度、2 到 3 个主要观点或分歧、情绪基调；"
+        "keywords 是 3 到 6 个关键词字符串数组；"
+        "keyFindings 是 3 到 5 条关键发现字符串数组，每条一句话，概括主要观点、分歧或情绪特征；"
+        "labels 是数组，每条含 index（对应评论编号的整数）、sentiment（positive/neutral/negative）、"
+        "score（-1 到 1 的数字，负面为负）、stance（support/neutral/question）。"
+        "labels 必须用唯一的 index 覆盖本批全部评论（0 到 N-1 每个恰好一次），不要遗漏或重复，也不要编造评论。");
 }
 
 }  // namespace
@@ -193,13 +195,16 @@ commentAnalysis commentAnalyst::analyze(const nlohmann::json& comments,const del
 
     for(int start=0;start<total;start+=batchSize){
         const int end=std::min(total,start+batchSize);
-        std::string user="评论列表（共 "+std::to_string(end-start)+" 条，编号从 0 开始）：\n";
+        std::string commentLines;
         for(int i=start;i<end;++i){
             const auto& comment=comments[static_cast<std::size_t>(i)];
             const std::string text=comment.is_object()?comment.value("text",std::string()):std::string();
-            user+="["+std::to_string(i-start)+"] "+text+"\n";
+            commentLines+="["+std::to_string(i-start)+"] "+text+"\n";
         }
-        user+="\n请逐条给出 labels，并给出 summary、keywords 和 keyFindings。只输出 JSON。";
+        const std::string userTemplate=prompts::load("comment_user.md",
+            "评论列表（共 {comment_count} 条，编号从 0 开始）：\n{comments}\n请逐条给出 labels，并给出 summary、keywords 和 keyFindings。只输出 JSON。");
+        const std::string user=prompts::render(userTemplate,
+            {{"comment_count",std::to_string(end-start)},{"comments",commentLines}});
 
         nlohmann::json messages=nlohmann::json::array();
         messages.push_back(nlohmann::json{{"role","system"},{"content",systemPrompt()}});
