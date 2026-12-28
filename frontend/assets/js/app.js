@@ -2237,12 +2237,17 @@
      --------------------------------------------------------- */
 
   async function importPage() {
-    const events = await API.events({ scope: "all" });
-    state.eventsCache = Array.isArray(events) ? events : [];
-    state.searchPool = state.eventsCache;
+    // 导入页需要全量事件供选择，但侧栏“热点事件”计数始终用 Top10；两者分开缓存，避免把全量数量写进 state.eventsCache。
+    const [events, topEvents] = await Promise.all([
+      API.events({ scope: "all" }),
+      API.events().catch(() => null),
+    ]);
+    const allEvents = Array.isArray(events) ? events : [];
+    if (Array.isArray(topEvents)) state.eventsCache = topEvents;
+    state.searchPool = allEvents;
     searchPoolFailed = false;
     setEventCount(state.eventsCache.length);
-    const sorted = state.eventsCache.slice().sort((a, b) => eventScore(b) - eventScore(a));
+    const sorted = allEvents.slice().sort((a, b) => eventScore(b) - eventScore(a));
 
     const html = `
       <section class="page-head">
@@ -2321,7 +2326,7 @@
           </div>
           <span class="head-note" id="import-history-count">${analysisCount()} 条本机记录</span>
         </div>
-        <div id="import-history">${importHistoryHTML(events)}</div>
+        <div id="import-history">${importHistoryHTML(allEvents)}</div>
         <p style="margin-top:12px;color:var(--muted-2);font-size:9.5px;line-height:1.75">${icon("info")} 仅列出当前浏览器保存的上传记录；服务端已保存的评论洞察仍会在事件详情中显示，清除本机记录不会删除服务端数据。</p>
       </section>`;
 
@@ -2335,14 +2340,14 @@
         bindUploader(view, {
           events: sorted,
           onSaved() {
-            const eventsNow = state.eventsCache.length ? state.eventsCache : sorted;
+            const eventsNow = allEvents.length ? allEvents : sorted;
             const history = $("#import-history");
             if (history) history.innerHTML = importHistoryHTML(eventsNow);
             const count = $(".flow-status.insight", view);
             if (count) count.textContent = `本机完成 ${analysisCount()}`;
             const historyCount = $("#import-history-count");
             if (historyCount) historyCount.textContent = `${analysisCount()} 条本机记录`;
-            bindImportHistory();
+            bindImportHistory(allEvents);
             updateImportBadge();
           },
           onView(meta) {
@@ -2350,12 +2355,12 @@
           },
         });
 
-        bindImportHistory();
+        bindImportHistory(allEvents);
       },
     };
   }
 
-  function bindImportHistory() {
+  function bindImportHistory(eventsList = state.searchPool || state.eventsCache) {
     $$("[data-import-action]", view).forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.dataset.id;
@@ -2366,12 +2371,12 @@
         if (btn.dataset.importAction === "remove") {
           removeAnalysis(id);
           const history = $("#import-history");
-          if (history) history.innerHTML = importHistoryHTML(state.eventsCache);
+          if (history) history.innerHTML = importHistoryHTML(eventsList);
           const count = $(".flow-status.insight", view);
           if (count) count.textContent = `本机完成 ${analysisCount()}`;
           const historyCount = $("#import-history-count");
           if (historyCount) historyCount.textContent = `${analysisCount()} 条本机记录`;
-          bindImportHistory();
+          bindImportHistory(eventsList);
           toast("已清除本机上传记录；服务端已保存的评论洞察不受影响", { title: "已清除本机记录" });
         }
       });
@@ -2800,12 +2805,12 @@
             updateImportBadge();
             if ($("#import-history")) {
               const history = $("#import-history");
-              history.innerHTML = importHistoryHTML(state.eventsCache);
+              history.innerHTML = importHistoryHTML(state.searchPool || state.eventsCache);
               const count = $(".flow-status.insight", view);
               if (count) count.textContent = `本机完成 ${analysisCount()}`;
               const historyCount = $("#import-history-count");
               if (historyCount) historyCount.textContent = `${analysisCount()} 条本机记录`;
-              bindImportHistory();
+              bindImportHistory(state.searchPool || state.eventsCache);
             }
             if (location.hash === `#/events/${meta.eventId}`) router();
             toast(`「${meta.eventTitle || meta.eventId}」的评论数据已保存`, { title: "已导入" });
