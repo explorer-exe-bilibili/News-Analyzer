@@ -27,7 +27,7 @@ void core::Config::setDefaultConfig() {
     // ---- AI 舆情简报（异步 job 生成，默认 AIModel；失败回退模板，不影响归档） ----
     setifno("AIReportEnabled", ConfigItem("true"));                    // false = 不调用模型，直接用模板
     setifno("AIReportTimeoutSec", ConfigItem("300"));                  // 单次请求超时（秒）；最多尝试 2 次
-    setifno("AIReportMaxTokens", ConfigItem("12000"));                 // 单次回复上限；过小会截断 JSON 导致回退
+    setifno("AIReportMaxTokens", ConfigItem("20000"));                 // 单次回复上限；deepseek 思考长，12000 实测会截断 JSON
     setifno("AIReportExpectedChars", ConfigItem("3000"));             // 流式进度分母：期望正文总字符数（不是 max_tokens）
     setifno("AIReportExpectedThinkingTokens", ConfigItem("2600"));    // 实测 deepseek 24h 报告 reasoning_tokens=2561（5181 思考字符≈2 字符/token）；默认 2600
 

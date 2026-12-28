@@ -1902,7 +1902,7 @@ queued → parsing → analyzing → done
 **生成与降级**：
 
 - 取数：`overview(range)`、当前快照 Top10 事件（`buildTopList(10)`）、`keywords(range)`；随后构建全量数据包（`overview` + 三套趋势 + 平台/热榜 + 关键词 + Top10 事件 + 评论聚合/洞察 + `commentCoverage`）送模型。
-- 默认启用条件：`AIReportEnabled=true` 且 `aiClient` 已配置（`OPENCODE_API_KEY` 等）；默认模型 `AIModel=deepseek-v4.1-flash`。单次请求超时 `AIReportTimeoutSec=300`，最多尝试 2 次（首轮 + 1 次重试）；`AIReportMaxTokens=12000`；流式调用，正文/思考增量分别计数。
+- 默认启用条件：`AIReportEnabled=true` 且 `aiClient` 已配置（`OPENCODE_API_KEY` 等）；默认模型 `AIModel=deepseek-v4.1-flash`。单次请求超时 `AIReportTimeoutSec=300`，最多尝试 2 次（首轮 + 1 次重试）；`AIReportMaxTokens=20000`；流式调用，正文/思考增量分别计数。
 - 提示词要求模型只输出一个 JSON 对象（无 markdown 围栏）：`headline`（≤30 字）、`executiveSummary`（250~350 字）、`sections`（固定 6 节：总体态势 / 重点事件解析 / 平台与关键词 / 情绪与立场 / 风险提示 / 关注建议，每节 120~250 字）、`keySignals`（3~5 条）、`suggestions`（3~5 条）、`citedEventIds`（只能来自 `topEvents[].id`）、`dataGaps`（可为空数组）。
 - 服务端校验（`validateDocument`）：`executiveSummary` 必须非空；`sections` 必须是长度 ≥4 的数组且每项 `title`/`text` 非空；`keySignals`/`suggestions`/`dataGaps` 只保留非空字符串（不强制条数）；`citedEventIds` 只保留 `topEvents` 中真实存在且去重后的 id；`headline` 可为空串。校验失败、模型调用失败/超时/返回非法 JSON、AI 未启用 → **不是任务失败**，归档一条 `source: "rules"` 的模板报告（`summary` + 模板 `sections`），job 仍为 `done`。
 - 成功归档：`executiveSummary` 映射为 Report 的 `summary`，`sections` 等字段原样落盘，并写 `source: "model"`、`model`、`generatedAt`、`createdAt`；仅取数异常等无法归档时 job 为 `failed`（`message` 给原因），不产生归档。
@@ -2684,7 +2684,7 @@ v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api
 - `POST /api/reports/generate` 改为异步：成功 `202 {"ok":true,"jobId":"rjob_YYYYMMDD_NNN"}`（不再同步返回 `report`）；非法请求/`range` 返回 `400 {"message":"..."}`；请求体可为空或 `{"range":"24h"|"7d"|"30d"}`（`focus`/`style` 被忽略）。
 - `GET /api/reports/jobs/{jobId}`：返回 `jobId` / `range` / `status`（`queued`/`analyzing`/`done`/`failed`）/ `progress` / `stage` / `streamChars` / `streamTokens` / `streamThinkingChars` / `streamThinkingTokens`；`done` 时带 `report`，`failed` 时带 `message`；不存在返回 404。前端每 600ms 轮询、总时限约 11 分钟。
 - 进度：`queued 0` → 取数/构建约 `8` → 流式期间 `max(已有, min(95, 8 + int(87 × ratio)))`，其中 `ratio = min(1, (streamThinkingTokens + streamChars/2) / (AIReportExpectedThinkingTokens + AIReportExpectedChars/2))`，两个 token 估算均为 `ceil(字符数/2)`；`AIReportExpectedThinkingTokens=2600`、`AIReportExpectedChars=3000`（分母 4100，与 `AIReportMaxTokens` 无关）→ `96 校验与归档` → `100 生成完成`。重试时计数归零、进度不回退；AI 未启用/失败回退模板时仍 `done`（`report.source="rules"`）。
-- 模型调用：`AIReportTimeoutSec=300`、最多 2 次尝试（`AIRetry` 重试覆盖为 1 次）、`AIReportMaxTokens=12000`、默认模型 `deepseek-v4.1-flash`。模型输出 JSON 字段 `headline` / `executiveSummary`（250~350 字）/ `sections`（要求 6 节：总体态势、重点事件解析、平台与关键词、情绪与立场、风险提示、关注建议，每节 120~250 字）/ `keySignals`（3~5）/ `suggestions`（3~5）/ `citedEventIds` / `dataGaps`；服务端校验要求 `executiveSummary` 非空、`sections` 为 ≥4 项且每项 `title`/`text` 非空，`citedEventIds` 仅保留 `topEvents[].id` 中存在的 id。
+- 模型调用：`AIReportTimeoutSec=300`、最多 2 次尝试（`AIRetry` 重试覆盖为 1 次）、`AIReportMaxTokens=20000`、默认模型 `deepseek-v4.1-flash`。模型输出 JSON 字段 `headline` / `executiveSummary`（250~350 字）/ `sections`（要求 6 节：总体态势、重点事件解析、平台与关键词、情绪与立场、风险提示、关注建议，每节 120~250 字）/ `keySignals`（3~5）/ `suggestions`（3~5）/ `citedEventIds` / `dataGaps`；服务端校验要求 `executiveSummary` 非空、`sections` 为 ≥4 项且每项 `title`/`text` 非空，`citedEventIds` 仅保留 `topEvents[].id` 中存在的 id。
 - Report 字段（见 4.6）：基础 `id/title/period/status/date/dateShort/weekday/issue/range/createdAt/summary/sections/source/generatedAt`；`source="model"` 时额外 `headline/keySignals/suggestions/citedEventIds/dataGaps/model`。**模型 JSON 的 `executiveSummary` 写入 Report 后字段名为 `summary`，Report 顶层没有 `executiveSummary`**。`source="rules"` 回退模板不含模型扩展字段。归档写入 `data/reports.json`（新→旧，最多 200 条）；任务状态仅存内存。
 
 ### 14.5 默认配置（`server/src/core/defaultConfig.cpp`）
@@ -2705,7 +2705,7 @@ v1.4.0 / v1.5 已解决的历史差异：AI 事件研判已接入（`ai` + `/api
 | `AICommentTimeoutSec` / `AICommentBudgetSec` / `AICommentMaxTokens` | `600` / `3600` / `120000` | 单次请求超时 / 任务总预算 / 回复上限 |
 | `AICommentExpectedThinkingTokensPerItem` / `AICommentThinkingTokensPerSecond` | `38` / `120` | 评论思考进度估算参数（每条期望思考 tokens、每秒估算 tokens） |
 | `AIReportEnabled` | `true` | 简报模型开关；false 直接用模板 |
-| `AIReportTimeoutSec` / `AIReportMaxTokens` | `300` / `12000` | 简报单次模型超时（最多 2 次尝试）/ 回复上限 |
+| `AIReportTimeoutSec` / `AIReportMaxTokens` | `300` / `20000` | 简报单次模型超时（最多 2 次尝试）/ 回复上限 |
 | `AIReportExpectedChars` / `AIReportExpectedThinkingTokens` | `3000` / `2600` | 简报流式进度分母（正文期望字符数、思考期望 tokens；不是 max_tokens） |
 | `hotNewsBaseUrl` / `hotNewsPath` | `https://news.orz.ai` / `/api/v1/dailynews/` | 公开热榜上游 |
 | `hotNewsPlatforms` | `weibo,zhihu,douyin,bilibili,baidu,cctv` | 六个平台码 |

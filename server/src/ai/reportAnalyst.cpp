@@ -481,8 +481,8 @@ bool reportAnalyst::analyze(const nlohmann::json& data,nlohmann::json& out,std::
     error.clear();
     if(latencyMs!=nullptr){ *latencyMs=0; }
     if(!enabled()){ error="AI 简报未启用"; return false; }
-    int maxTokens=configInt("AIReportMaxTokens",12000);
-    if(maxTokens<=0){ maxTokens=12000; }
+    int maxTokens=configInt("AIReportMaxTokens",20000);
+    if(maxTokens<=0){ maxTokens=20000; }
     int timeoutSec=configInt("AIReportTimeoutSec",300);
     if(timeoutSec<=0){ timeoutSec=300; }
     const std::string model=aiClient::getInstance().model();
