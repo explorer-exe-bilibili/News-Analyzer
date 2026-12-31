@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#101C2C"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="900" fill="#F4F0E7"/>
+<text x="64" y="44" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1F6F6B" font-weight="700" letter-spacing="2">GUANLAN · CORE FLOW 02 / COMMENT CSV → ANALYSIS → INSIGHT → UNLOCK</text>
+<text x="64" y="86" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="36" fill="#101C2C" font-weight="700">评论 CSV 上传 → 规则 / 模型分析 → 洞察持久化与解锁</text>
+<text x="64" y="112" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14.5" fill="#1D2836" font-weight="normal">数据导入页上传 CSV → 202 异步入队 → 解析去重 → 规则标注 + subq 评论模型流式分析（失败降级规则版）→ 语料 / commentInsights.json → 详情页解锁洞察。</text>
+<rect x="1290" y="40" width="246" height="34" rx="17" fill="#101C2C"/>
+<text x="1413" y="62.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13.5" fill="#FFFDF8" font-weight="700" text-anchor="middle">第17周 · 系统分析</text>
+<rect x="1336" y="86" width="200" height="30" rx="15" fill="#F6ECD8" stroke="#B1873F" stroke-width="1.3"/>
+<text x="1436" y="105.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#B1873F" font-weight="700" text-anchor="middle">规则 + 评论模型 · 异步 Job</text>
+<rect x="64" y="130" width="1472" height="160" rx="18" fill="#FFFDF8"/>
+<path d="M 82 130 H 168 V 290 H 82 A 18 18 0 0 1 64 272 V 148 A 18 18 0 0 1 82 130 Z" fill="#E7EDF5"/>
+<path d="M 82 130 H 168 V 290 H 82 A 18 18 0 0 1 64 272 V 148 A 18 18 0 0 1 82 130 Z" fill="none" stroke="#D5CBB8" stroke-width="1"/>
+<rect x="64" y="130" width="1472" height="160" rx="18" fill="none" stroke="#D5CBB8" stroke-width="1.6"/>
+<text x="80" y="164" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="19" fill="#101C2C" font-weight="700">① 上传</text>
+<text x="80" y="188" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#436B8E" font-weight="700"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11">analysisJob</tspan></text>
+<text x="80" y="210" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1D2836" font-weight="normal">POST CSV</text>
+<text x="80" y="228" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1D2836" font-weight="normal">202 jobId</text>
+<text x="80" y="246" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1D2836" font-weight="normal">queue 队列</text>
+<text x="80" y="264" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1D2836" font-weight="normal">700ms 轮询</text>
+<rect x="64" y="296" width="1472" height="412" rx="18" fill="#FFFDF8"/>
+<path d="M 82 296 H 168 V 708 H 82 A 18 18 0 0 1 64 690 V 314 A 18 18 0 0 1 82 296 Z" fill="#E3EFEB"/>
+<path d="M 82 296 H 168 V 708 H 82 A 18 18 0 0 1 64 690 V 314 A 18 18 0 0 1 82 296 Z" fill="none" stroke="#D5CBB8" stroke-width="1"/>
+<rect x="64" y="296" width="1472" height="412" rx="18" fill="none" stroke="#D5CBB8" stroke-width="1.6"/>
+<text x="80" y="330" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="19" fill="#101C2C" font-weight="700">② 分析</text>
+<text x="80" y="354" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1F6F6B" font-weight="700"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11">process()</tspan></text>
+<text x="80" y="376" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1D2836" font-weight="normal">CSV 解析</text>
+<text x="80" y="394" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1D2836" font-weight="normal">清洗 + 去重</text>
+<text x="80" y="412" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1D2836" font-weight="normal">规则标注</text>
+<text x="80" y="430" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1D2836" font-weight="normal">AI 评论模型</text>
+<text x="80" y="448" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1D2836" font-weight="normal">语料 + 洞察</text>
+<rect x="64" y="716" width="1472" height="118" rx="18" fill="#FFFDF8"/>
+<path d="M 82 716 H 168 V 834 H 82 A 18 18 0 0 1 64 816 V 734 A 18 18 0 0 1 82 716 Z" fill="#E4F0E9"/>
+<path d="M 82 716 H 168 V 834 H 82 A 18 18 0 0 1 64 816 V 734 A 18 18 0 0 1 82 716 Z" fill="none" stroke="#D5CBB8" stroke-width="1"/>
+<rect x="64" y="716" width="1472" height="118" rx="18" fill="none" stroke="#D5CBB8" stroke-width="1.6"/>
+<text x="80" y="750" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="19" fill="#101C2C" font-weight="700">③ 解锁</text>
+<text x="80" y="774" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#2F7D5D" font-weight="700"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11">eventsBuilder</tspan></text>
+<text x="80" y="794" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1D2836" font-weight="normal">GET event</text>
+<text x="80" y="811" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1D2836" font-weight="normal">buildDetail</text>
+<text x="80" y="828" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#1D2836" font-weight="normal">洞察字段</text>
+<rect x="180" y="140" width="330" height="62" rx="12" fill="#E7EDF5" stroke="#436B8E" stroke-width="1.6"/>
+<text x="194" y="160" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">① 前端导入页 · 选择评论 CSV</text>
+<text x="194" y="178" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">本地校验 UTF-8/GBK、text 列、前 3 条预览</text>
+<text x="194" y="194" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">API.uploadComments(eventId, file)</tspan> → FormData</text>
+<rect x="540" y="140" width="360" height="62" rx="12" fill="#E7EDF5" stroke="#436B8E" stroke-width="1.6"/>
+<text x="554" y="160" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">② <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="12.5">POST /api/analysis/comments</tspan></text>
+<text x="554" y="178" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">multipart/form-data</tspan>：<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">eventId</tspan> + <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">file</tspan> 字段</text>
+<text x="554" y="194" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">main.cpp:308</tspan>；校验失败 400 / 404，转发 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">createJob()</tspan></text>
+<rect x="930" y="140" width="570" height="62" rx="12" fill="#E3EFEB" stroke="#1F6F6B" stroke-width="1.6"/>
+<text x="944" y="160" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">③ <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="12.5">analysisManager::createJob()</tspan>：上传落盘 → 入队 → 202</text>
+<text x="944" y="178" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">校验通过写 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">dataPath/uploads/&lt;jobId&gt;.csv</tspan>；<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">jobId=job_YYYYMMDD_NNN</tspan></text>
+<text x="944" y="194" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">job.init()</tspan> → <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">jobs[jobId]=job</tspan> → <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">queue.push_back</tspan> → 202 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">{jobId}</tspan></text>
+<rect x="180" y="220" width="330" height="60" rx="12" fill="#E7EDF5" stroke="#436B8E" stroke-width="1.6"/>
+<text x="194" y="240" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">④ 前端轮询 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="12.5">API.analysisJob(jobId)</tspan></text>
+<text x="194" y="258" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">每 700ms 轮询 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">GET /api/analysis/jobs/{jobId}</tspan></text>
+<text x="194" y="274" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">展示 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">progress</tspan> / <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">stage</tspan> / <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">streamText</tspan> / 估算 tokens</text>
+<rect x="540" y="220" width="410" height="60" rx="12" fill="#E7EDF5" stroke="#436B8E" stroke-width="1.6"/>
+<text x="554" y="240" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑤ <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="12.5">GET /api/analysis/jobs/{jobId}</tspan></text>
+<text x="554" y="258" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">字段：<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">status/progress/stage/streamText</tspan></text>
+<text x="554" y="274" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">streamChars/streamTokens/streamThinkingTokens/insight</tspan></text>
+<rect x="980" y="220" width="520" height="60" rx="12" fill="#E3EFEB" stroke="#1F6F6B" stroke-width="1.6"/>
+<text x="994" y="240" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑥ 后台 worker 线程 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="12.5">analysisManager::start()</tspan></text>
+<text x="994" y="258" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">queueCv.wait</tspan> → <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">queue.pop_front()</tspan> → <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">process(jobId)</tspan></text>
+<text x="994" y="274" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">batchId=b_&lt;jobId&gt;</tspan>；单 worker 串行消费，与 HTTP 轮询并发</text>
+<rect x="180" y="308" width="385" height="86" rx="12" fill="#E3EFEB" stroke="#1F6F6B" stroke-width="1.6"/>
+<text x="194" y="328" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑦ 解析 CSV · progress 5</text>
+<text x="194" y="344.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">csvParser::parse(bytes, INT_MAX)</tspan>：无 10MB / 10 万行限制</text>
+<text x="194" y="358.7" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">UTF-8（含 BOM）/ GBK 自动识别；RFC4180 引号、换行</text>
+<text x="194" y="373.4" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">表头别名 text/user/platform/time/likes；空 text 跳过</text>
+<text x="194" y="388.1" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">无有效行 → failed「CSV 中没有有效评论」/ 首条 errors</text>
+<rect x="591" y="308" width="405" height="86" rx="12" fill="#E3EFEB" stroke="#1F6F6B" stroke-width="1.6"/>
+<text x="605" y="328" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑧ 清洗 + 跨次全局去重 → 规则标注</text>
+<text x="605" y="344.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">progress 30「清洗去重」；seen 预载 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">loadComments</tspan> 旧语料</text>
+<text x="605" y="358.7" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">key = <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">normalize(text)+"|"+platformCode(platform)</tspan></text>
+<text x="605" y="373.4" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">空 key / 重复跳过；新评论跑规则标注 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">titleAnalyzer::analyze</tspan></text>
+<text x="605" y="388.1" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">规则标注：<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">score=polarity/100</tspan>；<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">stance</tspan> 按 ±30 三档映射</text>
+<path d="M 1112.0 308 L 1202 351.0 L 1112.0 394 L 1022 351.0 Z" fill="#E3EFEB" stroke="#1F6F6B" stroke-width="1.6"/>
+<text x="1112.0" y="348.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13.5" fill="#101C2C" font-weight="700" text-anchor="middle">enriched 为空?</text>
+<text x="1112.0" y="365.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11.5" fill="#1D2836" font-weight="normal" text-anchor="middle">无新增评论</text>
+<rect x="1228" y="308" width="272" height="86" rx="12" fill="#F8E7DF" stroke="#B4452F" stroke-width="1.6"/>
+<text x="1242" y="328" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">failed · 本次无新增</text>
+<text x="1242" y="344.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">「本次上传没有新增评论</text>
+<text x="1242" y="358.7" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">（为空或与已有语料重复）」</text>
+<text x="1242" y="373.4" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">job.fail()</tspan> → status=failed</text>
+<text x="1242" y="388.1" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">前端抛 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">message</tspan>；job 进度留 30</text>
+<path d="M 270.0 420 L 360 462.0 L 270.0 504 L 180 462.0 Z" fill="#E3EFEB" stroke="#1F6F6B" stroke-width="1.6"/>
+<text x="270.0" y="459.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13.5" fill="#101C2C" font-weight="700" text-anchor="middle">启用评论 AI?</text>
+<text x="270.0" y="476.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11.5" fill="#1D2836" font-weight="normal" text-anchor="middle">enabled()</text>
+<rect x="388" y="420" width="366" height="84" rx="12" fill="#F6ECD8" stroke="#B1873F" stroke-width="1.6"/>
+<text x="402" y="442" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑩ 组装提示词 · 全量一次送</text>
+<text x="402" y="462.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">AICommentBatch=0</tspan> → 全量一次送；<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">[i] 文本</tspan> 编号</text>
+<text x="402" y="477.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">模板 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">dataPath/prompts/comment_*.md</tspan>（缺/空用内置）</text>
+<text x="402" y="493.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">subq-savant-1.4-free</tspan>；带 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">reasoning_effort=low</tspan></text>
+<rect x="782" y="420" width="350" height="84" rx="12" fill="#F6ECD8" stroke="#B1873F" stroke-width="1.6"/>
+<text x="796" y="442" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑪ <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="12.5">aiClient::chatStream()</tspan> 流式输出</text>
+<text x="796" y="462.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">SSE：<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">delta.content</tspan> → <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">streamChars</tspan> → 进度 55→90</text>
+<text x="796" y="477.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">partialSummary(raw)</tspan> 前缀 → <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">streamText</tspan> 增量</text>
+<text x="796" y="493.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">思考加密：ticker 38 tok/条 + 120 tok/s 估算</text>
+<rect x="1160" y="420" width="340" height="84" rx="12" fill="#F6ECD8" stroke="#B1873F" stroke-width="1.6"/>
+<text x="1174" y="440" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑫ labels 唯一全覆盖校验</text>
+<text x="1174" y="458.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">extractJson</tspan> 须为对象且含 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">labels</tspan> 数组</text>
+<text x="1174" y="472.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">index 0..N-1 每个恰好一次；缺失 / 重复 → 重试</text>
+<text x="1174" y="486.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">单次 600s、总预算 3600s；失败重试 ≤8 次</text>
+<text x="1174" y="500.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">重试 / 预算耗尽仍无有效 labels → 降级规则版</text>
+<rect x="180" y="524" width="410" height="74" rx="12" fill="#F8E7DF" stroke="#B4452F" stroke-width="1.6"/>
+<text x="194" y="544" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">降级 / 未启用 → 规则版洞察（source=rules）</text>
+<text x="194" y="562.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">ruleInsight(enriched)</tspan>：summary「规则版分析：共 N 条…」</text>
+<text x="194" y="577.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">keywords / keyFindings = []；情绪按 score ±0.30 分档 → %</text>
+<text x="194" y="592.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">source="rules"；清空 streamText；保留规则 score / stance</text>
+<rect x="620" y="524" width="880" height="74" rx="12" fill="#F6ECD8" stroke="#B1873F" stroke-width="1.6"/>
+<text x="634" y="544" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">AI 成功 → 模型版洞察（source="model"），labels 写回 enriched</text>
+<text x="634" y="562.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">labels 按 index 写回 enriched 的 score / stance，labelSource="model"；setJobInsight(result.insight)</text>
+<text x="634" y="577.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">洞察：summary（提示词 150–250 字）· keywords（3–6，累计 ≤6）· keyFindings（3–5，累计 ≤8）</text>
+<text x="634" y="592.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">positive / neutral / negative 按已标注计数换算百分比；最终 summary 写回 streamText</text>
+<rect x="180" y="616" width="430" height="84" rx="12" fill="#F1EDE4" stroke="#756E61" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="194" y="635" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑬ 写语料 + 绑定 batch</text>
+<text x="194" y="652.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">按 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">platformCode</tspan> 分组；<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">fileApi::append()</tspan> 逐平台追加语料</text>
+<text x="194" y="666.3" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">路径 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">dataPath/corpus/&lt;eventId&gt;/&lt;code&gt;.jsonl</tspan></text>
+<text x="194" y="680.6" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">补 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">batchId</tspan> / <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">platformCode</tspan>；<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">written==0</tspan> → failed「写入语料失败」</text>
+<text x="194" y="694.9" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">成功 → <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">eventManager::bindCorpus(eventId, batchId)</tspan></text>
+<rect x="640" y="616" width="460" height="84" rx="12" fill="#F1EDE4" stroke="#756E61" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="654" y="636" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑭ 持久化评论洞察 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="12.5">dataPath/commentInsights.json</tspan></text>
+<text x="654" y="653.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">stored</tspan>：eventId/batchId/jobId/summary/keywords/keyFindings</text>
+<text x="654" y="667.3" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">positive/neutral/negative/source/model/sampleCount/generatedAt</text>
+<text x="654" y="681.6" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">sampleCount=written</tspan>；<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">model</tspan> 仅模型版写入，规则版为空串</text>
+<text x="654" y="695.9" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">persistCommentInsight()</tspan>：写入 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">.tmp</tspan> → rename 原子替换</text>
+<rect x="1130" y="616" width="370" height="84" rx="12" fill="#E4F0E9" stroke="#2F7D5D" stroke-width="1.6"/>
+<text x="1144" y="636" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑮ 任务完成 done（progress 100）</text>
+<text x="1144" y="653.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">update(analyzing, 90, "生成评论洞察")</tspan></text>
+<text x="1144" y="667.8" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">finish(written)</tspan>：<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">done</tspan>、<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">progress=100</tspan>、message 清空</text>
+<text x="1144" y="682.6" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">stage</tspan> 保持「生成评论洞察」；返回 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">sampleCount=written</tspan></text>
+<rect x="180" y="728" width="360" height="94" rx="12" fill="#E7EDF5" stroke="#436B8E" stroke-width="1.6"/>
+<text x="194" y="749" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑯ 前端收到 done · 写 localStorage</text>
+<text x="194" y="768.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">analysisJob()</tspan> 返回 done → 取 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">result.insight</tspan></text>
+<text x="194" y="783.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">saveAnalysis()</tspan> → <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">localStorage</tspan>（旧记录仅兜底）</text>
+<text x="194" y="799.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">展示「评论分析完成，事件已解锁」+ 摘要 / 关键词</text>
+<text x="194" y="814.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">failed → 显示 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">message</tspan>；进度归 0「分析失败」</text>
+<rect x="570" y="728" width="560" height="94" rx="12" fill="#E3EFEB" stroke="#1F6F6B" stroke-width="1.6"/>
+<text x="584" y="749" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑰ <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="12.5">GET /api/events/{id}</tspan> → <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="12.5">buildDetail(eventId)</tspan></text>
+<text x="584" y="768.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">buildComments(eventId)</tspan>：<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">loadComments</tspan> 读全部语料，按 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">likes</tspan> 降序</text>
+<text x="584" y="783.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">无 200 条上限；按 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">score</tspan> ±0.30 / <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">stance</tspan> 聚合 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">sentiment</tspan> 与立场 %</text>
+<text x="584" y="799.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">getCommentInsight()</tspan> 读 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">dataPath/commentInsights.json</tspan> → <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">card.commentInsight</tspan></text>
+<text x="584" y="814.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">评论含 <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">score</tspan> / <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">stance</tspan> / <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">labelSource</tspan>；前端据此渲染情感与立场</text>
+<rect x="1160" y="728" width="340" height="94" rx="12" fill="#E4F0E9" stroke="#2F7D5D" stroke-width="1.6"/>
+<text x="1174" y="749" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#101C2C" font-weight="700">⑱ 前端详情页：解锁评论洞察</text>
+<text x="1174" y="768.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">解锁：<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">analysis</tspan> ‖ <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">commentInsight</tspan> ‖ 语料 ‖ 评论</text>
+<text x="1174" y="783.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal"><tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">commentInsightHTML</tspan> 渲染摘要 / 关键词 / 关键发现</text>
+<text x="1174" y="799.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">情感 / 立场图 + 全部评论；<tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">source=rules</tspan> 标规则版</text>
+<text x="1174" y="814.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1D2836" font-weight="normal">未解锁 → <tspan font-family="Consolas, 'Cascadia Code', monospace" font-size="11.5">lockedInsightHTML</tspan> 引导上传 CSV</text>
+<path d="M 510 171 L 540 171" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 900 171 L 930 171" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1000 202 L 1000 211 L 345 211 L 345 220" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1350 202 L 1350 220" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+<path d="M 510 250 L 540 250" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 980 250 L 950 250" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+<path d="M 1240 280 L 1240 302 L 365 302 L 365 308" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+<path d="M 565 351 L 591 351" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 996 351 L 1022 351" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1202 351 L 1228 351" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1112 394 L 1112 409 L 270 409 L 270 420" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 360 462 L 388 462" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 754 462 L 782 462" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1132 462 L 1160 462" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 270 504 L 270 524" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1380 504 L 1380 524" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1240 504 L 1240 514 L 460 514 L 460 524" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 385 598 L 385 616" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1010 598 L 1010 607 L 520 607 L 520 616" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 610 658 L 640 658" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1100 658 L 1130 658" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1315 700 L 1315 712 L 360 712 L 360 728" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 540 775 L 570 775" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1130 775 L 1160 775" fill="none" stroke="#101C2C" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="680" y="215" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11.5" fill="#101C2C" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#FFFDF8" stroke-width="4" stroke-linejoin="round">202 {jobId}</text>
+<text x="1358" y="215" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11.5" fill="#101C2C" font-weight="700" paint-order="stroke" stroke="#FFFDF8" stroke-width="4" stroke-linejoin="round">入队通知</text>
+<text x="1215" y="346" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11.5" fill="#101C2C" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#FFFDF8" stroke-width="4" stroke-linejoin="round">是</text>
+<text x="700" y="413" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11.5" fill="#101C2C" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#FFFDF8" stroke-width="4" stroke-linejoin="round">否 · 有新增评论</text>
+<text x="374" y="457" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11.5" fill="#101C2C" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#FFFDF8" stroke-width="4" stroke-linejoin="round">是</text>
+<text x="278" y="516" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11.5" fill="#101C2C" font-weight="700" paint-order="stroke" stroke="#FFFDF8" stroke-width="4" stroke-linejoin="round">否</text>
+<text x="1388" y="516" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11.5" fill="#101C2C" font-weight="700" paint-order="stroke" stroke="#FFFDF8" stroke-width="4" stroke-linejoin="round">通过</text>
+<text x="900" y="518" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11.5" fill="#101C2C" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#FFFDF8" stroke-width="4" stroke-linejoin="round">重试/预算耗尽才降级</text>
+<rect x="64" y="850" width="1472" height="1.2" fill="#D5CBB8"/>
+<text x="64" y="868" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12" fill="#756E61" font-weight="normal">观澜 GUANLAN · 2026-12 · 可编辑矢量图（draw.io / SVG）</text>
+<text x="800" y="868" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11.5" fill="#756E61" font-weight="normal" text-anchor="middle">实线 = 同步调用　·　虚线 = 异步 / 后台线程 / 状态共享</text>
+<text x="1536" y="868" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12" fill="#756E61" font-weight="normal" text-anchor="end">图 02 · 02 / 06</text>
+<text x="64" y="884" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11" fill="#756E61" font-weight="normal">注：dataPath 默认在仓库外（Windows %LOCALAPPDATA% 下的 PlugFoundry / POSIX $HOME/.PlugFoundry，可用 NEWS_ANALYZER_DATA_DIR 重定向）；仓库 data/ 仅存放 prompts 模板。</text>
+</svg>

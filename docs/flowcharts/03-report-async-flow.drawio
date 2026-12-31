@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T06:00:00.000Z" agent="GUANLAN flowchart generator" version="24.0.0" type="device" pages="1">
+  <diagram id="03-report-async-flow" name="03 AI 舆情简报异步流程">
+    <mxGraphModel dx="1600" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="lane1" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#EEEFED;strokeColor=#DDD3C2;strokeWidth=1.3;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="128.00" width="1472.00" height="96.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane1_strip" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=13;fillColor=#E7EDF5;strokeColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="69.00" y="133.00" width="94.00" height="86.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane2" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ECF0E9;strokeColor=#DDD3C2;strokeWidth=1.3;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="236.00" width="1472.00" height="290.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane2_strip" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=13;fillColor=#E3EFEB;strokeColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="69.00" y="241.00" width="94.00" height="280.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane3" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#EDF0E8;strokeColor=#DDD3C2;strokeWidth=1.3;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="536.00" width="1472.00" height="198.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane3_strip" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=13;fillColor=#E4F0E9;strokeColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="69.00" y="541.00" width="94.00" height="188.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane4" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#EEEFED;strokeColor=#DDD3C2;strokeWidth=1.3;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="744.00" width="1472.00" height="91.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane4_strip" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=13;fillColor=#E7EDF5;strokeColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="69.00" y="749.00" width="94.00" height="81.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="pill1" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#101C2C;strokeColor=#101C2C;strokeWidth=1.4;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1296.00" y="28.00" width="240.00" height="32.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="pill2" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#E4F0E9;strokeColor=#2F7D5D;strokeWidth=1.4;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1296.00" y="68.00" width="240.00" height="28.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="C4sub" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=22;fillColor=#FFFDF8;strokeColor=#2F7D5D;strokeWidth=1.2;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1118.00" y="668.00" width="390.00" height="44.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="A1" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#E7EDF5;strokeColor=#436B8E;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="180.00" y="136.00" width="280.00" height="84.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="A2" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#E7EDF5;strokeColor=#436B8E;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="496.00" y="136.00" width="302.00" height="84.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="A3" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#E3EFEB;strokeColor=#1F6F6B;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="814.00" y="136.00" width="362.00" height="84.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="A4" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#E3EFEB;strokeColor=#1F6F6B;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1192.00" y="136.00" width="332.00" height="84.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="B1" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#E3EFEB;strokeColor=#1F6F6B;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="180.00" y="246.00" width="326.00" height="124.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="B2" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#F6ECD8;strokeColor=#B1873F;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="538.00" y="246.00" width="372.00" height="124.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="B3" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#E3EFEB;strokeColor=#1F6F6B;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="942.00" y="246.00" width="280.00" height="124.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="B4" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#E3EFEB;strokeColor=#1F6F6B;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1254.00" y="246.00" width="270.00" height="124.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="B6" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#FFFDF8;strokeColor=#756E61;strokeWidth=1.7;dashed=1;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="180.00" y="384.00" width="656.00" height="128.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="B5" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#FFFDF8;strokeColor=#1F6F6B;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="864.00" y="384.00" width="660.00" height="128.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="C1" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#E3EFEB;strokeColor=#1F6F6B;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="180.00" y="544.00" width="350.00" height="88.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="D1" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFDF8;strokeColor=#1F6F6B;strokeWidth=1.8;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="552.00" y="544.00" width="108.00" height="88.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="C3" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#F6ECD8;strokeColor=#B1873F;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="688.00" y="544.00" width="386.00" height="88.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="C2" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#F8E7DF;strokeColor=#B4452F;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="688.00" y="642.00" width="386.00" height="88.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="C6" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#F8E7DF;strokeColor=#B4452F;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="180.00" y="642.00" width="350.00" height="88.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="C4" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#E4F0E9;strokeColor=#2F7D5D;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1102.00" y="544.00" width="422.00" height="186.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="P1" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#E7EDF5;strokeColor=#436B8E;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="180.00" y="752.00" width="352.00" height="74.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="P2" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#E7EDF5;strokeColor=#436B8E;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="560.00" y="752.00" width="408.00" height="74.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="P3" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#E4F0E9;strokeColor=#2F7D5D;strokeWidth=1.7;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="996.00" y="752.00" width="528.00" height="74.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="e01" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50000;entryDx=0;entryDy=0;" edge="1" parent="1" source="A1" target="A2">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e02" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50000;entryDx=0;entryDy=0;" edge="1" parent="1" source="A2" target="A3">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e03" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;dashed=1;dashPattern=7 5;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50000;entryDx=0;entryDy=0;" edge="1" parent="1" source="A3" target="A4">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e04" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=0.50000;exitY=1.00000;exitDx=0;exitDy=0;entryX=0.50000;entryY=0.00000;entryDx=0;entryDy=0;" edge="1" parent="1" source="A4" target="B1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1358" y="230"/>
+              <mxPoint x="341" y="230"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e05" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50000;entryDx=0;entryDy=0;" edge="1" parent="1" source="B1" target="B2">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e06" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50000;entryDx=0;entryDy=0;" edge="1" parent="1" source="B2" target="B3">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e07" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50000;entryDx=0;entryDy=0;" edge="1" parent="1" source="B3" target="B4">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e08" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=0.50000;exitY=1.00000;exitDx=0;exitDy=0;entryX=0.79545;entryY=0.00000;entryDx=0;entryDy=0;" edge="1" parent="1" source="B4" target="B5">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e09" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=0.83871;exitY=1.00000;exitDx=0;exitDy=0;entryX=0.50000;entryY=0.00000;entryDx=0;entryDy=0;" edge="1" parent="1" source="B2" target="C1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="850" y="531"/>
+              <mxPoint x="355" y="531"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50000;entryDx=0;entryDy=0;" edge="1" parent="1" source="C1" target="D1">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1F6F6B;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50000;entryDx=0;entryDy=0;" edge="1" parent="1" source="D1" target="C3">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#B4452F;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=0.50000;exitY=1.00000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50000;entryDx=0;entryDy=0;" edge="1" parent="1" source="D1" target="C2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="606" y="686"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.23656;entryDx=0;entryDy=0;" edge="1" parent="1" source="C3" target="C4">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.76344;entryDx=0;entryDy=0;" edge="1" parent="1" source="C2" target="C4">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2F7D5D;strokeWidth=2;endArrow=block;endFill=1;endSize=7;dashed=1;dashPattern=7 5;exitX=0.50000;exitY=1.00000;exitDx=0;exitDy=0;entryX=0.60038;entryY=0.00000;entryDx=0;entryDy=0;" edge="1" parent="1" source="C4" target="P3">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50000;entryDx=0;entryDy=0;" edge="1" parent="1" source="P1" target="P2">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#314355;strokeWidth=2;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50000;entryDx=0;entryDy=0;" edge="1" parent="1" source="P2" target="P3">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="footer_rule" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#D5CBB8;strokeColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="855.20" width="1472.00" height="1.20" as="geometry"/>
+        </mxCell>
+        <mxCell id="A1_title" value="① 前端点击「生成舆情简报」" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="143.44" width="253.68" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="A1_l1" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;openGenerateModal()&lt;/font&gt; 选 24h/7d/30d" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="167.50" width="248.29" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="A1_l2" value="→ &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;API.generateReport(range)&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="182.50" width="210.73" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="A1_l3" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;runGeneration()&lt;/font&gt;：弹窗显示进度 / 文案" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="197.50" width="255.65" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="A2_title" value="② POST /api/reports/generate" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="510.00" y="143.44" width="294.67" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="A2_l1" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;main.cpp:289&lt;/font&gt; 路由；JSON 非法 → 400" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="510.00" y="167.50" width="245.88" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="A2_l2" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;startGenerate()&lt;/font&gt; 校验 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;range&lt;/font&gt; 默认 24h" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="510.00" y="182.50" width="252.30" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="A2_l3" value="成功 → 202 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;{ok:true, jobId}&lt;/font&gt;；失败 → 400" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="510.00" y="197.50" width="267.03" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="A3_title" value="③ &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;reportService::startGenerate()&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="828.00" y="143.44" width="354.80" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="A3_l1" value="建 job：&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;rjob_YYYYMMDD_NNN&lt;/font&gt; / &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;queued&lt;/font&gt; 0%" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="828.00" y="167.50" width="274.24" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="A3_l2" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;stage=&quot;排队中&quot;&lt;/font&gt;；&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;detach()&lt;/font&gt; 后台线程后立即返回" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="828.00" y="182.50" width="297.12" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="A3_l3" value="后台线程执行 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;generate(...)&lt;/font&gt;；线程启动失败 → 400" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="828.00" y="197.50" width="309.62" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="A4_title" value="④ 后台线程 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;generate()&lt;/font&gt; 取数" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="143.44" width="260.75" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="A4_l1" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;overviewBuilder::build(range)&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="167.50" width="227.16" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="A4_l2" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;eventsBuilder::buildTopList(10)&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="182.50" width="241.92" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="A4_l3" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;keywordsBuilder::build(range)&lt;/font&gt;；异常 → failed" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="197.50" width="315.04" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B1_title" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;reportAnalyst::buildData(...)&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="253.44" width="317.90" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="B1_l1" value="键：&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;meta&lt;/font&gt;/&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;overview&lt;/font&gt;/&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;trends&lt;/font&gt;（24h·7d·30d）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="278.50" width="288.59" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B1_l2" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;platforms&lt;/font&gt;/&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;hotList&lt;/font&gt;；&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;keywords&lt;/font&gt; top30" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="293.30" width="257.37" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B1_l3" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;topEvents[].commentData&lt;/font&gt;（有语料时）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="308.10" width="260.10" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B1_l4" value="顶层 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;commentCoverage&lt;/font&gt;（事件数 / 评论总数）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="322.90" width="289.07" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B1_l5" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;buildCommentData()&lt;/font&gt;：情感 / 立场 / 代表评论" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="337.70" width="292.66" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B2_title" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;analyze()&lt;/font&gt; → &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;aiClient::chatStream()&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="552.00" y="253.44" width="364.59" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="B2_l1" value="读 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;dataPath/prompts/report_*.md&lt;/font&gt;（外置提示词）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="552.00" y="278.50" width="326.00" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B2_l2" value="系统 + 用户消息；&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;{data_json}&lt;/font&gt; ← &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;data.dump()&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="552.00" y="293.30" width="290.54" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B2_l3" value="模型 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;AIModel&lt;/font&gt;=&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;deepseek-v4.1-flash&lt;/font&gt;（默认）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="552.00" y="308.10" width="293.11" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B2_l4" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;AIReportMaxTokens=20000&lt;/font&gt; · T=0.3 · 超时 300s" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="552.00" y="322.90" width="312.11" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B2_l5" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;retryOverride=1&lt;/font&gt;（最多 2 次尝试）；失败返回 false" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="552.00" y="337.70" width="333.32" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B3_title" value="SSE 增量回调" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="956.00" y="253.44" width="135.24" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="B3_l1" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;onDelta&lt;/font&gt;：只收 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;delta.content&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="956.00" y="278.50" width="208.89" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B3_l2" value="→ &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;contentChars += 码点数&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="956.00" y="293.30" width="181.46" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B3_l3" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;onReasoning&lt;/font&gt;：收 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;reasoning_content&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="956.00" y="308.10" width="257.64" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B3_l4" value="或字符串 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;reasoning&lt;/font&gt; → 思考字符数" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="956.00" y="322.90" width="219.79" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B3_l5" value="正文 / 思考分流；subq 不用于简报" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="956.00" y="337.70" width="218.38" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B4_title" value="写入 job 快照" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1268.00" y="253.44" width="135.06" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="B4_l1" value="正文 → &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;streamChars&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1268.00" y="278.50" width="143.05" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B4_l2" value="思考 → &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;streamThinkingChars&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1268.00" y="293.30" width="202.09" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B4_l3" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;streamTokens=(chars+1)/2&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1268.00" y="308.10" width="192.48" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B4_l4" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;streamThinkingTokens=(思考+1)/2&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1268.00" y="322.90" width="239.22" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B4_l5" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;status=analyzing&lt;/font&gt;；进度见下方公式" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1268.00" y="337.70" width="240.08" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B6_title" value="重试与复位（&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;chatStream&lt;/font&gt; 内，最多 2 次尝试）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="391.44" width="411.14" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="B6_l1" value="失败且 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;attempt &amp;lt; attempts&lt;/font&gt;：已收正文 / 思考则先 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;onReset()&lt;/font&gt;，从头发起" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="416.00" width="445.81" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B6_l2" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;analyze&lt;/font&gt; 的 reset 回调：&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;contentChars&lt;/font&gt; / &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;reasoningChars&lt;/font&gt; 清零并上报 0" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="430.40" width="454.41" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B6_l3" value="每次尝试重置 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;usage&lt;/font&gt;；单次尝试超时 300s（&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;AIReportTimeoutSec&lt;/font&gt;）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="444.80" width="415.49" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B6_l4" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;retryOverride=1&lt;/font&gt;；&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;parseAndValidate&lt;/font&gt; 校验失败不在 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;analyze&lt;/font&gt; 内重试" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="459.20" width="439.44" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B6_l5" value="最终失败 → &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;analyze=false&lt;/font&gt; → &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;reportService&lt;/font&gt; 走模板回退（rules）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="473.60" width="416.63" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="B5_title" value="进度公式（&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;updateStreamProgress()&lt;/font&gt;，8% → 95% 封顶）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="878.00" y="391.44" width="496.82" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="B5_l1" value="分母 = &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;AIReportExpectedThinkingTokens&lt;/font&gt;（2600）+ &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;AIReportExpectedChars&lt;/font&gt;（3000）÷ 2 = 4100" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.2;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="878.00" y="416.04" width="603.07" height="18.91" as="geometry"/>
+        </mxCell>
+        <mxCell id="B5_l2" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;thinkingTokens=(streamThinkingChars+1)/2&lt;/font&gt;；&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;contentTokens=streamChars/2&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.2;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="878.00" y="430.34" width="507.96" height="18.91" as="geometry"/>
+        </mxCell>
+        <mxCell id="B5_l3" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;ratio=min(1,(thinkingTokens+contentTokens)/4100)&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.2;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="878.00" y="444.64" width="354.64" height="18.91" as="geometry"/>
+        </mxCell>
+        <mxCell id="B5_l4" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;progress=max(progress,min(95,8+int(87*ratio)))&lt;/font&gt;；封顶 95" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.2;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="878.00" y="458.94" width="390.33" height="18.91" as="geometry"/>
+        </mxCell>
+        <mxCell id="B5_l5" value="重试计数清零重累计但 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;progress&lt;/font&gt; 取 max；回调只改对应计数" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.2;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="878.00" y="473.24" width="359.47" height="18.91" as="geometry"/>
+        </mxCell>
+        <mxCell id="B5_l6" value="AI / 回退完成 → &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;notify(96,&quot;校验与归档&quot;)&lt;/font&gt; → 归档 → &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;notify(100)&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.2;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="878.00" y="487.54" width="382.91" height="18.91" as="geometry"/>
+        </mxCell>
+        <mxCell id="C1_title" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;parseAndValidate()&lt;/font&gt; 校验文档" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="551.44" width="291.05" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="C1_l1" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;extractJson&lt;/font&gt; → 对象；&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;executiveSummary&lt;/font&gt; 非空" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="576.00" width="302.63" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C1_l2" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;sections&lt;/font&gt; ≥4、title/text 非空；6 节/字数仅提示词" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="591.00" width="321.54" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C1_l3" value="清洗数组；&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;citedEventIds&lt;/font&gt; 仅取 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;topEvents[].id&lt;/font&gt; 去重" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="606.00" width="339.12" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C3_title" value="校验通过 → &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;source=&quot;model&quot;&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="702.00" y="551.44" width="262.69" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="C3_l1" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;reportFields()&lt;/font&gt;：&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;summary&lt;/font&gt; ← &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;executiveSummary&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="702.00" y="576.00" width="318.01" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C3_l2" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;headline&lt;/font&gt; / &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;sections&lt;/font&gt; / &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;keySignals&lt;/font&gt; / &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;suggestions&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="702.00" y="591.00" width="339.68" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C3_l3" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;citedEventIds&lt;/font&gt; / &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;dataGaps&lt;/font&gt;；归档补 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;generatedAt&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="702.00" y="606.00" width="327.03" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C2_title" value="AI 禁用 / 超时 / 校验失败 → 回退模板" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="702.00" y="649.44" width="325.22" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="C2_l1" value="AI 禁用跳过模型；超时 / 调用失败 / 校验失败均回退" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="702.00" y="674.00" width="318.00" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C2_l2" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;source=&quot;rules&quot;&lt;/font&gt;；&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;summary&lt;/font&gt;/&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;sections&lt;/font&gt; 使用预生成模板" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="702.00" y="689.00" width="342.47" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C2_l3" value="仍归档并 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;done&lt;/font&gt; 100；无 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;headline&lt;/font&gt; 等模型字段" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="702.00" y="704.00" width="285.43" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C6_title" value="异常分支：取数等失败 → job &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;failed&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="649.44" width="324.54" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="C6_l1" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;generate&lt;/font&gt; 取数抛异常 → &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;取数失败: …&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="674.00" width="233.26" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C6_l2" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;status=&quot;failed&quot;&lt;/font&gt;、&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;message&lt;/font&gt; 写原因；无 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;report&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="689.00" width="307.21" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C6_l3" value="线程启动失败 → &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;startGenerate&lt;/font&gt; 返回 error（400）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="704.00" width="321.56" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C4_title" value="归档并完成（两条路径汇合）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1116.00" y="551.44" width="255.66" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="C4_l1" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;items.insert(begin, report)&lt;/font&gt;；超过 200 条移除最旧" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.3;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1116.00" y="577.52" width="333.47" height="19.07" as="geometry"/>
+        </mxCell>
+        <mxCell id="C4_l2" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;save()&lt;/font&gt;：&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;dataPath/reports.json&lt;/font&gt;（&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;tmp&lt;/font&gt; → &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;rename&lt;/font&gt;）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.3;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1116.00" y="593.32" width="326.18" height="19.07" as="geometry"/>
+        </mxCell>
+        <mxCell id="C4_l3" value="job：&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;done&lt;/font&gt; / &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;progress=100&lt;/font&gt; / &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;stage=&quot;生成完成&quot;&lt;/font&gt; / &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;report&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.3;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1116.00" y="609.12" width="360.35" height="19.07" as="geometry"/>
+        </mxCell>
+        <mxCell id="C4_l4" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;source=model&lt;/font&gt; 与 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;source=rules&lt;/font&gt; 都会归档并 done 100" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.3;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1116.00" y="624.92" width="337.81" height="19.07" as="geometry"/>
+        </mxCell>
+        <mxCell id="C4_l5" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;getJob()&lt;/font&gt; 在 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;done&lt;/font&gt; 时返回 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;report&lt;/font&gt;；前端取 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;data.report&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.3;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1116.00" y="640.72" width="344.09" height="19.07" as="geometry"/>
+        </mxCell>
+        <mxCell id="P1_title" value="每 600ms 轮询 job 状态" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="759.44" width="220.97" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="P1_l1" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;GET /api/reports/jobs/{id}&lt;/font&gt;（单次超时 15s）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="783.00" width="297.52" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="P1_l2" value="deadline 660s；&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;done&lt;/font&gt; 取 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;report&lt;/font&gt;，&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;failed&lt;/font&gt; 抛 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;message&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="194.00" y="799.00" width="339.24" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="P2_title" value="流式展示文案（&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;app.js&lt;/font&gt;）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="574.00" y="759.44" width="228.49" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="P2_l1" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;streamChars&amp;gt;0&lt;/font&gt; → 「已生成 N 字 · 约 M tokens」" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="574.00" y="783.00" width="311.69" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="P2_l2" value="否则 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;streamThinkingTokens&amp;gt;0&lt;/font&gt; → 「模型思考中 · 约 N tokens」" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="574.00" y="799.00" width="400.61" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="P3_title" value="完成：toast、刷新与归档页徽标" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17.2;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1010.00" y="759.44" width="287.12" height="26.66" as="geometry"/>
+        </mxCell>
+        <mxCell id="P3_l1" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;done&lt;/font&gt; → 关弹窗、toast「简报已生成并归档，请人工复核后使用」" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1010.00" y="783.00" width="388.27" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="P3_l2" value="徽标：&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;model&lt;/font&gt; →「AI 生成 · 需人工复核」；&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;rules&lt;/font&gt; →「自动汇总 · 需人工复核」" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1010.00" y="799.00" width="463.55" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="C4sub_l1" value="重启后 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;init()&lt;/font&gt; 从 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;dataPath/reports.json&lt;/font&gt; 载入历史" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=11.8;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1130.00" y="673.08" width="311.07" height="18.29" as="geometry"/>
+        </mxCell>
+        <mxCell id="C4sub_l2" value="归档新 → 旧；超过 200 条自动移除最旧" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=11.8;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1130.00" y="688.08" width="228.97" height="18.29" as="geometry"/>
+        </mxCell>
+        <mxCell id="D1_txt" value="校验通过？" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=15.5;fontColor=#1F6F6B;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="554.51" y="577.77" width="102.99" height="24.03" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_eyebrow" value="GUANLAN · CORE FLOW 03 / AI REPORT ASYNC JOB" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1F6F6B;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="22.50" width="354.57" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_title" value="AI 舆情简报：异步 job → 流式进度 → 归档 / 回退" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=36;fontColor=#101C2C;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="39.68" width="843.62" height="55.80" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_desc" value="前端 POST 立即 202 → 后台线程组装数据包并流式调用 deepseek-v4.1-flash；校验成功归档 model，AI 禁用 / 超时 / 校验失败回退模板 rules，均 done 100。" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#1D2836;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="92.20" width="1103.35" height="23.25" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_pill1" value="第17周 · 系统分析" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=14;fontColor=#FFFDF8;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1344.07" y="34.82" width="143.87" height="21.70" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_pill2" value="异步 job · 流式 · 回退" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#2F7D5D;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1334.70" y="73.44" width="162.60" height="20.15" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_foot_left" value="观澜 GUANLAN · 2026-12 · 可编辑矢量图（draw.io / SVG）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#756E61;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="867.44" width="388.34" height="20.15" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_foot_center" value="实线 = 同步 / 流式回调　·　虚线 = 异步 / 后台线程 / 轮询" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#756E61;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="623.38" y="867.50" width="353.25" height="19.38" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_foot_right" value="图 03 · 03 / 06" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#756E61;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1421.44" y="867.44" width="114.56" height="20.15" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_footnote" value="&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;dataPath/&lt;/font&gt; 为运行目录（归档 / 提示词）：默认 Windows &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;%LOCALAPPDATA%\PlugFoundry&lt;/font&gt; / Linux &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;$HOME/.PlugFoundry&lt;/font&gt;（仓库外），&lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;NEWS_ANALYZER_DATA_DIR&lt;/font&gt; 可覆盖；仓库 &lt;font face=&quot;Consolas, Cascadia Code, monospace&quot;&gt;data/&lt;/font&gt; 仅默认提示词模板。" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=11.4;fontColor=#756E61;fontStyle=0;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="837.63" width="1091.36" height="17.67" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_yes" value="是" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=11.6;fontColor=#1F6F6B;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="656.94" y="568.61" width="34.12" height="17.98" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_no" value="否" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=nowrap;rounded=0;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=11.6;fontColor=#B4452F;fontStyle=1;overflow=visible;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="616.00" y="640.61" width="34.12" height="17.98" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
