@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#101C2C"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="900" fill="#F4F0E7"/>
+<text x="64" y="44" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1F6F6B" font-weight="700" letter-spacing="2">GUANLAN · SIMPLE FLOW 02 / 评论分析</text>
+<text x="64" y="86" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="36" fill="#101C2C" font-weight="700">上传评论 CSV → 解锁评论洞察</text>
+<text x="64" y="112" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14.5" fill="#1D2836" font-weight="normal">7 步主链一屏看懂：前端上传、后台任务、评论模型全量分析，写入语料与洞察后回传进度，详情页自动解锁。</text>
+<rect x="1290" y="40" width="246" height="34" rx="17" fill="#101C2C"/>
+<text x="1413" y="62.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13.5" fill="#FFFDF8" font-weight="700" text-anchor="middle">第17周 · 系统分析</text>
+<rect x="1336" y="86" width="200" height="30" rx="15" fill="#E3EFEB" stroke="#1F6F6B" stroke-width="1.3"/>
+<text x="1436" y="105.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1F6F6B" font-weight="700" text-anchor="middle">主链 7 步 · PPT 简版</text>
+<rect x="64" y="146" width="1472" height="238" rx="22" fill="#FFFDF8"/>
+<path d="M 86 146 H 168 V 384 H 86 A 22 22 0 0 1 64 362 V 168 A 22 22 0 0 1 86 146 Z" fill="#E7EDF5"/>
+<path d="M 86 146 H 168 V 384 H 86 A 22 22 0 0 1 64 362 V 168 A 22 22 0 0 1 86 146 Z" fill="none" stroke="#D5CBB8" stroke-width="1"/>
+<rect x="64" y="146" width="1472" height="238" rx="22" fill="none" stroke="#D5CBB8" stroke-width="1.6"/>
+<text x="82" y="259.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="24" fill="#101C2C" font-weight="700">前端</text>
+<text x="82" y="287.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#436B8E" font-weight="700">浏览器</text>
+<rect x="64" y="468" width="1472" height="286" rx="22" fill="#FFFDF8"/>
+<path d="M 86 468 H 168 V 754 H 86 A 22 22 0 0 1 64 732 V 490 A 22 22 0 0 1 86 468 Z" fill="#E3EFEB"/>
+<path d="M 86 468 H 168 V 754 H 86 A 22 22 0 0 1 64 732 V 490 A 22 22 0 0 1 86 468 Z" fill="none" stroke="#D5CBB8" stroke-width="1"/>
+<rect x="64" y="468" width="1472" height="286" rx="22" fill="none" stroke="#D5CBB8" stroke-width="1.6"/>
+<text x="82" y="605.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="24" fill="#101C2C" font-weight="700">服务端</text>
+<text x="82" y="633.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#1F6F6B" font-weight="700">分析 Job</text>
+<rect x="180" y="176" width="400" height="184" rx="18" fill="#E7EDF5" stroke="#436B8E" stroke-width="2.2"/>
+<circle cx="218" cy="214" r="19" fill="#101C2C"/>
+<text x="218" y="220.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" fill="#FFFDF8" font-weight="700" text-anchor="middle">1</text>
+<text x="246" y="224" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="24" fill="#101C2C" font-weight="700">上传评论 CSV</text>
+<text x="210" y="280" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">选择事件与评论文件</text>
+<text x="210" y="308" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">上传后立即返回任务号</text>
+<rect x="208" y="322" width="170.19999999999996" height="28" rx="10" fill="#FFFDF8" fill-opacity="0.82"/>
+<text x="219" y="341" font-family="Consolas, 'Cascadia Code', monospace" font-size="13" fill="#101C2C" font-weight="700">API.uploadComments()</text>
+<rect x="180" y="500" width="305" height="224" rx="18" fill="#E3EFEB" stroke="#1F6F6B" stroke-width="2.2"/>
+<circle cx="218" cy="538" r="19" fill="#101C2C"/>
+<text x="218" y="544.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" fill="#FFFDF8" font-weight="700" text-anchor="middle">2</text>
+<text x="246" y="548" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="24" fill="#101C2C" font-weight="700">后台 Job：解析去重</text>
+<text x="210" y="612" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">解析 CSV（UTF-8 / GBK）</text>
+<text x="210" y="642" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">清洗并按正文与平台去重</text>
+<rect x="208" y="680" width="214.65999999999994" height="28" rx="10" fill="#FFFDF8" fill-opacity="0.82"/>
+<text x="219" y="699" font-family="Consolas, 'Cascadia Code', monospace" font-size="13" fill="#101C2C" font-weight="700">analysisManager::process()</text>
+<rect x="522" y="500" width="305" height="224" rx="18" fill="#F6ECD8" stroke="#B1873F" stroke-width="2.2"/>
+<circle cx="560" cy="538" r="19" fill="#101C2C"/>
+<text x="560" y="544.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" fill="#FFFDF8" font-weight="700" text-anchor="middle">3</text>
+<text x="588" y="548" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="24" fill="#101C2C" font-weight="700">评论模型全量分析</text>
+<text x="552" y="612" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">subq 4M 上下文，全量一次送</text>
+<text x="552" y="642" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">流式生成观点摘要与进度</text>
+<rect x="550" y="680" width="207.24999999999994" height="28" rx="10" fill="#FFFDF8" fill-opacity="0.82"/>
+<text x="561" y="699" font-family="Consolas, 'Cascadia Code', monospace" font-size="13" fill="#101C2C" font-weight="700">commentAnalyst::analyze()</text>
+<rect x="863" y="500" width="305" height="224" rx="18" fill="#F6ECD8" stroke="#B1873F" stroke-width="2.2"/>
+<circle cx="901" cy="538" r="19" fill="#101C2C"/>
+<text x="901" y="544.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" fill="#FFFDF8" font-weight="700" text-anchor="middle">4</text>
+<text x="929" y="548" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="24" fill="#101C2C" font-weight="700">labels 校验与洞察</text>
+<text x="893" y="612" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">labels 必须唯一覆盖每条评论</text>
+<text x="893" y="642" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">校验失败自动重试，耗尽降级</text>
+<rect x="891" y="680" width="109.98" height="28" rx="10" fill="#F8E7DF" stroke="#B4452F" stroke-width="1.2"/>
+<text x="904" y="699" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#B4452F" font-weight="700">耗尽 → 规则版</text>
+<rect x="1205" y="500" width="305" height="224" rx="18" fill="#F1EDE4" stroke="#756E61" stroke-width="2.2" stroke-dasharray="7 5"/>
+<circle cx="1243" cy="538" r="19" fill="#101C2C"/>
+<text x="1243" y="544.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" fill="#FFFDF8" font-weight="700" text-anchor="middle">5</text>
+<text x="1271" y="548" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="24" fill="#101C2C" font-weight="700">写入语料与洞察</text>
+<text x="1235" y="612" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">语料写入 dataPath/corpus</text>
+<text x="1235" y="642" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">持久化评论洞察供详情读取</text>
+<rect x="1233" y="680" width="192.42999999999995" height="28" rx="10" fill="#FFFDF8" fill-opacity="0.82"/>
+<text x="1244" y="699" font-family="Consolas, 'Cascadia Code', monospace" font-size="13" fill="#101C2C" font-weight="700">persistCommentInsight()</text>
+<rect x="645" y="176" width="400" height="184" rx="18" fill="#E7EDF5" stroke="#436B8E" stroke-width="2.2"/>
+<circle cx="683" cy="214" r="19" fill="#101C2C"/>
+<text x="683" y="220.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" fill="#FFFDF8" font-weight="700" text-anchor="middle">6</text>
+<text x="711" y="224" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="24" fill="#101C2C" font-weight="700">轮询任务进度</text>
+<text x="675" y="280" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">每 700ms 查看进度与阶段</text>
+<text x="675" y="308" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">实时展示流式摘要与进度</text>
+<rect x="673" y="322" width="244.29999999999993" height="28" rx="10" fill="#FFFDF8" fill-opacity="0.82"/>
+<text x="684" y="341" font-family="Consolas, 'Cascadia Code', monospace" font-size="13" fill="#101C2C" font-weight="700">GET /api/analysis/jobs/{jobId}</text>
+<rect x="1110" y="176" width="400" height="184" rx="18" fill="#E4F0E9" stroke="#2F7D5D" stroke-width="2.2"/>
+<circle cx="1148" cy="214" r="19" fill="#101C2C"/>
+<text x="1148" y="220.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" fill="#FFFDF8" font-weight="700" text-anchor="middle">7</text>
+<text x="1176" y="224" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="24" fill="#101C2C" font-weight="700">详情解锁评论洞察</text>
+<text x="1140" y="280" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">全部评论按点赞数降序返回</text>
+<text x="1140" y="308" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.5" fill="#1D2836" font-weight="normal">解锁评论洞察、情感与立场</text>
+<rect x="1138" y="322" width="229.47999999999993" height="28" rx="10" fill="#FFFDF8" fill-opacity="0.82"/>
+<text x="1149" y="341" font-family="Consolas, 'Cascadia Code', monospace" font-size="13" fill="#101C2C" font-weight="700">eventsBuilder::buildDetail()</text>
+<path d="M 332.5 360 L 332.5 500" fill="none" stroke="#101C2C" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 485 612 L 522 612" fill="none" stroke="#101C2C" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 827 612 L 863 612" fill="none" stroke="#101C2C" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1168 612 L 1205 612" fill="none" stroke="#101C2C" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1300 500 L 1300 424 L 845 424 L 845 360" fill="none" stroke="#101C2C" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="7 6"/>
+<path d="M 1045 268 L 1110 268" fill="none" stroke="#101C2C" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="346" y="434" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#101C2C" font-weight="700" paint-order="stroke" stroke="#FFFDF8" stroke-width="4" stroke-linejoin="round">上传并创建任务</text>
+<text x="1060" y="430" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#101C2C" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#FFFDF8" stroke-width="4" stroke-linejoin="round">进度 / 流式摘要</text>
+<text x="1077" y="258" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#101C2C" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#FFFDF8" stroke-width="4" stroke-linejoin="round">完成</text>
+<rect x="64" y="850" width="1472" height="1.2" fill="#D5CBB8"/>
+<text x="64" y="868" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12" fill="#756E61" font-weight="normal">观澜 GUANLAN · 2026-12 · 可编辑矢量图（draw.io / SVG）</text>
+<text x="800" y="868" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="11.5" fill="#756E61" font-weight="normal" text-anchor="middle">实线 = 主流程　·　虚线 = 进度 / 状态同步</text>
+<text x="1536" y="868" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12" fill="#756E61" font-weight="normal" text-anchor="end">图 02 · 简版</text>
+</svg>

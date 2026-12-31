@@ -1,0 +1,242 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T00:00:00.000Z" agent="GUANLAN 17w system_architecture_simple.py" version="24.7.17" type="device">
+  <diagram id="04-system-overview-simple" name="04 系统总体架构（PPT 简版一页）">
+    <mxGraphModel dx="1600" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="pill_week" value="" style="rounded=1;absoluteArcSize=1;arcSize=38;whiteSpace=wrap;html=1;fillColor=#101C2C;strokeColor=#101C2C;strokeWidth=0.5;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="32" width="236" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="pill_simple" value="" style="rounded=1;absoluteArcSize=1;arcSize=34;whiteSpace=wrap;html=1;fillColor=#E3EFEB;strokeColor=#1F6F6B;strokeWidth=1.3;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="80" width="236" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_browser" value="" style="rounded=1;absoluteArcSize=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#E7EDF5;strokeColor=#436B8E;strokeWidth=2.2;" vertex="1" parent="1">
+          <mxGeometry x="64" y="290" width="224" height="330" as="geometry"/>
+        </mxCell>
+        <mxCell id="rule_browser" value="" style="rounded=0;html=1;fillColor=#B7C6D6;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="90" y="445" width="172" height="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_api" value="" style="rounded=1;absoluteArcSize=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#E3EFEB;strokeColor=#1F6F6B;strokeWidth=2.2;" vertex="1" parent="1">
+          <mxGeometry x="336" y="290" width="300" height="330" as="geometry"/>
+        </mxCell>
+        <mxCell id="rule_api" value="" style="rounded=0;html=1;fillColor=#B7D2CE;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="362" y="445" width="248" height="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_services" value="" style="rounded=1;absoluteArcSize=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#FFFDF8;strokeColor=#1F6F6B;strokeWidth=2.2;" vertex="1" parent="1">
+          <mxGeometry x="686" y="180" width="454" height="552" as="geometry"/>
+        </mxCell>
+        <mxCell id="rule_services" value="" style="rounded=0;html=1;fillColor=#D5CBB8;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="714" y="294" width="398" height="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="row_news" value="" style="rounded=1;absoluteArcSize=1;arcSize=28;whiteSpace=wrap;html=1;fillColor=#E3EFEB;strokeColor=#1F6F6B;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="710" y="312" width="406" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="chip_row_news" value="" style="rounded=1;absoluteArcSize=1;arcSize=28;whiteSpace=wrap;html=1;fillColor=#FFFDF8;strokeColor=#1F6F6B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1002" y="344" width="96" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="row_comments" value="" style="rounded=1;absoluteArcSize=1;arcSize=28;whiteSpace=wrap;html=1;fillColor=#E3EFEB;strokeColor=#1F6F6B;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="710" y="412" width="406" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="chip_row_comments" value="" style="rounded=1;absoluteArcSize=1;arcSize=28;whiteSpace=wrap;html=1;fillColor=#FFFDF8;strokeColor=#1F6F6B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1013" y="444" width="85" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="row_report" value="" style="rounded=1;absoluteArcSize=1;arcSize=28;whiteSpace=wrap;html=1;fillColor=#F6ECD8;strokeColor=#B1873F;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="710" y="512" width="406" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="chip_row_report" value="" style="rounded=1;absoluteArcSize=1;arcSize=28;whiteSpace=wrap;html=1;fillColor=#FFFDF8;strokeColor=#B1873F;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1021" y="544" width="77" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="row_eventai" value="" style="rounded=1;absoluteArcSize=1;arcSize=28;whiteSpace=wrap;html=1;fillColor=#F6ECD8;strokeColor=#B1873F;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="710" y="612" width="406" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_data" value="" style="rounded=1;absoluteArcSize=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#F1ECE1;strokeColor=#8C8372;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="180" width="356" height="265" as="geometry"/>
+        </mxCell>
+        <mxCell id="rule_data" value="" style="rounded=0;html=1;fillColor=#D5CBB8;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1206" y="294" width="304" height="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_external" value="" style="rounded=1;absoluteArcSize=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#EEE9F4;strokeColor=#76658D;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="463" width="356" height="269" as="geometry"/>
+        </mxCell>
+        <mxCell id="rule_external" value="" style="rounded=0;html=1;fillColor=#C9BFD9;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1206" y="577" width="304" height="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="chip_comment_model" value="" style="rounded=1;absoluteArcSize=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#FFFDF8;strokeColor=#76658D;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1206" y="676" width="271" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="bar_summary" value="" style="rounded=1;absoluteArcSize=1;arcSize=32;whiteSpace=wrap;html=1;fillColor=#101C2C;strokeColor=#101C2C;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="64" y="752" width="1472" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="bar_accent" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#B1873F;strokeColor=#B1873F;strokeWidth=0.5;" vertex="1" parent="1">
+          <mxGeometry x="88" y="769" width="4" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="rule_footer" value="" style="rounded=0;html=1;fillColor=#D5CBB8;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="64" y="844" width="1472" height="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_eyebrow" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:12.5px;color:#1F6F6B;font-weight:700;&quot;&gt;GUANLAN · SYSTEM OVERVIEW · PPT SIMPLE&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1F6F6B;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="31.25" width="385.60" height="18.12" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_title" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:38px;color:#101C2C;font-weight:700;&quot;&gt;系统总体架构：一页看懂&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=38;fontColor=#101C2C;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="55.32" width="436.00" height="55.10" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_desc" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:15.5px;color:#1D2836;font-weight:400;&quot;&gt;浏览器经 HTTP API 访问单进程服务：查询同步返回，四类后台任务异步执行；数据在 &lt;/span&gt;&lt;span style=&quot;font-family:Consolas,monospace;font-size:15.5px;color:#1D2836;font-weight:400;&quot;&gt;dataPath/&lt;/span&gt;&lt;span style=&quot;font-family:Microsoft YaHei;font-size:15.5px;color:#1D2836;font-weight:400;&quot;&gt;，模型与热榜在外部。&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=15.5;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="100.67" width="873.00" height="22.47" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_pill_week" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:13.5px;color:#FFFDF8;font-weight:700;&quot;&gt;第17周 · 系统分析&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=13.5;fontColor=#FFFDF8;" vertex="1" parent="1">
+          <mxGeometry x="1312.00" y="44.89" width="212.00" height="19.57" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_pill_simple" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:12.5px;color:#1F6F6B;font-weight:700;&quot;&gt;PPT 简版 · 一页看懂&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1F6F6B;" vertex="1" parent="1">
+          <mxGeometry x="1312.00" y="90.75" width="212.00" height="18.12" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_browser_label" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:12.5px;color:#436B8E;font-weight:700;&quot;&gt;FRONTEND&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#436B8E;" vertex="1" parent="1">
+          <mxGeometry x="90.00" y="351.25" width="103.20" height="18.12" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_browser_title" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:26px;color:#101C2C;font-weight:700;&quot;&gt;用户浏览器&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=26;fontColor=#101C2C;" vertex="1" parent="1">
+          <mxGeometry x="90.00" y="379.64" width="148.00" height="37.70" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_browser_sub" value="&lt;span style=&quot;font-family:Consolas,monospace;font-size:14.5px;color:#756E61;font-weight:400;&quot;&gt;frontend/&lt;/span&gt;&lt;span style=&quot;font-family:Microsoft YaHei;font-size:14.5px;color:#756E61;font-weight:400;&quot;&gt;&amp;nbsp;静态资源&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=14.5;fontColor=#756E61;" vertex="1" parent="1">
+          <mxGeometry x="90.00" y="414.53" width="154.00" height="21.02" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_browser_l1" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:17px;color:#1D2836;font-weight:400;&quot;&gt;查看总览、事件与简报&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="90.00" y="477.38" width="188.00" height="24.65" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_browser_l2" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:17px;color:#1D2836;font-weight:400;&quot;&gt;上传评论、触发生成&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="90.00" y="523.38" width="171.00" height="24.65" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_api_label" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:12.5px;color:#1F6F6B;font-weight:700;&quot;&gt;API · JSON&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1F6F6B;" vertex="1" parent="1">
+          <mxGeometry x="362.00" y="351.25" width="105.40" height="18.12" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_api_title" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:26px;color:#101C2C;font-weight:700;&quot;&gt;HTTP API&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=26;fontColor=#101C2C;" vertex="1" parent="1">
+          <mxGeometry x="362.00" y="379.64" width="142.02" height="37.70" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_api_sub" value="&lt;span style=&quot;font-family:Consolas,monospace;font-size:14.5px;color:#756E61;font-weight:400;&quot;&gt;httplib&lt;/span&gt;&lt;span style=&quot;font-family:Microsoft YaHei;font-size:14.5px;color:#756E61;font-weight:400;&quot;&gt;&amp;nbsp;· &lt;/span&gt;&lt;span style=&quot;font-family:Consolas,monospace;font-size:14.5px;color:#756E61;font-weight:400;&quot;&gt;:8080&lt;/span&gt;&lt;span style=&quot;font-family:Microsoft YaHei;font-size:14.5px;color:#756E61;font-weight:400;&quot;&gt;&amp;nbsp;· 单进程&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=14.5;fontColor=#756E61;" vertex="1" parent="1">
+          <mxGeometry x="362.00" y="414.53" width="183.00" height="21.02" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_api_l1" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:17px;color:#1D2836;font-weight:400;&quot;&gt;同域托管前端与 &lt;/span&gt;&lt;span style=&quot;font-family:Consolas,monospace;font-size:17px;color:#1D2836;font-weight:400;&quot;&gt;/api/*&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="362.00" y="477.38" width="196.00" height="24.65" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_api_l2" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:17px;color:#1D2836;font-weight:400;&quot;&gt;查询同步 · 后台任务异步&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="362.00" y="523.38" width="202.00" height="24.65" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_services_label" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:12.5px;color:#1F6F6B;font-weight:700;&quot;&gt;BACKGROUND&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#1F6F6B;" vertex="1" parent="1">
+          <mxGeometry x="714.00" y="205.25" width="130.40" height="18.12" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_services_title" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:25px;color:#101C2C;font-weight:700;&quot;&gt;后台任务与服务&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=25;fontColor=#101C2C;" vertex="1" parent="1">
+          <mxGeometry x="714.00" y="232.50" width="193.00" height="36.25" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_services_sub" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:14.5px;color:#756E61;font-weight:400;&quot;&gt;单进程内 · 后台线程 / 队列&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=14.5;fontColor=#756E61;" vertex="1" parent="1">
+          <mxGeometry x="714.00" y="265.53" width="194.00" height="21.02" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_row_news_title" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:19px;color:#101C2C;font-weight:700;&quot;&gt;热榜采集&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=19;fontColor=#101C2C;" vertex="1" parent="1">
+          <mxGeometry x="732.00" y="326.66" width="94.00" height="27.55" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_chip_row_news" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:13px;color:#1F6F6B;font-weight:700;&quot;&gt;整点 + 手动&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#1F6F6B;" vertex="1" parent="1">
+          <mxGeometry x="1009.00" y="351.32" width="82.00" height="18.85" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_row_news_body" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:16.5px;color:#1D2836;font-weight:400;&quot;&gt;刷新 6 平台热榜，归并成事件&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=16.5;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="732.00" y="360.81" width="242.00" height="23.93" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_row_comments_title" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:19px;color:#101C2C;font-weight:700;&quot;&gt;评论分析&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=19;fontColor=#101C2C;" vertex="1" parent="1">
+          <mxGeometry x="732.00" y="426.66" width="94.00" height="27.55" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_chip_row_comments" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:13px;color:#1F6F6B;font-weight:700;&quot;&gt;单 &lt;/span&gt;&lt;span style=&quot;font-family:Consolas,monospace;font-size:12.5px;color:#1F6F6B;font-weight:700;&quot;&gt;worker&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#1F6F6B;" vertex="1" parent="1">
+          <mxGeometry x="1020.00" y="451.32" width="71.00" height="18.85" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_row_comments_body" value="&lt;span style=&quot;font-family:Consolas,monospace;font-size:16.5px;color:#1D2836;font-weight:400;&quot;&gt;4M&lt;/span&gt;&lt;span style=&quot;font-family:Microsoft YaHei;font-size:16.5px;color:#1D2836;font-weight:400;&quot;&gt;&amp;nbsp;全量评论 → 洞察&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=16.5;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="732.00" y="460.81" width="170.00" height="23.93" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_row_report_title" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:19px;color:#101C2C;font-weight:700;&quot;&gt;AI 舆情简报&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=19;fontColor=#101C2C;" vertex="1" parent="1">
+          <mxGeometry x="732.00" y="526.66" width="120.00" height="27.55" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_chip_row_report" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:13px;color:#B1873F;font-weight:700;&quot;&gt;异步 &lt;/span&gt;&lt;span style=&quot;font-family:Consolas,monospace;font-size:12.5px;color:#B1873F;font-weight:700;&quot;&gt;job&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#B1873F;" vertex="1" parent="1">
+          <mxGeometry x="1028.00" y="551.32" width="63.00" height="18.85" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_row_report_body" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:16.5px;color:#1D2836;font-weight:400;&quot;&gt;异步生成，失败回退模板&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=16.5;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="732.00" y="560.81" width="205.00" height="23.93" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_row_eventai_title" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:19px;color:#101C2C;font-weight:700;&quot;&gt;事件 AI 研判&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=19;fontColor=#101C2C;" vertex="1" parent="1">
+          <mxGeometry x="732.00" y="626.66" width="126.00" height="27.55" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_row_eventai_body" value="&lt;span style=&quot;font-family:Consolas,monospace;font-size:16.5px;color:#1D2836;font-weight:400;&quot;&gt;15&lt;/span&gt;&lt;span style=&quot;font-family:Microsoft YaHei;font-size:16.5px;color:#1D2836;font-weight:400;&quot;&gt;&amp;nbsp;个 &lt;/span&gt;&lt;span style=&quot;font-family:Consolas,monospace;font-size:16.5px;color:#1D2836;font-weight:400;&quot;&gt;worker&lt;/span&gt;&lt;span style=&quot;font-family:Microsoft YaHei;font-size:16.5px;color:#1D2836;font-weight:400;&quot;&gt;&amp;nbsp;并发研判&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=16.5;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="732.00" y="660.81" width="190.00" height="23.93" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_data_label" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:12.5px;color:#8C8372;font-weight:700;&quot;&gt;STORAGE&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#8C8372;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="205.25" width="90.60" height="18.12" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_data_title" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:24px;color:#101C2C;font-weight:700;&quot;&gt;数据文件 · dataPath/&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=24;fontColor=#101C2C;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="233.36" width="259.98" height="34.80" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_data_sub" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:14.5px;color:#756E61;font-weight:400;&quot;&gt;运行数据目录（仓库外，可重定向）&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=14.5;fontColor=#756E61;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="265.53" width="258.00" height="21.02" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_data_l1" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:17px;color:#1D2836;font-weight:400;&quot;&gt;热榜快照 · 事件库 · 评论语料&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="321.38" width="233.00" height="24.65" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_data_l2" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:17px;color:#1D2836;font-weight:400;&quot;&gt;洞察 · 简报归档 · AI 研判缓存&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="361.38" width="238.00" height="24.65" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_external_label" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:12.5px;color:#76658D;font-weight:700;&quot;&gt;EXTERNAL&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#76658D;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="488.25" width="97.20" height="18.12" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_external_title" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:24px;color:#101C2C;font-weight:700;&quot;&gt;外部模型 / 热榜&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=24;fontColor=#101C2C;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="516.36" width="187.00" height="34.80" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_external_sub" value="&lt;span style=&quot;font-family:Consolas,monospace;font-size:14.5px;color:#756E61;font-weight:400;&quot;&gt;OpenCode&lt;/span&gt;&lt;span style=&quot;font-family:Microsoft YaHei;font-size:14.5px;color:#756E61;font-weight:400;&quot;&gt;&amp;nbsp;推理 · &lt;/span&gt;&lt;span style=&quot;font-family:Consolas,monospace;font-size:14.5px;color:#756E61;font-weight:400;&quot;&gt;news.orz.ai&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=14.5;fontColor=#756E61;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="548.53" width="216.00" height="21.02" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_external_l1" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:17px;color:#1D2836;font-weight:400;&quot;&gt;热榜：&lt;/span&gt;&lt;span style=&quot;font-family:Consolas,monospace;font-size:17px;color:#1D2836;font-weight:400;&quot;&gt;news.orz.ai&lt;/span&gt;&lt;span style=&quot;font-family:Microsoft YaHei;font-size:17px;color:#1D2836;font-weight:400;&quot;&gt;（6 平台）&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="602.38" width="251.00" height="24.65" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_external_l2" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:17px;color:#1D2836;font-weight:400;&quot;&gt;模型：&lt;/span&gt;&lt;span style=&quot;font-family:Consolas,monospace;font-size:17px;color:#1D2836;font-weight:400;&quot;&gt;deepseek-v4.1-flash&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#1D2836;" vertex="1" parent="1">
+          <mxGeometry x="1206.00" y="640.38" width="240.00" height="24.65" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_chip_comment_model" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:13px;color:#76658D;font-weight:700;&quot;&gt;评论模型 &lt;/span&gt;&lt;span style=&quot;font-family:Consolas,monospace;font-size:12.5px;color:#76658D;font-weight:700;&quot;&gt;subq-savant-1.4-free&lt;/span&gt;&lt;span style=&quot;font-family:Microsoft YaHei;font-size:13px;color:#76658D;font-weight:700;&quot;&gt;（4M）&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#76658D;" vertex="1" parent="1">
+          <mxGeometry x="1220.00" y="684.82" width="261.00" height="18.85" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_lbl_https" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:12.5px;color:#101C2C;font-weight:700;&quot;&gt;HTTPS&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12.5;fontColor=#101C2C;" vertex="1" parent="1">
+          <mxGeometry x="289.00" y="433.25" width="46.00" height="18.12" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_lbl_call_api" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:13.5px;color:#101C2C;font-weight:700;&quot;&gt;调用&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=13.5;fontColor=#101C2C;" vertex="1" parent="1">
+          <mxGeometry x="639.00" y="432.39" width="44.00" height="19.57" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_lbl_rw" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:13.5px;color:#8C8372;font-weight:700;&quot;&gt;读写&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=13.5;fontColor=#8C8372;" vertex="1" parent="1">
+          <mxGeometry x="1141.00" y="289.39" width="38.00" height="19.57" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_lbl_call_ext" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:13.5px;color:#76658D;font-weight:700;&quot;&gt;调用&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=13.5;fontColor=#76658D;" vertex="1" parent="1">
+          <mxGeometry x="1141.00" y="575.39" width="38.00" height="19.57" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_bar_head" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:19px;color:#FFFDF8;font-weight:700;&quot;&gt;查询同步 · 任务异步 · 失败可降级&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=19;fontColor=#FFFDF8;" vertex="1" parent="1">
+          <mxGeometry x="108.00" y="763.66" width="305.00" height="27.55" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_bar_sub" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:14.5px;color:#D9D2C3;font-weight:400;&quot;&gt;同域单进程；模型不可用时，研判与简报回退规则或模板。&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=14.5;fontColor=#D9D2C3;" vertex="1" parent="1">
+          <mxGeometry x="108.00" y="790.53" width="408.00" height="21.02" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_bar_right" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:14.5px;color:#D9D2C3;font-weight:400;&quot;&gt;浏览器 → API → 后台任务 → 数据 / 外部&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=14.5;fontColor=#D9D2C3;" vertex="1" parent="1">
+          <mxGeometry x="1222.00" y="777.53" width="290.00" height="21.02" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_footer_left" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:12px;color:#756E61;font-weight:400;&quot;&gt;观澜 GUANLAN · 2026-12 · 可编辑矢量图（draw.io / SVG）&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#756E61;" vertex="1" parent="1">
+          <mxGeometry x="64.00" y="854.68" width="351.00" height="17.40" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_footer_center" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:12px;color:#756E61;font-weight:400;&quot;&gt;系统总体架构 · 简版一页（详细版见图 05）&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#756E61;" vertex="1" parent="1">
+          <mxGeometry x="450.00" y="854.68" width="700.00" height="17.40" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_footer_right" value="&lt;span style=&quot;font-family:Microsoft YaHei;font-size:12px;color:#756E61;font-weight:400;&quot;&gt;图 04 简版 · 04 / 06&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=top;whiteSpace=wrap;rounded=0;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#756E61;" vertex="1" parent="1">
+          <mxGeometry x="1408.00" y="854.68" width="128.00" height="17.40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_browser_api" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#101C2C;strokeWidth=2.6;startArrow=none;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50000;entryDx=0;entryDy=0;" edge="1" parent="1" source="card_browser" target="card_api">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_api_services" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#101C2C;strokeWidth=2.6;startArrow=none;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.50000;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.49819;entryDx=0;entryDy=0;" edge="1" parent="1" source="card_api" target="card_services">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_services_data" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#8C8372;strokeWidth=2.4;startArrow=none;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.23913;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.49811;entryDx=0;entryDy=0;" edge="1" parent="1" source="card_services" target="card_data">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_services_external" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#76658D;strokeWidth=2.4;startArrow=none;endArrow=block;endFill=1;endSize=7;exitX=1.00000;exitY=0.75725;exitDx=0;exitDy=0;entryX=0.00000;entryY=0.50186;entryDx=0;entryDy=0;" edge="1" parent="1" source="card_services" target="card_external">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

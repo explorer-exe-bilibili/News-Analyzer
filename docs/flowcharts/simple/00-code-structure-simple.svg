@@ -1,0 +1,128 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="guanlan-simple-title guanlan-simple-desc">
+  <title id="guanlan-simple-title">观澜代码结构 · 一页看懂（PPT 简版）</title>
+  <desc id="guanlan-simple-desc">观澜 GUANLAN 第17周 PPT 简版代码结构图：frontend、server、data/prompts、docs/deploy/demo/tools 与仓库外的 dataPath。</desc>
+  <g id="shapes">
+    <rect id="bg" x="0" y="0" width="1600" height="900" fill="#F4F0E7" stroke="none" />
+    <rect id="sh-002" x="1296" y="44" width="240" height="34" fill="#FFFDF8" rx="17" ry="17" stroke="#D5CBB8" stroke-width="1.5" />
+    <rect id="card-frontend" x="64" y="152" width="320" height="340" fill="#FFFDF8" rx="20" ry="20" stroke="#D5CBB8" stroke-width="1.5" />
+    <rect id="sh-004" x="86" y="172" width="110.5" height="26" fill="#E7EDF5" rx="13" ry="13" stroke="none" />
+    <rect id="sh-005" x="86" y="280" width="276" height="1" fill="#D5CBB8" stroke="none" />
+    <rect id="sh-006" x="88" y="306.5" width="5" height="18" fill="#436B8E" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-007" x="88" y="341.5" width="5" height="18" fill="#436B8E" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-008" x="88" y="376.5" width="5" height="18" fill="#436B8E" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-009" x="88" y="411.5" width="5" height="18" fill="#436B8E" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-010" x="86" y="448" width="276" height="32" fill="#E7EDF5" rx="9" ry="9" stroke="none" />
+    <rect id="card-server" x="444" y="152" width="620" height="340" fill="#FFFDF8" rx="20" ry="20" stroke="#D5CBB8" stroke-width="1.5" />
+    <rect id="sh-012" x="466" y="172" width="152.7" height="26" fill="#E3EFEB" rx="13" ry="13" stroke="none" />
+    <rect id="sh-013" x="466" y="280" width="576" height="1" fill="#D5CBB8" stroke="none" />
+    <rect id="sh-014" x="468" y="306.5" width="5" height="18" fill="#1F6F6B" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-015" x="468" y="341.5" width="5" height="18" fill="#1F6F6B" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-016" x="468" y="376.5" width="5" height="18" fill="#1F6F6B" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-017" x="468" y="411.5" width="5" height="18" fill="#1F6F6B" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-018" x="468" y="446.5" width="5" height="18" fill="#1F6F6B" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="card-prompts" x="1090" y="152" width="446" height="340" fill="#FFFDF8" rx="20" ry="20" stroke="#D5CBB8" stroke-width="1.5" />
+    <rect id="sh-020" x="1112" y="172" width="124.3" height="26" fill="#F6ECD8" rx="13" ry="13" stroke="none" />
+    <rect id="sh-021" x="1112" y="280" width="402" height="1" fill="#D5CBB8" stroke="none" />
+    <rect id="sh-022" x="1114" y="306.5" width="5" height="18" fill="#B1873F" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-023" x="1114" y="341.5" width="5" height="18" fill="#B1873F" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-024" x="1114" y="376.5" width="5" height="18" fill="#B1873F" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-025" x="1114" y="411.5" width="5" height="18" fill="#B1873F" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="card-docs" x="64" y="528" width="520" height="294" fill="#FFFDF8" rx="20" ry="20" stroke="#D5CBB8" stroke-width="1.5" />
+    <rect id="sh-027" x="86" y="544" width="180.8" height="26" fill="#EFEADD" rx="13" ry="13" stroke="none" />
+    <rect id="sh-028" x="86" y="646" width="476" height="1" fill="#D5CBB8" stroke="none" />
+    <rect id="sh-029" x="88" y="672.5" width="5" height="18" fill="#101C2C" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-030" x="88" y="707.5" width="5" height="18" fill="#101C2C" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-031" x="88" y="742.5" width="5" height="18" fill="#101C2C" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-032" x="88" y="777.5" width="5" height="18" fill="#101C2C" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="card-runtime" x="608" y="528" width="928" height="294" fill="#FFFDF8" rx="20" ry="20" stroke="#756E61" stroke-width="1.5" stroke-dasharray="7 5" />
+    <rect id="sh-034" x="630" y="544" width="164.6" height="26" fill="#EFEADD" rx="13" ry="13" stroke="none" />
+    <rect id="sh-035" x="630" y="646" width="884" height="1" fill="#D5CBB8" stroke="none" />
+    <rect id="sh-036" x="630" y="664" width="436" height="62" fill="#EFEADD" rx="11" ry="11" stroke="#D5CBB8" stroke-width="0.8" />
+    <rect id="sh-037" x="644" y="683" width="5" height="24" fill="#756E61" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-038" x="1082" y="664" width="436" height="62" fill="#E7EDF5" rx="11" ry="11" stroke="#D5CBB8" stroke-width="0.8" />
+    <rect id="sh-039" x="1096" y="683" width="5" height="24" fill="#436B8E" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-040" x="630" y="740" width="436" height="62" fill="#F6ECD8" rx="11" ry="11" stroke="#D5CBB8" stroke-width="0.8" />
+    <rect id="sh-041" x="644" y="759" width="5" height="24" fill="#B1873F" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-042" x="1082" y="740" width="436" height="62" fill="#E3EFEB" rx="11" ry="11" stroke="#D5CBB8" stroke-width="0.8" />
+    <rect id="sh-043" x="1096" y="759" width="5" height="24" fill="#1F6F6B" rx="2.5" ry="2.5" stroke="none" />
+    <rect id="sh-044" x="64" y="846" width="1472" height="1" fill="#D5CBB8" stroke="none" />
+  </g>
+  <g id="edges">
+    <path d="M 386 306 L 432 306" fill="none" stroke="#436B8E" stroke-width="2" stroke-linecap="butt" />
+    <path d="M 442 306 L 432 310.6 L 432 301.4 Z" fill="#436B8E" stroke="none" />
+    <path d="M 754 494 L 754 516" fill="none" stroke="#756E61" stroke-width="2" stroke-linecap="butt" />
+    <path d="M 754 526 L 749.4 516 L 758.6 516 Z" fill="#756E61" stroke="none" />
+    <path d="M 1313 494 L 1313 516" fill="none" stroke="#B1873F" stroke-width="2" stroke-linecap="butt" stroke-dasharray="6 4" />
+    <path d="M 1313 526 L 1308.4 516 L 1317.6 516 Z" fill="#B1873F" stroke="none" />
+  </g>
+  <g id="texts">
+    <text id="tx-001" x="64" y="43.32" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1F6F6B" text-anchor="start" xml:space="preserve">GUANLAN · CODE MAP / 代码组织简版</text>
+    <text id="tx-002" x="64" y="92.96" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="36" font-weight="700" fill="#101C2C" text-anchor="start" xml:space="preserve">观澜代码结构 · 一页看懂</text>
+    <text id="tx-003" x="64" y="125.76" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">前端负责页面与交互，后端单进程管接口、事件与 AI；提示词外置，运行数据独立于源码。</text>
+    <text id="tx-004" x="1416" y="65.68" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#101C2C" text-anchor="middle" xml:space="preserve">第17周 · 系统分析</text>
+    <text id="tx-005" x="141.25" y="189.68" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#436B8E" text-anchor="middle" xml:space="preserve">前端 · 纯静态</text>
+    <text id="tx-006" x="86" y="231.64" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="24" font-weight="700" fill="#101C2C" text-anchor="start" xml:space="preserve">frontend/</text>
+    <text id="tx-007" x="86" y="261.58" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15.5" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">原生 JS · 无框架 · 无构建</text>
+    <text id="tx-008" x="104" y="321.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">页面骨架</text>
+    <text id="tx-009" x="178" y="320.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">index.html</text>
+    <text id="tx-010" x="104" y="356.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">路由与渲染</text>
+    <text id="tx-011" x="194" y="355.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">app.js</text>
+    <text id="tx-012" x="104" y="391.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">请求、轮询与上传</text>
+    <text id="tx-013" x="242" y="390.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">api.js</text>
+    <text id="tx-014" x="104" y="426.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">手写 SVG 图表</text>
+    <text id="tx-015" x="220.24" y="425.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">charts.js</text>
+    <text id="tx-016" x="224" y="469.4" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" font-weight="400" fill="#1D2836" text-anchor="middle" xml:space="preserve">同域 /api/* · API_BASE 可留空</text>
+    <text id="tx-017" x="542.35" y="189.68" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#1F6F6B" text-anchor="middle" xml:space="preserve">后端 · C++23 单进程</text>
+    <text id="tx-018" x="466" y="231.64" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="24" font-weight="700" fill="#101C2C" text-anchor="start" xml:space="preserve">server/</text>
+    <text id="tx-019" x="466" y="261.58" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15.5" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">C++23 · CMake + vcpkg · 同端口托管前端与 /api/*</text>
+    <text id="tx-020" x="484" y="321.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">启动与接口装配</text>
+    <text id="tx-021" x="606" y="320.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">main.cpp</text>
+    <text id="tx-022" x="484" y="356.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">接口与事件归并</text>
+    <text id="tx-023" x="606" y="355.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">api/ · event/</text>
+    <text id="tx-024" x="484" y="391.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">页面数据聚合</text>
+    <text id="tx-025" x="590" y="390.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">builder/ · reportService</text>
+    <text id="tx-026" x="484" y="426.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">评论分析与 AI</text>
+    <text id="tx-027" x="595.12" y="425.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">analysis/ · ai/</text>
+    <text id="tx-028" x="484" y="461.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">配置、工具与构建</text>
+    <text id="tx-029" x="622" y="460.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">core/ · util/ · CMake + vcpkg</text>
+    <text id="tx-030" x="1174.15" y="189.68" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#B1873F" text-anchor="middle" xml:space="preserve">AI · 提示词外置</text>
+    <text id="tx-031" x="1112" y="231.64" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="24" font-weight="700" fill="#101C2C" text-anchor="start" xml:space="preserve">data/prompts/</text>
+    <text id="tx-032" x="1112" y="261.58" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15.5" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">仓库里的默认可编辑模板</text>
+    <text id="tx-033" x="1130" y="321.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">评论分析</text>
+    <text id="tx-034" x="1204" y="320.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">comment_*.md</text>
+    <text id="tx-035" x="1130" y="356.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">事件研判</text>
+    <text id="tx-036" x="1204" y="355.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">event_ai_*.md</text>
+    <text id="tx-037" x="1130" y="391.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">舆情简报</text>
+    <text id="tx-038" x="1204" y="390.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">report_*.md</text>
+    <text id="tx-039" x="1130" y="426.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">部署到运行目录，改完即生效</text>
+    <text id="tx-040" x="1112" y="466.4" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">缺失或读坏 → 回退内置默认</text>
+    <text id="tx-041" x="176.4" y="561.68" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#101C2C" text-anchor="middle" xml:space="preserve">文档 · 部署 · 样本 · 工具</text>
+    <text id="tx-042" x="86" y="601.64" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="24" font-weight="700" fill="#101C2C" text-anchor="start" xml:space="preserve">docs/ · deploy/ · demo/ · tools/</text>
+    <text id="tx-043" x="86" y="629.58" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15.5" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">开发、部署与交付的配套资源</text>
+    <text id="tx-044" x="104" y="687.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">接口契约与架构文档</text>
+    <text id="tx-045" x="258" y="686.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">docs/</text>
+    <text id="tx-046" x="104" y="722.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">Windows / Linux / 宝塔部署</text>
+    <text id="tx-047" x="324.08" y="721.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">deploy/</text>
+    <text id="tx-048" x="104" y="757.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">真实评论 CSV 样本</text>
+    <text id="tx-049" x="252.24" y="756.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">demo/comments/</text>
+    <text id="tx-050" x="104" y="792.26" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">报告构建辅助脚本</text>
+    <text id="tx-051" x="242" y="791.54" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">tools/</text>
+    <text id="tx-052" x="712.3" y="561.68" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#756E61" text-anchor="middle" xml:space="preserve">运行数据 · 不在源码内</text>
+    <text id="tx-053" x="630" y="601.64" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="24" font-weight="700" fill="#101C2C" text-anchor="start" xml:space="preserve">dataPath/</text>
+    <text id="tx-054" x="1514" y="597.58" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15.5" font-weight="400" fill="#756E61" text-anchor="end" xml:space="preserve">启动时自动创建 · 部署后与 frontend/ 同级</text>
+    <text id="tx-055" x="660" y="700.76" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">热榜与事件</text>
+    <text id="tx-056" x="750" y="700.04" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">hotnews.json · events.json</text>
+    <text id="tx-057" x="1112" y="700.76" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">评论数据</text>
+    <text id="tx-058" x="1186" y="700.04" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">corpus/ · commentInsights.json</text>
+    <text id="tx-059" x="660" y="776.76" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">简报与研判</text>
+    <text id="tx-060" x="750" y="776.04" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">reports.json · ai/eventInsights.json</text>
+    <text id="tx-061" x="1112" y="776.76" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" font-weight="400" fill="#1D2836" text-anchor="start" xml:space="preserve">提示词与配置</text>
+    <text id="tx-062" x="1218" y="776.04" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">prompts/ · config.json · logs/</text>
+    <text id="tx-063" x="414" y="293.04" font-family="Consolas, 'Cascadia Code', 'Microsoft YaHei', monospace" font-size="14" font-weight="700" fill="#436B8E" text-anchor="middle" xml:space="preserve">/api/*</text>
+    <text id="tx-064" x="770" y="515.04" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">读写运行数据</text>
+    <text id="tx-065" x="1329" y="515.04" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">部署时复制</text>
+    <text id="tx-066" x="64" y="871.32" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#756E61" text-anchor="start" xml:space="preserve">观澜 GUANLAN · 2026-12 · 可编辑矢量图（draw.io / SVG）</text>
+    <text id="tx-067" x="1536" y="871.32" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#756E61" text-anchor="end" xml:space="preserve">图 00 简版 · 代码目录结构 · 00 / 06</text>
+  </g>
+</svg>

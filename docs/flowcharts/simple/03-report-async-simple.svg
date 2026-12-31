@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="svgTitle svgDesc">
+<title id="svgTitle">AI 舆情简报：异步生成，进度可见</title>
+<desc id="svgDesc">点击生成 → 立即返回 202 + jobId → 后台流式生成 → 校验归档（失败回退模板）→ 前端每 600ms 轮询 → 报告页。</desc>
+<rect x="0" y="0" width="1600" height="900" fill="#F4F0E7"/>
+<path d="M 64 854 L 1536 854" fill="none" stroke="#D5CBB8" stroke-width="1.2"/>
+<rect id="pill1" x="1296.0" y="28.0" width="240.0" height="32.0" rx="16" fill="#101C2C" stroke="#101C2C" stroke-width="1.4"/>
+<rect id="pill2" x="1296.0" y="68.0" width="240.0" height="28.0" rx="14" fill="#F6ECD8" stroke="#B1873F" stroke-width="1.4"/>
+<rect id="highlight" x="64.0" y="592.0" width="1472.0" height="148.0" rx="20" fill="#101C2C" stroke="#101C2C" stroke-width="1.4"/>
+<rect id="hl_bar" x="88.0" y="616.0" width="6.0" height="100.0" rx="3" fill="#B1873F" stroke="none"/>
+<rect id="hl_tile1" x="1056.0" y="614.0" width="208.0" height="104.0" rx="16" fill="#FFFDF8" stroke="#B1873F" stroke-width="1.4"/>
+<rect id="hl_tile2" x="1280.0" y="614.0" width="224.0" height="104.0" rx="16" fill="#FFFDF8" stroke="#B1873F" stroke-width="1.4"/>
+<rect id="S1" x="64.0" y="220.0" width="192.0" height="304.0" rx="18" fill="#E7EDF5" stroke="#436B8E" stroke-width="1.8"/>
+<rect id="S1_badge" x="79.0" y="245.0" width="38.0" height="38.0" rx="19" fill="#436B8E" stroke="none"/>
+<rect id="S1_div" x="82.0" y="310.0" width="156.0" height="1.4" rx="0.7" fill="#A5B9CC" stroke="none"/>
+<rect id="S2" x="272.0" y="220.0" width="222.0" height="304.0" rx="18" fill="#E7EDF5" stroke="#436B8E" stroke-width="1.8"/>
+<rect id="S2_badge" x="287.0" y="245.0" width="38.0" height="38.0" rx="19" fill="#436B8E" stroke="none"/>
+<rect id="S2_div" x="290.0" y="310.0" width="186.0" height="1.4" rx="0.7" fill="#A5B9CC" stroke="none"/>
+<rect id="S3" x="510.0" y="220.0" width="192.0" height="304.0" rx="18" fill="#E3EFEB" stroke="#1F6F6B" stroke-width="1.8"/>
+<rect id="S3_badge" x="525.0" y="245.0" width="38.0" height="38.0" rx="19" fill="#1F6F6B" stroke="none"/>
+<rect id="S3_div" x="528.0" y="310.0" width="156.0" height="1.4" rx="0.7" fill="#95BCB8" stroke="none"/>
+<rect id="S3_func" x="526.0" y="414.0" width="105.1" height="36.0" rx="10" fill="#FFFDF8" stroke="#1F6F6B" stroke-width="1.3"/>
+<rect id="S4" x="718.0" y="220.0" width="192.0" height="304.0" rx="18" fill="#F6ECD8" stroke="#B1873F" stroke-width="1.8"/>
+<rect id="S4_badge" x="733.0" y="245.0" width="38.0" height="38.0" rx="19" fill="#B1873F" stroke="none"/>
+<rect id="S4_div" x="736.0" y="310.0" width="156.0" height="1.4" rx="0.7" fill="#DAC49B" stroke="none"/>
+<rect id="S4_func" x="734.0" y="414.0" width="112.9" height="36.0" rx="10" fill="#FFFDF8" stroke="#B1873F" stroke-width="1.3"/>
+<rect id="S5" x="926.0" y="220.0" width="192.0" height="304.0" rx="18" fill="#E4F0E9" stroke="#2F7D5D" stroke-width="1.8"/>
+<rect id="S5_badge" x="941.0" y="245.0" width="38.0" height="38.0" rx="19" fill="#2F7D5D" stroke="none"/>
+<rect id="S5_div" x="944.0" y="310.0" width="156.0" height="1.4" rx="0.7" fill="#9CC2B1" stroke="none"/>
+<rect id="S6" x="1134.0" y="220.0" width="192.0" height="304.0" rx="18" fill="#E7EDF5" stroke="#436B8E" stroke-width="1.8"/>
+<rect id="S6_badge" x="1149.0" y="245.0" width="38.0" height="38.0" rx="19" fill="#436B8E" stroke="none"/>
+<rect id="S6_div" x="1152.0" y="310.0" width="156.0" height="1.4" rx="0.7" fill="#A5B9CC" stroke="none"/>
+<rect id="S7" x="1342.0" y="220.0" width="194.0" height="304.0" rx="18" fill="#E4F0E9" stroke="#2F7D5D" stroke-width="1.8"/>
+<rect id="S7_badge" x="1357.0" y="245.0" width="38.0" height="38.0" rx="19" fill="#2F7D5D" stroke="none"/>
+<rect id="S7_div" x="1360.0" y="310.0" width="158.0" height="1.4" rx="0.7" fill="#9CC2B1" stroke="none"/>
+<path id="e01" d="M 257.0 372.0 L 270.0 372.0" fill="none" stroke="#314355" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 271.0 372.0 L 262.0 367.2 L 262.0 376.8 Z" fill="#314355" stroke="none"/>
+<path id="e02" d="M 495.0 372.0 L 508.0 372.0" fill="none" stroke="#756E61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M 509.0 372.0 L 500.0 367.2 L 500.0 376.8 Z" fill="#756E61" stroke="none"/>
+<path id="e03" d="M 703.0 372.0 L 716.0 372.0" fill="none" stroke="#314355" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 717.0 372.0 L 708.0 367.2 L 708.0 376.8 Z" fill="#314355" stroke="none"/>
+<path id="e04" d="M 911.0 372.0 L 924.0 372.0" fill="none" stroke="#314355" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 925.0 372.0 L 916.0 367.2 L 916.0 376.8 Z" fill="#314355" stroke="none"/>
+<path id="e05" d="M 1119.0 372.0 L 1132.0 372.0" fill="none" stroke="#314355" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1133.0 372.0 L 1124.0 367.2 L 1124.0 376.8 Z" fill="#314355" stroke="none"/>
+<path id="e06" d="M 1327.0 372.0 L 1340.0 372.0" fill="none" stroke="#314355" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1341.0 372.0 L 1332.0 367.2 L 1332.0 376.8 Z" fill="#314355" stroke="none"/>
+<text x="1160.0" y="647.1" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="21" fill="#101C2C" font-weight="700" text-anchor="middle" xml:space="preserve">202 + jobId</text>
+<text x="1160.0" y="686.1" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15.2" fill="#756E61" font-weight="400" text-anchor="middle" xml:space="preserve">立即返回</text>
+<text x="1392.0" y="649.6" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="24" fill="#101C2C" font-weight="700" text-anchor="middle" xml:space="preserve">600ms</text>
+<text x="1392.0" y="686.1" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15.2" fill="#756E61" font-weight="400" text-anchor="middle" xml:space="preserve">轮询流式进度</text>
+<text x="98.0" y="266.3" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="19" fill="#FFFDF8" font-weight="700" text-anchor="middle" xml:space="preserve">1</text>
+<text x="128.0" y="271.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="25" fill="#101C2C" font-weight="700" xml:space="preserve">点击生成</text>
+<text x="80.0" y="388.6" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="17" fill="#1D2836" font-weight="400" xml:space="preserve">选择时间范围</text>
+<text x="80.0" y="436.6" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="17" fill="#1D2836" font-weight="400" xml:space="preserve">点击「开始生成」</text>
+<text x="306.0" y="266.3" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="19" fill="#FFFDF8" font-weight="700" text-anchor="middle" xml:space="preserve">2</text>
+<text x="336.0" y="271.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="25" fill="#101C2C" font-weight="700" xml:space="preserve">提交任务</text>
+<text x="288.0" y="384.8" font-family="Consolas, 'Cascadia Code', monospace" font-size="12.5" fill="#101C2C" font-weight="400" xml:space="preserve">POST /api/reports/generate</text>
+<text x="288.0" y="436.6" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="17" fill="#1D2836" font-weight="400" xml:space="preserve">202 + jobId，立即返回</text>
+<text x="544.0" y="266.3" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="19" fill="#FFFDF8" font-weight="700" text-anchor="middle" xml:space="preserve">3</text>
+<text x="574.0" y="271.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="25" fill="#101C2C" font-weight="700" xml:space="preserve">组装数据</text>
+<text x="526.0" y="388.4" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.8" fill="#1D2836" font-weight="400" xml:space="preserve">热榜 + 事件 + 评论</text>
+<text x="538.0" y="435.2" font-family="Consolas, 'Cascadia Code', monospace" font-size="13" fill="#1F6F6B" font-weight="400" xml:space="preserve">buildData()</text>
+<text x="752.0" y="266.3" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="19" fill="#FFFDF8" font-weight="700" text-anchor="middle" xml:space="preserve">4</text>
+<text x="782.0" y="271.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="25" fill="#101C2C" font-weight="700" xml:space="preserve">流式生成</text>
+<text x="734.0" y="388.6" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="17" fill="#1D2836" font-weight="400" xml:space="preserve">deepseek 逐字输出</text>
+<text x="746.0" y="435.2" font-family="Consolas, 'Cascadia Code', monospace" font-size="13" fill="#B1873F" font-weight="400" xml:space="preserve">chatStream()</text>
+<text x="960.0" y="266.3" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="19" fill="#FFFDF8" font-weight="700" text-anchor="middle" xml:space="preserve">5</text>
+<text x="990.0" y="271.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="25" fill="#101C2C" font-weight="700" xml:space="preserve">校验归档</text>
+<text x="942.0" y="388.1" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.4" fill="#1D2836" font-weight="400" xml:space="preserve">归档 reports.json</text>
+<text x="942.0" y="436.1" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.4" fill="#B4452F" font-weight="400" xml:space="preserve">失败 → 模板 rules</text>
+<text x="1168.0" y="266.3" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="19" fill="#FFFDF8" font-weight="700" text-anchor="middle" xml:space="preserve">6</text>
+<text x="1198.0" y="271.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="25" fill="#101C2C" font-weight="700" xml:space="preserve">轮询进度</text>
+<text x="1150.0" y="388.4" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.8" fill="#1D2836" font-weight="400" xml:space="preserve">每 600ms 轮询 job</text>
+<text x="1150.0" y="435.9" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.2" fill="#1D2836" font-weight="400" xml:space="preserve">思考中 / 已生成 N 字</text>
+<text x="1376.0" y="266.3" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="19" fill="#FFFDF8" font-weight="700" text-anchor="middle" xml:space="preserve">7</text>
+<text x="1406.0" y="271.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="25" fill="#101C2C" font-weight="700" xml:space="preserve">报告页</text>
+<text x="1358.0" y="387.9" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.2" fill="#1D2836" font-weight="400" xml:space="preserve">AI 生成 · 需人工复核</text>
+<text x="1358.0" y="436.1" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.4" fill="#1D2836" font-weight="400" xml:space="preserve">完成后查看简报</text>
+<text x="64.0" y="34.8" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#1F6F6B" font-weight="700" letter-spacing="1.6" xml:space="preserve">GUANLAN · CORE FLOW 03 / AI REPORT ASYNC JOB · PPT SIMPLE</text>
+<text x="64.0" y="73.0" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="36" fill="#101C2C" font-weight="700" xml:space="preserve">AI 舆情简报：异步生成，进度可见</text>
+<text x="64.0" y="105.1" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15.2" fill="#1D2836" font-weight="400" xml:space="preserve">点击生成 → 立即返回 202 + jobId → 后台流式生成 → 校验归档（失败回退模板）→ 前端每 600ms 轮询 → 报告页。</text>
+<text x="1416.0" y="48.5" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#FFFDF8" font-weight="700" text-anchor="middle" xml:space="preserve">第17周 · 系统分析</text>
+<text x="1416.0" y="86.4" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13.2" fill="#101C2C" font-weight="700" text-anchor="middle" xml:space="preserve">PPT 简版 · 7 步看懂</text>
+<text x="114.0" y="618.4" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13.2" fill="#F6ECD8" font-weight="700" letter-spacing="1.3" xml:space="preserve">PPT 亮点 · ASYNC JOB + STREAMING</text>
+<text x="114.0" y="652.4" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="26" fill="#FFFDF8" font-weight="700" xml:space="preserve">异步 job + 流式进度</text>
+<text x="114.0" y="687.9" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16.2" fill="#F6ECD8" font-weight="400" xml:space="preserve">提交即返回，后台生成时前端实时看到进度</text>
+<text x="64.0" y="880.2" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#756E61" font-weight="400" xml:space="preserve">观澜 GUANLAN · 2026-12 · 可编辑矢量图（draw.io / SVG）</text>
+<text x="800.0" y="879.8" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="12.5" fill="#756E61" font-weight="400" text-anchor="middle" xml:space="preserve">主链 7 步 · 异步 job + 流式进度</text>
+<text x="1536.0" y="880.2" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#756E61" font-weight="400" text-anchor="end" xml:space="preserve">图 03 简版 · 03 / 06</text>
+</svg>
