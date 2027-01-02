@@ -1,0 +1,539 @@
+[2027-01-02T19:02:44+08:00] === run start selected=1 ===
+[2027-01-02T19:02:44+08:00] UPLOAD e-20270102-391 file=baidu_e-20270102-391.csv rows=1 effectiveExpected=1
+[2027-01-02T19:02:44+08:00] e-20270102-391 upload FAILED HTTP 403: {'type': 'https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/', 'title': 'Error 1010: Access denied', 'status': 403, 'detail': "The site owner has blocked access based on your browser's signature.", 'instance': 'a73945eb39d5264e', 'error_cod
+[2027-01-02T19:02:44+08:00] === run end ===
+[2027-01-02T19:03:54+08:00] === run start selected=1 ===
+[2027-01-02T19:03:54+08:00] e-20270102-391 resume polling existing job job_20270102_001
+[2027-01-02T19:03:55+08:00] e-20270102-391 job_20270102_001 status=analyzing progress=60 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:04:13+08:00] e-20270102-391 job_20270102_001 status=done progress=100 stage=生成评论洞察 chars=0 tokens=0
+[2027-01-02T19:04:14+08:00] === run end ===
+[2027-01-02T19:04:14+08:00] RESULT e-20270102-391 final=done status=done sample=1 insight=rules
+[2027-01-02T19:13:46+08:00] === run start selected=1 ===
+[2027-01-02T19:13:46+08:00] UPLOAD e-20270102-488 file=baidu_e-20270102-488.csv rows=3 effectiveExpected=3
+[2027-01-02T19:13:47+08:00] e-20270102-488 uploaded -> jobId=job_20270102_001
+[2027-01-02T19:13:47+08:00] e-20270102-488 job_20270102_001 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:13:53+08:00] e-20270102-488 job_20270102_001 status=done progress=100 stage=生成评论洞察 chars=481 tokens=160
+[2027-01-02T19:13:54+08:00] === run end ===
+[2027-01-02T19:13:54+08:00] RESULT e-20270102-391 final=done status=done sample=1 insight=rules
+[2027-01-02T19:13:54+08:00] RESULT e-20270102-488 final=done status=done sample=2 insight=model
+[2027-01-02T19:14:28+08:00] === run start selected=54 ===
+[2027-01-02T19:14:28+08:00] UPLOAD e-20270102-348 file=baidu_e-20270102-348.csv rows=92 effectiveExpected=92
+[2027-01-02T19:14:29+08:00] e-20270102-348 uploaded -> jobId=job_20270102_002
+[2027-01-02T19:14:30+08:00] e-20270102-348 job_20270102_002 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:14:36+08:00] e-20270102-348 job_20270102_002 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:14:42+08:00] e-20270102-348 job_20270102_002 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:14:47+08:00] e-20270102-348 job_20270102_002 status=analyzing progress=68 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:14:54+08:00] e-20270102-348 job_20270102_002 status=analyzing progress=72 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:14:59+08:00] e-20270102-348 job_20270102_002 status=analyzing progress=76 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:15:22+08:00] e-20270102-348 job_20270102_002 status=analyzing progress=82 stage=AI 情感与立场分析（流式生成中） chars=3192 tokens=1064
+[2027-01-02T19:15:28+08:00] e-20270102-348 job_20270102_002 status=done progress=100 stage=生成评论洞察 chars=6714 tokens=2238
+[2027-01-02T19:15:30+08:00] UPLOAD e-20270102-427 file=baidu_e-20270102-427.csv rows=39 effectiveExpected=38
+[2027-01-02T19:15:31+08:00] e-20270102-427 uploaded -> jobId=job_20270102_003
+[2027-01-02T19:15:31+08:00] e-20270102-427 job_20270102_003 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:15:37+08:00] e-20270102-427 job_20270102_003 status=analyzing progress=65 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:15:43+08:00] e-20270102-427 job_20270102_003 status=analyzing progress=75 stage=AI 情感与立场分析（流式生成中） chars=74 tokens=25
+[2027-01-02T19:15:49+08:00] e-20270102-427 job_20270102_003 status=done progress=100 stage=生成评论洞察 chars=3106 tokens=1035
+[2027-01-02T19:15:50+08:00] UPLOAD e-20270102-429 file=baidu_e-20270102-429.csv rows=47 effectiveExpected=43
+[2027-01-02T19:15:51+08:00] e-20270102-429 uploaded -> jobId=job_20270102_004
+[2027-01-02T19:15:52+08:00] e-20270102-429 job_20270102_004 status=analyzing progress=56 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:15:58+08:00] e-20270102-429 job_20270102_004 status=analyzing progress=65 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:16:03+08:00] e-20270102-429 job_20270102_004 status=analyzing progress=73 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:16:09+08:00] e-20270102-429 job_20270102_004 status=analyzing progress=82 stage=AI 情感与立场分析（流式生成中） chars=1698 tokens=566
+[2027-01-02T19:16:15+08:00] e-20270102-429 job_20270102_004 status=done progress=100 stage=生成评论洞察 chars=3244 tokens=1081
+[2027-01-02T19:16:16+08:00] UPLOAD e-20270102-455 file=baidu_e-20270102-455.csv rows=24 effectiveExpected=24
+[2027-01-02T19:16:17+08:00] e-20270102-455 uploaded -> jobId=job_20270102_005
+[2027-01-02T19:16:18+08:00] e-20270102-455 job_20270102_005 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:16:24+08:00] e-20270102-455 job_20270102_005 status=analyzing progress=72 stage=AI 情感与立场分析（流式生成中） chars=346 tokens=115
+[2027-01-02T19:16:29+08:00] e-20270102-455 job_20270102_005 status=done progress=100 stage=生成评论洞察 chars=2044 tokens=681
+[2027-01-02T19:16:30+08:00] UPLOAD e-20270102-456 file=baidu_e-20270102-456.csv rows=76 effectiveExpected=76
+[2027-01-02T19:16:32+08:00] e-20270102-456 uploaded -> jobId=job_20270102_006
+[2027-01-02T19:16:32+08:00] e-20270102-456 job_20270102_006 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:16:38+08:00] e-20270102-456 job_20270102_006 status=analyzing progress=60 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:16:44+08:00] e-20270102-456 job_20270102_006 status=analyzing progress=65 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:16:50+08:00] e-20270102-456 job_20270102_006 status=analyzing progress=70 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:16:55+08:00] e-20270102-456 job_20270102_006 status=analyzing progress=75 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:17:07+08:00] e-20270102-456 job_20270102_006 status=analyzing progress=83 stage=AI 情感与立场分析（流式生成中） chars=2936 tokens=979
+[2027-01-02T19:17:13+08:00] e-20270102-456 job_20270102_006 status=done progress=100 stage=生成评论洞察 chars=5583 tokens=1861
+[2027-01-02T19:17:15+08:00] UPLOAD e-20270102-489 file=baidu_e-20270102-489.csv rows=34 effectiveExpected=34
+[2027-01-02T19:17:15+08:00] e-20270102-489 uploaded -> jobId=job_20270102_007
+[2027-01-02T19:17:16+08:00] e-20270102-489 job_20270102_007 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:17:22+08:00] e-20270102-489 job_20270102_007 status=analyzing progress=66 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:17:28+08:00] e-20270102-489 job_20270102_007 status=analyzing progress=83 stage=AI 情感与立场分析（流式生成中） chars=1571 tokens=524
+[2027-01-02T19:17:33+08:00] e-20270102-489 job_20270102_007 status=analyzing progress=89 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:17:45+08:00] e-20270102-489 job_20270102_007 status=analyzing progress=89 stage=AI 情感与立场分析（流式生成中） chars=165 tokens=55
+[2027-01-02T19:17:50+08:00] e-20270102-489 job_20270102_007 status=done progress=100 stage=生成评论洞察 chars=2878 tokens=959
+[2027-01-02T19:17:51+08:00] UPLOAD e-20270102-490 file=baidu_e-20270102-490.csv rows=38 effectiveExpected=30
+[2027-01-02T19:17:52+08:00] e-20270102-490 uploaded -> jobId=job_20270102_008
+[2027-01-02T19:17:53+08:00] e-20270102-490 job_20270102_008 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:18:00+08:00] e-20270102-490 job_20270102_008 status=analyzing progress=70 stage=AI 情感与立场分析（流式生成中） chars=150 tokens=50
+[2027-01-02T19:18:06+08:00] e-20270102-490 job_20270102_008 status=done progress=100 stage=生成评论洞察 chars=2496 tokens=832
+[2027-01-02T19:18:07+08:00] UPLOAD e-20270102-491 file=baidu_e-20270102-491.csv rows=100 effectiveExpected=98
+[2027-01-02T19:18:08+08:00] e-20270102-491 uploaded -> jobId=job_20270102_009
+[2027-01-02T19:18:09+08:00] e-20270102-491 job_20270102_009 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:18:14+08:00] e-20270102-491 job_20270102_009 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:18:20+08:00] e-20270102-491 job_20270102_009 status=analyzing progress=62 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:18:26+08:00] e-20270102-491 job_20270102_009 status=analyzing progress=66 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:18:31+08:00] e-20270102-491 job_20270102_009 status=analyzing progress=71 stage=AI 情感与立场分析（流式生成中） chars=181 tokens=60
+[2027-01-02T19:18:37+08:00] e-20270102-491 job_20270102_009 status=analyzing progress=81 stage=AI 情感与立场分析（流式生成中） chars=3816 tokens=1272
+[2027-01-02T19:18:43+08:00] e-20270102-491 job_20270102_009 status=done progress=100 stage=生成评论洞察 chars=8180 tokens=2727
+[2027-01-02T19:18:44+08:00] UPLOAD e-20270102-358 file=weibo_e-20270102-358.csv rows=100 effectiveExpected=100
+[2027-01-02T19:18:45+08:00] e-20270102-358 uploaded -> jobId=job_20270102_010
+[2027-01-02T19:18:46+08:00] e-20270102-358 job_20270102_010 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:18:51+08:00] e-20270102-358 job_20270102_010 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:18:57+08:00] e-20270102-358 job_20270102_010 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:19:03+08:00] e-20270102-358 job_20270102_010 status=analyzing progress=66 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:19:09+08:00] e-20270102-358 job_20270102_010 status=analyzing progress=70 stage=AI 情感与立场分析（流式生成中） chars=2 tokens=1
+[2027-01-02T19:19:14+08:00] e-20270102-358 job_20270102_010 status=analyzing progress=80 stage=AI 情感与立场分析（流式生成中） chars=3362 tokens=1121
+[2027-01-02T19:19:20+08:00] e-20270102-358 job_20270102_010 status=done progress=100 stage=生成评论洞察 chars=7230 tokens=2410
+[2027-01-02T19:19:21+08:00] UPLOAD e-20270102-398 file=weibo_e-20270102-398.csv rows=83 effectiveExpected=82
+[2027-01-02T19:19:22+08:00] e-20270102-398 uploaded -> jobId=job_20270102_011
+[2027-01-02T19:19:23+08:00] e-20270102-398 job_20270102_011 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:19:29+08:00] e-20270102-398 job_20270102_011 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:19:34+08:00] e-20270102-398 job_20270102_011 status=analyzing progress=64 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:19:40+08:00] e-20270102-398 job_20270102_011 status=analyzing progress=68 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:19:46+08:00] e-20270102-398 job_20270102_011 status=analyzing progress=83 stage=AI 情感与立场分析（流式生成中） chars=4263 tokens=1421
+[2027-01-02T19:19:52+08:00] e-20270102-398 job_20270102_011 status=done progress=100 stage=生成评论洞察 chars=5894 tokens=1965
+[2027-01-02T19:19:53+08:00] UPLOAD e-20270102-409 file=weibo_e-20270102-409.csv rows=83 effectiveExpected=83
+[2027-01-02T19:19:54+08:00] e-20270102-409 uploaded -> jobId=job_20270102_012
+[2027-01-02T19:19:56+08:00] e-20270102-409 job_20270102_012 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:20:02+08:00] e-20270102-409 job_20270102_012 status=analyzing progress=60 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:20:08+08:00] e-20270102-409 job_20270102_012 status=analyzing progress=65 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:20:14+08:00] e-20270102-409 job_20270102_012 status=analyzing progress=75 stage=AI 情感与立场分析（流式生成中） chars=2324 tokens=775
+[2027-01-02T19:20:20+08:00] e-20270102-409 job_20270102_012 status=done progress=100 stage=生成评论洞察 chars=6179 tokens=2060
+[2027-01-02T19:20:21+08:00] UPLOAD e-20270102-436 file=weibo_e-20270102-436.csv rows=78 effectiveExpected=77
+[2027-01-02T19:20:22+08:00] e-20270102-436 uploaded -> jobId=job_20270102_013
+[2027-01-02T19:20:23+08:00] e-20270102-436 job_20270102_013 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:20:29+08:00] e-20270102-436 job_20270102_013 status=analyzing progress=60 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:20:35+08:00] e-20270102-436 job_20270102_013 status=analyzing progress=65 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:20:40+08:00] e-20270102-436 job_20270102_013 status=analyzing progress=70 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:20:46+08:00] e-20270102-436 job_20270102_013 status=analyzing progress=78 stage=AI 情感与立场分析（流式生成中） chars=1221 tokens=407
+[2027-01-02T19:20:52+08:00] e-20270102-436 job_20270102_013 status=done progress=100 stage=生成评论洞察 chars=5769 tokens=1923
+[2027-01-02T19:20:53+08:00] UPLOAD e-20270102-464 file=weibo_e-20270102-464.csv rows=35 effectiveExpected=35
+[2027-01-02T19:20:54+08:00] e-20270102-464 uploaded -> jobId=job_20270102_014
+[2027-01-02T19:20:55+08:00] e-20270102-464 job_20270102_014 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:21:00+08:00] e-20270102-464 job_20270102_014 status=analyzing progress=65 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:21:06+08:00] e-20270102-464 job_20270102_014 status=analyzing progress=84 stage=AI 情感与立场分析（流式生成中） chars=1908 tokens=636
+[2027-01-02T19:21:12+08:00] e-20270102-464 job_20270102_014 status=done progress=100 stage=生成评论洞察 chars=2846 tokens=949
+[2027-01-02T19:21:13+08:00] UPLOAD e-20270102-465 file=weibo_e-20270102-465.csv rows=82 effectiveExpected=81
+[2027-01-02T19:21:14+08:00] e-20270102-465 uploaded -> jobId=job_20270102_015
+[2027-01-02T19:21:15+08:00] e-20270102-465 job_20270102_015 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:21:21+08:00] e-20270102-465 job_20270102_015 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:21:27+08:00] e-20270102-465 job_20270102_015 status=analyzing progress=64 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:21:33+08:00] e-20270102-465 job_20270102_015 status=analyzing progress=69 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:21:39+08:00] e-20270102-465 job_20270102_015 status=analyzing progress=74 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:21:44+08:00] e-20270102-465 job_20270102_015 status=analyzing progress=75 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:21:50+08:00] e-20270102-465 job_20270102_015 status=analyzing progress=83 stage=AI 情感与立场分析（流式生成中） chars=3292 tokens=1097
+[2027-01-02T19:21:56+08:00] e-20270102-465 job_20270102_015 status=done progress=100 stage=生成评论洞察 chars=5839 tokens=1946
+[2027-01-02T19:21:57+08:00] UPLOAD e-20270102-467 file=weibo_e-20270102-467.csv rows=82 effectiveExpected=82
+[2027-01-02T19:21:58+08:00] e-20270102-467 uploaded -> jobId=job_20270102_016
+[2027-01-02T19:21:59+08:00] e-20270102-467 job_20270102_016 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:22:04+08:00] e-20270102-467 job_20270102_016 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:22:10+08:00] e-20270102-467 job_20270102_016 status=analyzing progress=64 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:22:16+08:00] e-20270102-467 job_20270102_016 status=analyzing progress=71 stage=AI 情感与立场分析（流式生成中） chars=903 tokens=301
+[2027-01-02T19:22:22+08:00] e-20270102-467 job_20270102_016 status=analyzing progress=86 stage=AI 情感与立场分析（流式生成中） chars=5170 tokens=1723
+[2027-01-02T19:22:28+08:00] e-20270102-467 job_20270102_016 status=done progress=100 stage=生成评论洞察 chars=6909 tokens=2303
+[2027-01-02T19:22:29+08:00] UPLOAD e-20270102-468 file=weibo_e-20270102-468.csv rows=100 effectiveExpected=98
+[2027-01-02T19:22:30+08:00] e-20270102-468 uploaded -> jobId=job_20270102_017
+[2027-01-02T19:22:31+08:00] e-20270102-468 job_20270102_017 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:22:37+08:00] e-20270102-468 job_20270102_017 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:22:43+08:00] e-20270102-468 job_20270102_017 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:22:48+08:00] e-20270102-468 job_20270102_017 status=analyzing progress=66 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:22:54+08:00] e-20270102-468 job_20270102_017 status=analyzing progress=70 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:23:00+08:00] e-20270102-468 job_20270102_017 status=analyzing progress=75 stage=AI 情感与立场分析（流式生成中） chars=638 tokens=213
+[2027-01-02T19:23:06+08:00] e-20270102-468 job_20270102_017 status=analyzing progress=85 stage=AI 情感与立场分析（流式生成中） chars=5105 tokens=1702
+[2027-01-02T19:23:12+08:00] e-20270102-468 job_20270102_017 status=done progress=100 stage=生成评论洞察 chars=7149 tokens=2383
+[2027-01-02T19:23:13+08:00] UPLOAD e-20270102-502 file=weibo_e-20270102-502.csv rows=74 effectiveExpected=74
+[2027-01-02T19:23:14+08:00] e-20270102-502 uploaded -> jobId=job_20270102_018
+[2027-01-02T19:23:14+08:00] e-20270102-502 job_20270102_018 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:23:20+08:00] e-20270102-502 job_20270102_018 status=analyzing progress=60 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:23:26+08:00] e-20270102-502 job_20270102_018 status=analyzing progress=65 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:23:32+08:00] e-20270102-502 job_20270102_018 status=analyzing progress=70 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:23:37+08:00] e-20270102-502 job_20270102_018 status=analyzing progress=75 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:23:49+08:00] e-20270102-502 job_20270102_018 status=analyzing progress=83 stage=AI 情感与立场分析（流式生成中） chars=2938 tokens=979
+[2027-01-02T19:23:55+08:00] e-20270102-502 job_20270102_018 status=done progress=100 stage=生成评论洞察 chars=6488 tokens=2163
+[2027-01-02T19:23:56+08:00] UPLOAD e-20270102-503 file=weibo_e-20270102-503.csv rows=81 effectiveExpected=81
+[2027-01-02T19:23:57+08:00] e-20270102-503 uploaded -> jobId=job_20270102_019
+[2027-01-02T19:23:58+08:00] e-20270102-503 job_20270102_019 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:24:04+08:00] e-20270102-503 job_20270102_019 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:24:10+08:00] e-20270102-503 job_20270102_019 status=analyzing progress=65 stage=AI 情感与立场分析（流式生成中） chars=205 tokens=68
+[2027-01-02T19:24:16+08:00] e-20270102-503 job_20270102_019 status=analyzing progress=80 stage=AI 情感与立场分析（流式生成中） chars=4292 tokens=1431
+[2027-01-02T19:24:22+08:00] e-20270102-503 job_20270102_019 status=done progress=100 stage=生成评论洞察 chars=5991 tokens=1997
+[2027-01-02T19:24:23+08:00] UPLOAD e-20270102-092 file=zhihu_e-20270102-092.csv rows=30 effectiveExpected=30
+[2027-01-02T19:24:26+08:00] e-20270102-092 uploaded -> jobId=job_20270102_020
+[2027-01-02T19:24:27+08:00] e-20270102-092 job_20270102_020 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:24:33+08:00] e-20270102-092 job_20270102_020 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:24:39+08:00] e-20270102-092 job_20270102_020 status=analyzing progress=74 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:24:56+08:00] e-20270102-092 job_20270102_020 status=analyzing progress=77 stage=AI 情感与立场分析（流式生成中） chars=509 tokens=170
+[2027-01-02T19:25:02+08:00] e-20270102-092 job_20270102_020 status=done progress=100 stage=生成评论洞察 chars=2997 tokens=999
+[2027-01-02T19:25:03+08:00] UPLOAD e-20270102-147 file=zhihu_e-20270102-147.csv rows=30 effectiveExpected=30
+[2027-01-02T19:25:04+08:00] e-20270102-147 uploaded -> jobId=job_20270102_021
+[2027-01-02T19:25:05+08:00] e-20270102-147 job_20270102_021 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:25:11+08:00] e-20270102-147 job_20270102_021 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:25:17+08:00] e-20270102-147 job_20270102_021 status=analyzing progress=74 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:25:28+08:00] e-20270102-147 job_20270102_021 status=done progress=100 stage=生成评论洞察 chars=2888 tokens=963
+[2027-01-02T19:25:29+08:00] UPLOAD e-20270102-149 file=zhihu_e-20270102-149.csv rows=30 effectiveExpected=30
+[2027-01-02T19:25:31+08:00] e-20270102-149 uploaded -> jobId=job_20270102_022
+[2027-01-02T19:25:32+08:00] e-20270102-149 job_20270102_022 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:25:38+08:00] e-20270102-149 job_20270102_022 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:25:43+08:00] e-20270102-149 job_20270102_022 status=analyzing progress=74 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:25:55+08:00] e-20270102-149 job_20270102_022 status=analyzing progress=90 stage=AI 情感与立场分析（流式生成中） chars=2885 tokens=962
+[2027-01-02T19:26:01+08:00] e-20270102-149 job_20270102_022 status=done progress=100 stage=生成评论洞察 chars=3910 tokens=1303
+[2027-01-02T19:26:02+08:00] UPLOAD e-20270102-150 file=zhihu_e-20270102-150.csv rows=30 effectiveExpected=30
+[2027-01-02T19:26:05+08:00] e-20270102-150 uploaded -> jobId=job_20270102_023
+[2027-01-02T19:26:06+08:00] e-20270102-150 job_20270102_023 status=analyzing progress=57 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:26:12+08:00] e-20270102-150 job_20270102_023 status=analyzing progress=69 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:26:18+08:00] e-20270102-150 job_20270102_023 status=analyzing progress=74 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:26:30+08:00] e-20270102-150 job_20270102_023 status=analyzing progress=77 stage=AI 情感与立场分析（流式生成中） chars=394 tokens=131
+[2027-01-02T19:26:36+08:00] e-20270102-150 job_20270102_023 status=done progress=100 stage=生成评论洞察 chars=2580 tokens=860
+[2027-01-02T19:26:37+08:00] UPLOAD e-20270102-235 file=zhihu_e-20270102-235.csv rows=30 effectiveExpected=30
+[2027-01-02T19:26:39+08:00] e-20270102-235 uploaded -> jobId=job_20270102_024
+[2027-01-02T19:26:40+08:00] e-20270102-235 job_20270102_024 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:26:45+08:00] e-20270102-235 job_20270102_024 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:26:51+08:00] e-20270102-235 job_20270102_024 status=analyzing progress=74 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:27:03+08:00] e-20270102-235 job_20270102_024 status=analyzing progress=75 stage=AI 情感与立场分析（流式生成中） chars=87 tokens=29
+[2027-01-02T19:27:08+08:00] e-20270102-235 job_20270102_024 status=done progress=100 stage=生成评论洞察 chars=2488 tokens=829
+[2027-01-02T19:27:10+08:00] UPLOAD e-20270102-326 file=zhihu_e-20270102-326.csv rows=30 effectiveExpected=30
+[2027-01-02T19:27:11+08:00] e-20270102-326 uploaded -> jobId=job_20270102_025
+[2027-01-02T19:27:12+08:00] e-20270102-326 job_20270102_025 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:27:18+08:00] e-20270102-326 job_20270102_025 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:27:24+08:00] e-20270102-326 job_20270102_025 status=analyzing progress=74 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:27:29+08:00] e-20270102-326 job_20270102_025 status=analyzing progress=88 stage=AI 情感与立场分析（流式生成中） chars=2298 tokens=766
+[2027-01-02T19:27:35+08:00] e-20270102-326 job_20270102_025 status=done progress=100 stage=生成评论洞察 chars=2608 tokens=869
+[2027-01-02T19:27:37+08:00] UPLOAD e-20270102-327 file=zhihu_e-20270102-327.csv rows=30 effectiveExpected=30
+[2027-01-02T19:27:38+08:00] e-20270102-327 uploaded -> jobId=job_20270102_026
+[2027-01-02T19:27:39+08:00] e-20270102-327 job_20270102_026 status=analyzing progress=57 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:27:45+08:00] e-20270102-327 job_20270102_026 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:27:51+08:00] e-20270102-327 job_20270102_026 status=analyzing progress=78 stage=AI 情感与立场分析（流式生成中） chars=588 tokens=196
+[2027-01-02T19:27:56+08:00] e-20270102-327 job_20270102_026 status=done progress=100 stage=生成评论洞察 chars=2643 tokens=881
+[2027-01-02T19:27:57+08:00] UPLOAD e-20270102-372 file=zhihu_e-20270102-372.csv rows=30 effectiveExpected=30
+[2027-01-02T19:27:59+08:00] e-20270102-372 uploaded -> jobId=job_20270102_027
+[2027-01-02T19:28:00+08:00] e-20270102-372 job_20270102_027 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:28:05+08:00] e-20270102-372 job_20270102_027 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:28:11+08:00] e-20270102-372 job_20270102_027 status=analyzing progress=74 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:28:28+08:00] e-20270102-372 job_20270102_027 status=analyzing progress=78 stage=AI 情感与立场分析（流式生成中） chars=669 tokens=223
+[2027-01-02T19:28:34+08:00] e-20270102-372 job_20270102_027 status=done progress=100 stage=生成评论洞察 chars=3109 tokens=1036
+[2027-01-02T19:28:35+08:00] UPLOAD e-20270102-411 file=zhihu_e-20270102-411.csv rows=30 effectiveExpected=30
+[2027-01-02T19:28:37+08:00] e-20270102-411 uploaded -> jobId=job_20270102_028
+[2027-01-02T19:28:37+08:00] e-20270102-411 job_20270102_028 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:28:43+08:00] e-20270102-411 job_20270102_028 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:28:49+08:00] e-20270102-411 job_20270102_028 status=analyzing progress=74 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:29:02+08:00] e-20270102-411 job_20270102_028 status=analyzing progress=84 stage=AI 情感与立场分析（流式生成中） chars=1676 tokens=559
+[2027-01-02T19:29:08+08:00] e-20270102-411 job_20270102_028 status=done progress=100 stage=生成评论洞察 chars=3906 tokens=1302
+[2027-01-02T19:29:10+08:00] UPLOAD e-20270102-514 file=zhihu_e-20270102-514.csv rows=29 effectiveExpected=29
+[2027-01-02T19:29:11+08:00] e-20270102-514 uploaded -> jobId=job_20270102_029
+[2027-01-02T19:29:12+08:00] e-20270102-514 job_20270102_029 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:29:18+08:00] e-20270102-514 job_20270102_029 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:29:24+08:00] e-20270102-514 job_20270102_029 status=analyzing progress=74 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:29:36+08:00] e-20270102-514 job_20270102_029 status=analyzing progress=77 stage=AI 情感与立场分析（流式生成中） chars=492 tokens=164
+[2027-01-02T19:29:42+08:00] e-20270102-514 job_20270102_029 status=done progress=100 stage=生成评论洞察 chars=2881 tokens=960
+[2027-01-02T19:29:44+08:00] UPLOAD e-20270101-694 file=bilibili_e-20270101-694.csv rows=100 effectiveExpected=100
+[2027-01-02T19:29:45+08:00] e-20270101-694 uploaded -> jobId=job_20270102_030
+[2027-01-02T19:29:46+08:00] e-20270101-694 job_20270102_030 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:29:52+08:00] e-20270101-694 job_20270102_030 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:29:57+08:00] e-20270101-694 job_20270102_030 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:30:03+08:00] e-20270101-694 job_20270102_030 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:30:10+08:00] e-20270101-694 job_20270102_030 status=analyzing progress=71 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:30:15+08:00] e-20270101-694 job_20270102_030 status=analyzing progress=75 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:30:21+08:00] e-20270101-694 job_20270102_030 status=analyzing progress=77 stage=AI 情感与立场分析（流式生成中） chars=785 tokens=262
+[2027-01-02T19:30:27+08:00] e-20270101-694 job_20270102_030 status=analyzing progress=86 stage=AI 情感与立场分析（流式生成中） chars=5423 tokens=1808
+[2027-01-02T19:30:33+08:00] e-20270101-694 job_20270102_030 status=done progress=100 stage=生成评论洞察 chars=8442 tokens=2814
+[2027-01-02T19:30:35+08:00] UPLOAD e-20270101-695 file=bilibili_e-20270101-695.csv rows=100 effectiveExpected=100
+[2027-01-02T19:30:37+08:00] e-20270101-695 uploaded -> jobId=job_20270102_031
+[2027-01-02T19:30:38+08:00] e-20270101-695 job_20270102_031 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:30:44+08:00] e-20270101-695 job_20270102_031 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:30:49+08:00] e-20270101-695 job_20270102_031 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:30:55+08:00] e-20270101-695 job_20270102_031 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:31:01+08:00] e-20270101-695 job_20270102_031 status=analyzing progress=71 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:31:07+08:00] e-20270101-695 job_20270102_031 status=analyzing progress=74 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:31:13+08:00] e-20270101-695 job_20270102_031 status=analyzing progress=81 stage=AI 情感与立场分析（流式生成中） chars=2969 tokens=990
+[2027-01-02T19:31:18+08:00] e-20270101-695 job_20270102_031 status=analyzing progress=89 stage=AI 情感与立场分析（流式生成中） chars=7066 tokens=2355
+[2027-01-02T19:31:24+08:00] e-20270101-695 job_20270102_031 status=done progress=100 stage=生成评论洞察 chars=8416 tokens=2805
+[2027-01-02T19:31:25+08:00] UPLOAD e-20270102-058 file=bilibili_e-20270102-058.csv rows=100 effectiveExpected=100
+[2027-01-02T19:31:26+08:00] e-20270102-058 uploaded -> jobId=job_20270102_032
+[2027-01-02T19:31:27+08:00] e-20270102-058 job_20270102_032 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:31:33+08:00] e-20270102-058 job_20270102_032 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:31:39+08:00] e-20270102-058 job_20270102_032 status=analyzing progress=63 stage=AI 情感与立场分析（流式生成中） chars=115 tokens=38
+[2027-01-02T19:31:45+08:00] e-20270102-058 job_20270102_032 status=analyzing progress=73 stage=AI 情感与立场分析（流式生成中） chars=3418 tokens=1139
+[2027-01-02T19:31:51+08:00] e-20270102-058 job_20270102_032 status=done progress=100 stage=生成评论洞察 chars=7126 tokens=2375
+[2027-01-02T19:31:52+08:00] UPLOAD e-20270102-268 file=bilibili_e-20270102-268.csv rows=100 effectiveExpected=100
+[2027-01-02T19:31:53+08:00] e-20270102-268 uploaded -> jobId=job_20270102_033
+[2027-01-02T19:31:54+08:00] e-20270102-268 job_20270102_033 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:32:00+08:00] e-20270102-268 job_20270102_033 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:32:06+08:00] e-20270102-268 job_20270102_033 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:32:12+08:00] e-20270102-268 job_20270102_033 status=analyzing progress=67 stage=AI 情感与立场分析（流式生成中） chars=181 tokens=60
+[2027-01-02T19:32:18+08:00] e-20270102-268 job_20270102_033 status=analyzing progress=78 stage=AI 情感与立场分析（流式生成中） chars=3829 tokens=1276
+[2027-01-02T19:32:23+08:00] e-20270102-268 job_20270102_033 status=done progress=100 stage=生成评论洞察 chars=7207 tokens=2402
+[2027-01-02T19:32:24+08:00] UPLOAD e-20270102-269 file=bilibili_e-20270102-269.csv rows=100 effectiveExpected=100
+[2027-01-02T19:32:25+08:00] e-20270102-269 uploaded -> jobId=job_20270102_034
+[2027-01-02T19:32:26+08:00] e-20270102-269 job_20270102_034 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:32:32+08:00] e-20270102-269 job_20270102_034 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:32:38+08:00] e-20270102-269 job_20270102_034 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:32:44+08:00] e-20270102-269 job_20270102_034 status=analyzing progress=67 stage=AI 情感与立场分析（流式生成中） chars=161 tokens=54
+[2027-01-02T19:32:50+08:00] e-20270102-269 job_20270102_034 status=analyzing progress=78 stage=AI 情感与立场分析（流式生成中） chars=3808 tokens=1269
+[2027-01-02T19:32:56+08:00] e-20270102-269 job_20270102_034 status=done progress=100 stage=生成评论洞察 chars=7288 tokens=2429
+[2027-01-02T19:32:57+08:00] UPLOAD e-20270102-330 file=bilibili_e-20270102-330.csv rows=100 effectiveExpected=100
+[2027-01-02T19:32:58+08:00] e-20270102-330 uploaded -> jobId=job_20270102_035
+[2027-01-02T19:32:59+08:00] e-20270102-330 job_20270102_035 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:33:05+08:00] e-20270102-330 job_20270102_035 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:33:11+08:00] e-20270102-330 job_20270102_035 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:33:17+08:00] e-20270102-330 job_20270102_035 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:33:22+08:00] e-20270102-330 job_20270102_035 status=analyzing progress=70 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:33:28+08:00] e-20270102-330 job_20270102_035 status=analyzing progress=77 stage=AI 情感与立场分析（流式生成中） chars=1579 tokens=526
+[2027-01-02T19:33:34+08:00] e-20270102-330 job_20270102_035 status=analyzing progress=87 stage=AI 情感与立场分析（流式生成中） chars=5974 tokens=1991
+[2027-01-02T19:33:40+08:00] e-20270102-330 job_20270102_035 status=done progress=100 stage=生成评论洞察 chars=8530 tokens=2843
+[2027-01-02T19:33:41+08:00] UPLOAD e-20270102-449 file=bilibili_e-20270102-449.csv rows=100 effectiveExpected=100
+[2027-01-02T19:33:42+08:00] e-20270102-449 uploaded -> jobId=job_20270102_036
+[2027-01-02T19:33:43+08:00] e-20270102-449 job_20270102_036 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:33:49+08:00] e-20270102-449 job_20270102_036 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:33:55+08:00] e-20270102-449 job_20270102_036 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:34:01+08:00] e-20270102-449 job_20270102_036 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:34:06+08:00] e-20270102-449 job_20270102_036 status=analyzing progress=72 stage=AI 情感与立场分析（流式生成中） chars=974 tokens=325
+[2027-01-02T19:34:12+08:00] e-20270102-449 job_20270102_036 status=analyzing progress=85 stage=AI 情感与立场分析（流式生成中） chars=5907 tokens=1969
+[2027-01-02T19:34:18+08:00] e-20270102-449 job_20270102_036 status=done progress=100 stage=生成评论洞察 chars=7051 tokens=2350
+[2027-01-02T19:34:19+08:00] UPLOAD e-20270102-450 file=bilibili_e-20270102-450.csv rows=100 effectiveExpected=100
+[2027-01-02T19:34:20+08:00] e-20270102-450 uploaded -> jobId=job_20270102_037
+[2027-01-02T19:34:21+08:00] e-20270102-450 job_20270102_037 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:34:27+08:00] e-20270102-450 job_20270102_037 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:34:32+08:00] e-20270102-450 job_20270102_037 status=analyzing progress=63 stage=AI 情感与立场分析（流式生成中） chars=367 tokens=122
+[2027-01-02T19:34:38+08:00] e-20270102-450 job_20270102_037 status=analyzing progress=75 stage=AI 情感与立场分析（流式生成中） chars=4345 tokens=1448
+[2027-01-02T19:34:44+08:00] e-20270102-450 job_20270102_037 status=done progress=100 stage=生成评论洞察 chars=7211 tokens=2404
+[2027-01-02T19:34:46+08:00] UPLOAD e-20270102-484 file=bilibili_e-20270102-484.csv rows=100 effectiveExpected=100
+[2027-01-02T19:34:47+08:00] e-20270102-484 uploaded -> jobId=job_20270102_038
+[2027-01-02T19:34:47+08:00] e-20270102-484 job_20270102_038 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:34:53+08:00] e-20270102-484 job_20270102_038 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:34:59+08:00] e-20270102-484 job_20270102_038 status=analyzing progress=63 stage=AI 情感与立场分析（流式生成中） chars=41 tokens=14
+[2027-01-02T19:35:05+08:00] e-20270102-484 job_20270102_038 status=analyzing progress=73 stage=AI 情感与立场分析（流式生成中） chars=3269 tokens=1090
+[2027-01-02T19:35:10+08:00] e-20270102-484 job_20270102_038 status=done progress=100 stage=生成评论洞察 chars=7062 tokens=2354
+[2027-01-02T19:35:12+08:00] UPLOAD e-20270102-519 file=bilibili_e-20270102-519.csv rows=100 effectiveExpected=100
+[2027-01-02T19:35:13+08:00] e-20270102-519 uploaded -> jobId=job_20270102_039
+[2027-01-02T19:35:13+08:00] e-20270102-519 job_20270102_039 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:35:19+08:00] e-20270102-519 job_20270102_039 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:35:25+08:00] e-20270102-519 job_20270102_039 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:35:31+08:00] e-20270102-519 job_20270102_039 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:35:37+08:00] e-20270102-519 job_20270102_039 status=analyzing progress=70 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:35:43+08:00] e-20270102-519 job_20270102_039 status=analyzing progress=78 stage=AI 情感与立场分析（流式生成中） chars=2181 tokens=727
+[2027-01-02T19:35:49+08:00] e-20270102-519 job_20270102_039 status=analyzing progress=88 stage=AI 情感与立场分析（流式生成中） chars=6538 tokens=2179
+[2027-01-02T19:35:54+08:00] e-20270102-519 job_20270102_039 status=done progress=100 stage=生成评论洞察 chars=8367 tokens=2789
+[2027-01-02T19:35:55+08:00] UPLOAD e-20270101-775 file=douyin_e-20270101-775.csv rows=100 effectiveExpected=78
+[2027-01-02T19:35:56+08:00] e-20270101-775 uploaded -> jobId=job_20270102_040
+[2027-01-02T19:35:57+08:00] e-20270101-775 job_20270102_040 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:36:03+08:00] e-20270101-775 job_20270102_040 status=analyzing progress=61 stage=AI 情感与立场分析（流式生成中） chars=406 tokens=135
+[2027-01-02T19:36:09+08:00] e-20270101-775 job_20270102_040 status=analyzing progress=78 stage=AI 情感与立场分析（流式生成中） chars=5361 tokens=1787
+[2027-01-02T19:36:15+08:00] e-20270101-775 job_20270102_040 status=done progress=100 stage=生成评论洞察 chars=5678 tokens=1893
+[2027-01-02T19:36:16+08:00] UPLOAD e-20270102-203 file=douyin_e-20270102-203.csv rows=29 effectiveExpected=29
+[2027-01-02T19:36:17+08:00] e-20270102-203 uploaded -> jobId=job_20270102_041
+[2027-01-02T19:36:17+08:00] e-20270102-203 job_20270102_041 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:36:23+08:00] e-20270102-203 job_20270102_041 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:36:29+08:00] e-20270102-203 job_20270102_041 status=analyzing progress=74 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:36:34+08:00] e-20270102-203 job_20270102_041 status=analyzing progress=75 stage=AI 情感与立场分析（流式生成中） chars=181 tokens=60
+[2027-01-02T19:36:41+08:00] e-20270102-203 job_20270102_041 status=done progress=100 stage=生成评论洞察 chars=2821 tokens=940
+[2027-01-02T19:36:42+08:00] UPLOAD e-20270102-210 file=douyin_e-20270102-210.csv rows=79 effectiveExpected=67
+[2027-01-02T19:36:43+08:00] e-20270102-210 uploaded -> jobId=job_20270102_042
+[2027-01-02T19:36:44+08:00] e-20270102-210 job_20270102_042 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:36:50+08:00] e-20270102-210 job_20270102_042 status=analyzing progress=60 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:36:56+08:00] e-20270102-210 job_20270102_042 status=analyzing progress=66 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:37:02+08:00] e-20270102-210 job_20270102_042 status=analyzing progress=72 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:37:08+08:00] e-20270102-210 job_20270102_042 status=analyzing progress=78 stage=AI 情感与立场分析（流式生成中） chars=819 tokens=273
+[2027-01-02T19:37:13+08:00] e-20270102-210 job_20270102_042 status=analyzing progress=89 stage=AI 情感与立场分析（流式生成中） chars=4798 tokens=1599
+[2027-01-02T19:37:19+08:00] e-20270102-210 job_20270102_042 status=done progress=100 stage=生成评论洞察 chars=5719 tokens=1906
+[2027-01-02T19:37:20+08:00] UPLOAD e-20270102-376 file=douyin_e-20270102-376.csv rows=99 effectiveExpected=98
+[2027-01-02T19:37:21+08:00] e-20270102-376 uploaded -> jobId=job_20270102_043
+[2027-01-02T19:37:22+08:00] e-20270102-376 job_20270102_043 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:37:28+08:00] e-20270102-376 job_20270102_043 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:37:34+08:00] e-20270102-376 job_20270102_043 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:37:39+08:00] e-20270102-376 job_20270102_043 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:37:45+08:00] e-20270102-376 job_20270102_043 status=analyzing progress=75 stage=AI 情感与立场分析（流式生成中） chars=2014 tokens=671
+[2027-01-02T19:37:51+08:00] e-20270102-376 job_20270102_043 status=analyzing progress=87 stage=AI 情感与立场分析（流式生成中） chars=6421 tokens=2140
+[2027-01-02T19:37:57+08:00] e-20270102-376 job_20270102_043 status=done progress=100 stage=生成评论洞察 chars=8255 tokens=2752
+[2027-01-02T19:37:58+08:00] UPLOAD e-20270102-390 file=douyin_e-20270102-390.csv rows=69 effectiveExpected=68
+[2027-01-02T19:37:59+08:00] e-20270102-390 uploaded -> jobId=job_20270102_044
+[2027-01-02T19:37:59+08:00] e-20270102-390 job_20270102_044 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:38:05+08:00] e-20270102-390 job_20270102_044 status=analyzing progress=60 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:38:11+08:00] e-20270102-390 job_20270102_044 status=analyzing progress=66 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:38:17+08:00] e-20270102-390 job_20270102_044 status=analyzing progress=74 stage=AI 情感与立场分析（流式生成中） chars=804 tokens=268
+[2027-01-02T19:38:23+08:00] e-20270102-390 job_20270102_044 status=analyzing progress=88 stage=AI 情感与立场分析（流式生成中） chars=4795 tokens=1598
+[2027-01-02T19:38:28+08:00] e-20270102-390 job_20270102_044 status=done progress=100 stage=生成评论洞察 chars=5942 tokens=1981
+[2027-01-02T19:38:30+08:00] UPLOAD e-20270102-451 file=douyin_e-20270102-451.csv rows=100 effectiveExpected=97
+[2027-01-02T19:38:31+08:00] e-20270102-451 uploaded -> jobId=job_20270102_045
+[2027-01-02T19:38:31+08:00] e-20270102-451 job_20270102_045 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:38:37+08:00] e-20270102-451 job_20270102_045 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:38:44+08:00] e-20270102-451 job_20270102_045 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:38:49+08:00] e-20270102-451 job_20270102_045 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:38:55+08:00] e-20270102-451 job_20270102_045 status=analyzing progress=72 stage=AI 情感与立场分析（流式生成中） chars=359 tokens=120
+[2027-01-02T19:39:01+08:00] e-20270102-451 job_20270102_045 status=analyzing progress=85 stage=AI 情感与立场分析（流式生成中） chars=5328 tokens=1776
+[2027-01-02T19:39:07+08:00] e-20270102-451 job_20270102_045 status=done progress=100 stage=生成评论洞察 chars=7047 tokens=2349
+[2027-01-02T19:39:08+08:00] UPLOAD e-20270102-485 file=douyin_e-20270102-485.csv rows=90 effectiveExpected=79
+[2027-01-02T19:39:09+08:00] e-20270102-485 uploaded -> jobId=job_20270102_046
+[2027-01-02T19:39:10+08:00] e-20270102-485 job_20270102_046 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:39:15+08:00] e-20270102-485 job_20270102_046 status=analyzing progress=60 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:39:21+08:00] e-20270102-485 job_20270102_046 status=analyzing progress=65 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:39:27+08:00] e-20270102-485 job_20270102_046 status=analyzing progress=76 stage=AI 情感与立场分析（流式生成中） chars=2651 tokens=884
+[2027-01-02T19:39:33+08:00] e-20270102-485 job_20270102_046 status=done progress=100 stage=生成评论洞察 chars=6658 tokens=2219
+[2027-01-02T19:39:34+08:00] UPLOAD e-20270102-509 file=douyin_e-20270102-509.csv rows=77 effectiveExpected=56
+[2027-01-02T19:39:35+08:00] e-20270102-509 uploaded -> jobId=job_20270102_047
+[2027-01-02T19:39:36+08:00] e-20270102-509 job_20270102_047 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:39:41+08:00] e-20270102-509 job_20270102_047 status=analyzing progress=63 stage=AI 情感与立场分析（流式生成中） chars=330 tokens=110
+[2027-01-02T19:39:47+08:00] e-20270102-509 job_20270102_047 status=done progress=100 stage=生成评论洞察 chars=4090 tokens=1363
+[2027-01-02T19:39:48+08:00] UPLOAD e-20270102-521 file=douyin_e-20270102-521.csv rows=47 effectiveExpected=21
+[2027-01-02T19:39:49+08:00] e-20270102-521 uploaded -> jobId=job_20270102_048
+[2027-01-02T19:39:49+08:00] e-20270102-521 job_20270102_048 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:39:56+08:00] e-20270102-521 job_20270102_048 status=analyzing progress=78 stage=AI 情感与立场分析（流式生成中） chars=496 tokens=165
+[2027-01-02T19:40:01+08:00] e-20270102-521 job_20270102_048 status=done progress=100 stage=生成评论洞察 chars=1824 tokens=608
+[2027-01-02T19:40:02+08:00] UPLOAD e-20270102-522 file=douyin_e-20270102-522.csv rows=100 effectiveExpected=98
+[2027-01-02T19:40:04+08:00] e-20270102-522 uploaded -> jobId=job_20270102_049
+[2027-01-02T19:40:05+08:00] e-20270102-522 job_20270102_049 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:40:11+08:00] e-20270102-522 job_20270102_049 status=analyzing progress=59 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:40:17+08:00] e-20270102-522 job_20270102_049 status=analyzing progress=63 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:40:22+08:00] e-20270102-522 job_20270102_049 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:40:28+08:00] e-20270102-522 job_20270102_049 status=analyzing progress=73 stage=AI 情感与立场分析（流式生成中） chars=1276 tokens=425
+[2027-01-02T19:40:34+08:00] e-20270102-522 job_20270102_049 status=analyzing progress=85 stage=AI 情感与立场分析（流式生成中） chars=5665 tokens=1888
+[2027-01-02T19:40:39+08:00] e-20270102-522 job_20270102_049 status=done progress=100 stage=生成评论洞察 chars=8450 tokens=2817
+[2027-01-02T19:40:40+08:00] UPLOAD e-20270102-453 file=cctv_e-20270102-453.csv rows=3 effectiveExpected=3
+[2027-01-02T19:40:41+08:00] e-20270102-453 uploaded -> jobId=job_20270102_050
+[2027-01-02T19:40:42+08:00] e-20270102-453 job_20270102_050 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:40:48+08:00] e-20270102-453 job_20270102_050 status=analyzing progress=70 stage=AI 情感与立场分析（流式生成中） chars=164 tokens=55
+[2027-01-02T19:40:54+08:00] e-20270102-453 job_20270102_050 status=done progress=100 stage=生成评论洞察 chars=539 tokens=180
+[2027-01-02T19:40:54+08:00] UPLOAD e-20270102-486 file=cctv_e-20270102-486.csv rows=33 effectiveExpected=32
+[2027-01-02T19:40:55+08:00] e-20270102-486 uploaded -> jobId=job_20270102_051
+[2027-01-02T19:40:56+08:00] e-20270102-486 job_20270102_051 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:41:02+08:00] e-20270102-486 job_20270102_051 status=analyzing progress=67 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:41:08+08:00] e-20270102-486 job_20270102_051 status=done progress=100 stage=生成评论洞察 chars=2519 tokens=840
+[2027-01-02T19:41:09+08:00] UPLOAD e-20270102-487 file=cctv_e-20270102-487.csv rows=51 effectiveExpected=44
+[2027-01-02T19:41:10+08:00] e-20270102-487 uploaded -> jobId=job_20270102_052
+[2027-01-02T19:41:10+08:00] e-20270102-487 job_20270102_052 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:41:16+08:00] e-20270102-487 job_20270102_052 status=analyzing progress=67 stage=AI 情感与立场分析（流式生成中） chars=644 tokens=215
+[2027-01-02T19:41:22+08:00] e-20270102-487 job_20270102_052 status=done progress=100 stage=生成评论洞察 chars=3179 tokens=1060
+[2027-01-02T19:41:23+08:00] UPLOAD e-20270102-531 file=cctv_e-20270102-531.csv rows=18 effectiveExpected=17
+[2027-01-02T19:41:24+08:00] e-20270102-531 uploaded -> jobId=job_20270102_053
+[2027-01-02T19:41:25+08:00] e-20270102-531 job_20270102_053 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:41:30+08:00] e-20270102-531 job_20270102_053 status=analyzing progress=75 stage=AI 情感与立场分析（流式生成中） chars=232 tokens=77
+[2027-01-02T19:41:36+08:00] e-20270102-531 job_20270102_053 status=done progress=100 stage=生成评论洞察 chars=1501 tokens=500
+[2027-01-02T19:41:37+08:00] UPLOAD e-20270102-533 file=cctv_e-20270102-533.csv rows=2 effectiveExpected=2
+[2027-01-02T19:41:38+08:00] e-20270102-533 uploaded -> jobId=job_20270102_054
+[2027-01-02T19:41:39+08:00] e-20270102-533 job_20270102_054 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:41:45+08:00] e-20270102-533 job_20270102_054 status=done progress=100 stage=生成评论洞察 chars=496 tokens=165
+[2027-01-02T19:41:46+08:00] UPLOAD e-20270102-534 file=cctv_e-20270102-534.csv rows=21 effectiveExpected=18
+[2027-01-02T19:41:46+08:00] e-20270102-534 uploaded -> jobId=job_20270102_055
+[2027-01-02T19:41:47+08:00] e-20270102-534 job_20270102_055 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:41:53+08:00] e-20270102-534 job_20270102_055 status=analyzing progress=85 stage=AI 情感与立场分析（流式生成中） chars=1244 tokens=415
+[2027-01-02T19:41:59+08:00] e-20270102-534 job_20270102_055 status=done progress=100 stage=生成评论洞察 chars=1608 tokens=536
+[2027-01-02T19:42:00+08:00] === run end ===
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-391 final=done status=done sample=1 insight=rules
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-488 final=done status=done sample=2 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-348 final=done status=done sample=92 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-427 final=done status=done sample=38 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-429 final=done status=done sample=41 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-455 final=done status=done sample=24 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-456 final=done status=done sample=76 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-489 final=done status=done sample=34 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-490 final=done status=done sample=30 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-491 final=done status=done sample=97 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-358 final=done status=done sample=99 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-398 final=done status=done sample=82 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-409 final=done status=done sample=83 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-436 final=done status=done sample=76 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-464 final=done status=done sample=35 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-465 final=done status=done sample=80 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-467 final=done status=done sample=81 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-468 final=done status=done sample=98 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-502 final=done status=done sample=74 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-503 final=done status=done sample=81 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-092 final=done status=done sample=30 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-147 final=done status=done sample=30 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-149 final=done status=done sample=30 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-150 final=done status=done sample=30 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-235 final=done status=done sample=30 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-326 final=done status=done sample=30 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-327 final=done status=done sample=30 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-372 final=done status=done sample=30 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-411 final=done status=done sample=30 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-514 final=done status=done sample=29 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270101-694 final=done status=done sample=100 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270101-695 final=done status=done sample=100 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-058 final=done status=done sample=100 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-268 final=done status=done sample=100 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-269 final=done status=done sample=100 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-330 final=done status=done sample=100 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-449 final=done status=done sample=100 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-450 final=done status=done sample=100 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-484 final=done status=done sample=99 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-519 final=done status=done sample=100 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270101-775 final=done status=done sample=77 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-203 final=done status=done sample=29 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-210 final=done status=done sample=66 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-376 final=done status=done sample=98 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-390 final=done status=done sample=68 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-451 final=done status=done sample=97 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-485 final=done status=done sample=76 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-509 final=done status=done sample=53 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-521 final=done status=done sample=19 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-522 final=done status=done sample=98 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-453 final=done status=done sample=2 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-486 final=done status=done sample=31 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-487 final=done status=done sample=40 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-531 final=done status=done sample=16 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-533 final=done status=done sample=2 insight=model
+[2027-01-02T19:42:00+08:00] RESULT e-20270102-534 final=done status=done sample=17 insight=model
+[2027-01-02T19:43:11+08:00] === run start selected=1 ===
+[2027-01-02T19:43:11+08:00] UPLOAD e-20270102-391 file=baidu_e-20270102-391.csv rows=1 effectiveExpected=1
+[2027-01-02T19:43:12+08:00] e-20270102-391 uploaded -> jobId=job_20270102_001
+[2027-01-02T19:43:13+08:00] e-20270102-391 job_20270102_001 status=analyzing progress=55 stage=AI 情感与立场分析（思考中…） chars=0 tokens=0
+[2027-01-02T19:43:19+08:00] e-20270102-391 job_20270102_001 status=analyzing progress=73 stage=AI 情感与立场分析（流式生成中） chars=251 tokens=84
+[2027-01-02T19:43:25+08:00] e-20270102-391 job_20270102_001 status=done progress=100 stage=生成评论洞察 chars=466 tokens=155
+[2027-01-02T19:43:26+08:00] === run end ===
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-488 final=done status=done sample=2 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-348 final=done status=done sample=92 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-427 final=done status=done sample=38 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-429 final=done status=done sample=41 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-455 final=done status=done sample=24 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-456 final=done status=done sample=76 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-489 final=done status=done sample=34 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-490 final=done status=done sample=30 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-491 final=done status=done sample=97 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-358 final=done status=done sample=99 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-398 final=done status=done sample=82 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-409 final=done status=done sample=83 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-436 final=done status=done sample=76 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-464 final=done status=done sample=35 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-465 final=done status=done sample=80 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-467 final=done status=done sample=81 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-468 final=done status=done sample=98 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-502 final=done status=done sample=74 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-503 final=done status=done sample=81 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-092 final=done status=done sample=30 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-147 final=done status=done sample=30 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-149 final=done status=done sample=30 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-150 final=done status=done sample=30 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-235 final=done status=done sample=30 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-326 final=done status=done sample=30 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-327 final=done status=done sample=30 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-372 final=done status=done sample=30 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-411 final=done status=done sample=30 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-514 final=done status=done sample=29 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270101-694 final=done status=done sample=100 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270101-695 final=done status=done sample=100 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-058 final=done status=done sample=100 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-268 final=done status=done sample=100 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-269 final=done status=done sample=100 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-330 final=done status=done sample=100 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-449 final=done status=done sample=100 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-450 final=done status=done sample=100 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-484 final=done status=done sample=99 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-519 final=done status=done sample=100 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270101-775 final=done status=done sample=77 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-203 final=done status=done sample=29 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-210 final=done status=done sample=66 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-376 final=done status=done sample=98 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-390 final=done status=done sample=68 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-451 final=done status=done sample=97 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-485 final=done status=done sample=76 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-509 final=done status=done sample=53 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-521 final=done status=done sample=19 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-522 final=done status=done sample=98 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-453 final=done status=done sample=2 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-486 final=done status=done sample=31 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-487 final=done status=done sample=40 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-531 final=done status=done sample=16 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-533 final=done status=done sample=2 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-534 final=done status=done sample=17 insight=model
+[2027-01-02T19:43:26+08:00] RESULT e-20270102-391 final=done status=done sample=1 insight=model

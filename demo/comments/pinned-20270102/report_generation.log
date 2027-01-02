@@ -1,0 +1,20 @@
+[2027-01-02T19:43:57+08:00] POST /api/reports/generate -> HTTP 202 {'jobId': 'rjob_20270102_001', 'ok': True}
+[2027-01-02T19:43:57+08:00] rjob_20270102_001 status=analyzing progress=8 stage=AI 正在生成简报 chars=0 thinkingTokens=0
+[2027-01-02T19:44:04+08:00] rjob_20270102_001 status=analyzing progress=14 stage=AI 正在生成简报 chars=0 thinkingTokens=297
+[2027-01-02T19:44:11+08:00] rjob_20270102_001 status=analyzing progress=43 stage=AI 正在生成简报 chars=0 thinkingTokens=1664
+[2027-01-02T19:44:18+08:00] rjob_20270102_001 status=analyzing progress=72 stage=AI 正在生成简报 chars=0 thinkingTokens=3048
+[2027-01-02T19:44:25+08:00] rjob_20270102_001 status=analyzing progress=89 stage=AI 正在生成简报 chars=0 thinkingTokens=3847
+[2027-01-02T19:44:32+08:00] rjob_20270102_001 status=analyzing progress=95 stage=AI 正在生成简报 chars=0 thinkingTokens=4611
+[2027-01-02T19:44:39+08:00] rjob_20270102_001 status=analyzing progress=95 stage=AI 正在生成简报 chars=0 thinkingTokens=5447
+[2027-01-02T19:44:46+08:00] rjob_20270102_001 status=analyzing progress=95 stage=AI 正在生成简报 chars=0 thinkingTokens=6145
+[2027-01-02T19:44:52+08:00] rjob_20270102_001 status=analyzing progress=95 stage=AI 正在生成简报 chars=0 thinkingTokens=6933
+[2027-01-02T19:44:59+08:00] rjob_20270102_001 status=analyzing progress=95 stage=AI 正在生成简报 chars=0 thinkingTokens=8124
+[2027-01-02T19:45:06+08:00] rjob_20270102_001 status=analyzing progress=95 stage=AI 正在生成简报 chars=0 thinkingTokens=9334
+[2027-01-02T19:45:13+08:00] rjob_20270102_001 status=analyzing progress=95 stage=AI 正在生成简报 chars=0 thinkingTokens=10475
+[2027-01-02T19:45:20+08:00] rjob_20270102_001 status=analyzing progress=95 stage=AI 正在生成简报 chars=0 thinkingTokens=11628
+[2027-01-02T19:45:27+08:00] rjob_20270102_001 status=analyzing progress=95 stage=AI 正在生成简报 chars=0 thinkingTokens=12950
+[2027-01-02T19:45:34+08:00] rjob_20270102_001 status=analyzing progress=95 stage=AI 正在生成简报 chars=1203 thinkingTokens=13512
+[2027-01-02T19:45:41+08:00] rjob_20270102_001 status=analyzing progress=95 stage=AI 正在生成简报 chars=3168 thinkingTokens=13512
+[2027-01-02T19:45:48+08:00] rjob_20270102_001 status=done progress=100 stage=生成完成 chars=4074 thinkingTokens=13512
+[2027-01-02T19:45:49+08:00] REPORT DONE {"id": "r-20270102-13-13", "title": "今日舆情日报", "source": "model", "model": "deepseek-v4.1-flash", "generatedAt": "2027-01-02 19:43:56", "headline": "美以伊冲突主导热榜，事实核验与情绪引导并重", "summary": "近24小时热榜共232条，活跃议题812个，Top10去重事件59个，健康度92、总体平稳；最新快照标题情感估计为中性92%、正面4%、负面4%。热度高度集中于美以再次打击伊朗及伊朗反击，美国空袭、伊朗“毁灭性回击”、最高领袖生死传闻、以军确认打击、“炸弹之母”等话题跨百度、微博、知乎、抖音多平台居前；相关事实多仅有标题、缺少权威信源，评论呈嘲讽质疑与声援伊朗并存。国内议题中，手机国补退出后降价、未婚生育女子被停发集体分红、始祖鸟冲锋衣溢价、年轻人降薪入职“大厂幼年体”、安徽卫视全员AI跨年晚会等引发民生公平、消费与AI伦理讨论；央视新年贺词、外交综述、大冬会等内容保持正面。56个事件有评论、共3311条，样本口径不一，涉伊外溢风险需重点跟踪。", "sectionsCount": 6, "keySignalsCount": 5, "suggestionsCount": 5, "citedEventIdsCount": 22, "dataGapsCount": 6}
+[2027-01-02T19:45:49+08:00] archive count=13 topMatches=True

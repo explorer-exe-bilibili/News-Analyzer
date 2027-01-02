@@ -1,28 +1,28 @@
 # Pin 事件公开评论采集（2027-01-02 快照）
 
-> 关联：[Pin 快照说明](../../pin-20270102/README.md) · 本目录是 2027-01-02 线上冻结的 6 平台 Top10 的公开评论采集结果。**已采集、已质检，尚未上传到线上评论分析接口。**
+> 关联：[Pin 快照说明](../../pin-20270102/README.md) · 本目录是 2027-01-02 线上冻结的 6 平台 Top10 的公开评论采集结果。**已采集、已质检、已上传并完成评论模型分析，并生成新的 24h AI 舆情简报。**
 
 ## 结果总览
 
 - Pin：60 行 → **59 个唯一事件**（CCTV rank 9/10 共用 `e-20270102-453`，合并为一个事件）。
 - 覆盖：**56 个事件拿到公开评论 CSV（56 个 CSV）**；3 个事件暂无可读公开评论（未创建空 CSV）。
-- 评论行数：**3,469 行原始采集**；按后端全局去重键 `normalize(text)|platform` 估算，**去重后可导入 3,338 行**（有 131 行是不同用户/不同时间但文本归一化后相同的短评，上传时后端会丢弃重复）。
-- 质检：56 个 CSV 的表头、5 列、UTF-8、平台、点赞整数、非空字段与行数校验 **0 错误**；22 个文件含重复文本提示（见上句）。
+- 评论行数：**3,469 行原始采集**；2027-01-02 19:13–19:43 已全部上传到线上并通过 56 个异步评论分析任务，后端实际去重后入库/分析 **3,311 条**（后端 `matcher::normalize` 去重比本地估算更强，比估算 3,338 少 27 条）。56 个有评论的事件全部得到 **模型版** 评论洞察（`deepseek-v4.1-flash`）。
+- 质检：56 个 CSV 的表头、5 列、UTF-8、平台、点赞整数、非空字段与行数校验 **0 错误**；22 个文件含重复文本提示（本地估算）。上传后独立回读 API：`model=56 / rules=0 / 无洞察=3`，返回评论总数与洞察 sampleCount 均为 **3,311**。
 - QA 口径状态：**collected 46 / partial 10 / no_comments 3 = 59**。
 - 全部来自公开页面/公开接口/已授权只读浏览器会话；**未编造、未改写、未用模型生成、未绕过登录墙或验证码**；昵称与文本未含 UID/主页/手机号/邮箱；逐事件证据 URL、方法、限制见各组 `sources.json` / `README.md`。
 
 ### 分组统计
 
-| 组 | 唯一事件 | CSV | 原始行数 | 后端去重后有效行数 | 重复文本行 | 状态（QA口径） | 评论真实来源 |
-| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| 百度 | 10 | 10 | 454 | 439 | 15 | collected 6 / partial 4 | 微博 277 / 百度贴吧 176 / B站 1 |
-| 微博 | 10 | 10 | 798 | 793 | 5 | collected 10 | 微博 798 |
-| 知乎 | 10 | 10 | 299 | 299 | 0 | collected 10 | 知乎回答 299（非评论点赞） |
-| B站 | 10 | 10 | 1000 | 1000 | 0 | collected 10 | B站一级评论 1000 |
-| 抖音 | 10 | 10 | 790 | 691 | 99 | collected 9 / partial 1 | 抖音一级评论 790 |
-| 央视 | 9 | 6 | 128 | 116 | 12 | no_comments 3 / partial 5 / collected 1 | 微博 128 |
+| 组 | 唯一事件 | CSV | 原始行数 | 上传后入库/分析 | 状态（QA口径） | 评论真实来源 |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| 百度 | 10 | 10 | 454 | 435 | collected 6 / partial 4 | 微博 277 / 百度贴吧 176 / B站 1 |
+| 微博 | 10 | 10 | 798 | 789 | collected 10 | 微博 798 |
+| 知乎 | 10 | 10 | 299 | 299 | collected 10 | 知乎回答 299（非评论点赞） |
+| B站 | 10 | 10 | 1000 | 999 | collected 10 | B站一级评论 1000 |
+| 抖音 | 10 | 10 | 790 | 681 | collected 9 / partial 1 | 抖音一级评论 790 |
+| 央视 | 9 | 6 | 128 | 108 | no_comments 3 / partial 5 / collected 1 | 微博 128 |
 
-注：知乎采集的是问题下的**回答**（按既有演示口径，作为公开观点样本），likes 为回答赞同数，不是评论点赞；B站/微博/抖音为一级评论（不含楼中楼）；百度组与央视组因热榜/新闻页无独立开放评论区，评论真实来源常为微博/百度贴吧/B站，CSV 的 `platform` 列写的是**真实来源平台**。
+注：知乎采集的是问题下的**回答**（按既有演示口径，作为公开观点样本），likes 为回答赞同数，不是评论点赞；B站/微博/抖音为一级评论（不含楼中楼）；百度组与央视组因热榜/新闻页无独立开放评论区，评论真实来源常为微博/百度贴吧/B站，CSV 的 `platform` 列写的是**真实来源平台**。表内“上传后入库/分析”为 API 独立回读的实际 `commentInsight.sampleCount`，也是该事件详情页返回的评论条数；后端去重按更强的规范化进行，因此比本地简化估算少 27 条。
 
 ## 覆盖限制（需在最终演示时如实保留）
 
@@ -59,6 +59,7 @@
 - `baidu/ weibo/ zhihu/ bilibili/ douyin/ cctv/`：每组一个目录，含 `*_<eventId>.csv`、`README.md`、`sources.json`；CSV 文件名均带 eventId，可直接用于逐事件上传。`cctv-9` 与 `cctv-10` 共用 `cctv_e-20270102-453.csv`。
 - `coverage.csv` / `coverage/coverage.json`：59 个事件的覆盖、行数、有效行数、状态与备注。
 - `qa_report.json`：全量质检原始记录；`qa_all.py`：可重跑质检并重新生成 coverage/qa_report 的脚本。
+- 上线审计：`upload_runner.py`（curl.exe 顺序上传/轮询/断点续跑）、`upload_state.json`（56 个事件 jobId/状态/样本数/模型）、`upload_run.log`、`upload_verification.json`（59 个事件 API 回读）、`generate_report.py`、`report_generation_state.json`、`report_generation.log`、`report_r-20270102-13-13.json`（新简报全文）。
 - 子代理的 `evidence/`、`scripts/`、`_work/` 为本地审计留档，含原始页面字段，已在本目录 `.gitignore` 中排除，不纳入 Git。
 
 CSV 表头固定：`user,platform,time,text,likes`（UTF-8；部分文件无 BOM，导入器支持 BOM）。上传时 `eventId` 取 manifest / 文件名中的 ID；`platform` 列不要按热榜平台改写。
@@ -69,8 +70,16 @@ CSV 表头固定：`user,platform,time,text,likes`（UTF-8；部分文件无 BOM
 python demo/comments/pinned-20270102/qa_all.py
 ```
 
-## 尚未执行 / 下一步
+## 上线分析结果（2027-01-02 19:13–19:45）
 
-- 尚未把任何 CSV 上传到线上 `/api/analysis/comments`，也没有触发 4M 评论模型重新分析或生成新的评论洞察。上传会为每个事件创建异步模型任务并改变线上语料/洞察，建议在最终提交前经用户确认后按优先级分批执行。
-- 若上传全部 56 个 CSV，预计后端入库 **3,338 条唯一评论**（而非 3,469 行）；单事件不足 20 条的覆盖限制仍会存在。
-- Pin 已跨 18:00 热榜刷新保持不变（详见 pin README）；业务指标（active/scanned）仍会随实时数据变化。
+- **上传**：56 个 CSV 全部通过 `POST /api/analysis/comments` 进入生产，56 个事件异步分析完成，**0 failed**。上传用 `curl.exe` multipart（Python urllib 的客户端指纹被 Cloudflare Error 1010 拒绝，未进入后端）；脚本按事件顺序提交并轮询到 `done`，状态保存在 `upload_state.json`。
+- **模型切换**：旧默认模型 `subq-savant-1.4-free` 已被 OpenCode 下线（HTTP 410，试传 `e-391` 时自动降级为规则版）；按用户指示把线上 `data/config.json` 的 `AICommentModel` 改为 **`deepseek-v4.1-flash`** 并重启服务（19:13 CST）。切换后清理了 `e-391` 的失败试传语料/洞察并重新上传，最终全部为模型版。评论模型调用仍是全量一次送、labels 唯一全覆盖校验、失败重试，配置备份在 data 目录。
+- **模型结果**：56 个有评论事件全部 `commentInsight.source=model`、`model=deepseek-v4.1-flash`；3 个无评论事件无洞察。独立 API 回读 59 个事件：`model=56 / rules=0 / null=3`，`comments` 与 `sampleCount` 合计均为 **3,311**；分平台实际入库：百度 435 / 微博 789 / 知乎 299 / B站 999 / 抖音 681 / 央视 108。
+- **24h 简报**：`POST /api/reports/generate {"range":"24h"}` → `rjob_20270102_001` → 归档 **`r-20270102-13-13`**（`source=model`、`deepseek-v4.1-flash`、`generatedAt=2027-01-02 19:43:56`、headline「美以伊冲突主导热榜，事实核验与情绪引导并重」、6 节、5 条 keySignals、5 条 suggestions、22 个 citedEventIds、6 条 dataGaps）。摘要明确写入“56 个事件有评论、共 3311 条评论”。归档从 12 条增至 13 条，`/api/reports` 首条匹配。
+- **质量提示**：实际 `sampleCount` 在 18 个事件低于本地简化估算（例如抖音 790→681、央视 128→108），原因是后端用 `matcher::normalize` 做更强的文本+平台去重；这不影响事件已有模型版洞察，但演示时不要用原始 CSV 行数当作返回评论数。10 个 partial、3 个 no_comments、各平台采样口径差异和非全量限制仍如本文档上文所列，模型洞察仍需人工复核。
+- **备份**：上传前生产 data 目录整体备份在 `/home/orangepi/guanlan_extras/data_backup_before_pinned_comments_20270102_1855.tar.gz`（4.6 MB，SHA-256 `82450541e6f56890f04ab098a2e975dafa886ddd3c9fd91d721cc6c59c2c91e8`）；模型切换前配置备份为 `/www/wwwroot/guanlan.1class.top/data/config.json.bak_pre_deepseek_20270102_1913`。
+
+## 后续
+
+- 数据已可用于最终演示：pin 列表、59 个事件详情（56 个带模型版评论洞察）、最新 24h 模型简报均已就绪。
+- 若要在答辩前再次刷新演示数据，可重复 `upload_runner.py`/`generate_report.py`，但已上传的评论会被全局去重，重复上传不会新增语料。

@@ -1,3 +1,7 @@
 **/evidence/
 **/scripts/
 **/_work/
+
+_http_tmp/
+_*.sh
+_*.py
