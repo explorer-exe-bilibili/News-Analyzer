@@ -1,0 +1,7 @@
+audio/
+segments/
+shots/
+stills/
+temp/
+*.mp4
+__pycache__/
