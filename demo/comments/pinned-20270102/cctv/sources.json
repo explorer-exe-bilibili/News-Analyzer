@@ -1,0 +1,1209 @@
+{
+  "schemaVersion": 1,
+  "group": "cctv",
+  "eventPlatform": "央视（央视网新闻页）",
+  "commentPlatformColumn": "微博",
+  "directory": "demo/comments/pinned-20270102/cctv",
+  "snapshot": "demo/comments/pinned-20270102/manifest.json（pinSnapshotUpdatedAt 2027-01-02 17:00:12；cctv 组 10 行 / 9 个唯一 eventId）",
+  "generatedAt": "2027-01-02T10:15:54.361Z",
+  "collectionWindow": {
+    "start": "2027-01-02T17:46:16+08:00",
+    "end": "2027-01-02T18:14:05+08:00",
+    "timezone": "Asia/Shanghai"
+  },
+  "executor": "comments-cctv 子代理",
+  "scope": "仅处理 manifest 中 platform=cctv 的10行（9个唯一eventId）：531,532,533,534,535,486,487,452,453；cctv-9与cctv-10共用e-20270102-453，仅产出一个CSV，sources记录两个pinKeys。",
+  "sourcePlatforms": [
+    "微博"
+  ],
+  "sourceType": "微博一级评论（真实来源平台为微博；事件来源平台为央视，两者不同）",
+  "methodSummary": "① 逐一检查10条央视网原文（HTTP 200，均无公开评论容器/表单）；② 用 bsk Agent Window（Edge、匿名访客会话）打开 m.weibo.cn，在页面上下文调用公开站内搜索与评论接口（comments/show，仅page=1、2），按2027-01-01/02同事件或同主题公开帖采集一级评论；③ 同时用百度贴吧公开搜索API、知乎站内搜索、Bilibili公开搜索API与 web_search 查找同事件讨论；④ HTML转纯文本（微博表情img保留[表情代码]）、按(user,text)去重、过滤垃圾链接/无关投诉、扫描隐私；⑤ 不登录、不绕过验证码/评论精选/登录墙，评论仅写入本地CSV，未上传任何API。",
+  "access": {
+    "cctvPages": "10/10 返回 HTTP 200；5篇图文稿仅含 commentTitle/commentUrl/commentbreif/commentimg3 等评论配置变量，无 <form>/<textarea>/评论容器；4篇视频/文字稿不含任何comment标记或评论模块（evidence/cctv-pages-check.json）。",
+    "weibo": "直接 Node fetch m.weibo.cn API 返回“Sina Visitor System”访客页，改由 bsk Agent Window 正常访问产生的匿名访客会话在页面内请求公开JSON。未输入账号/密码/验证码，未导出或设置Cookie/token。",
+    "loginWall": "匿名评论流 page=1、2 可读；page=3 直接导航到评论API URL会302至 passport.weibo.com/sso/signin（登录页），已在1条帖上验证一次后停止，未继续尝试绕过；高流量帖因此最多取前2页。",
+    "commentCuration": "多条官方帖评论区显示“博主已开启评论精选”/“站方已开启评论精选”，评论接口返回 ok:0“暂无数据”；未绕过。搜索卡片的评论计数与公开可见条数不一致（例如新华社外交印记78条、新华社中乌7条/公开3条）。",
+    "tieba": "公开 multsearch 搜索API（无Cookie、间隔2.2秒）HTTP 200，返回帖子时间/标题；未发现与9个事件同一事件的2027-01-01/02新帖（486仅见地铁客流/跨年人流相关但非同一事件的帖子，未用）。",
+    "zhihu": "仅用于同事件检索：bsk 默认 Edge Profile 的 Agent Window 打开知乎搜索页并在页面上下文调用公开 search_v3 搜索接口（9个事件标题各查一次）。该 Profile 页面显示已有登录态，但仅查看公开搜索结果，未采集任何知乎回答/评论、未点赞关注评论、未导出cookie/token；因未发现2027-01-01/02同事件问题，未使用知乎内容。",
+    "bilibili": "仅调用公开搜索API检索视频（无登录、无Cookie）；部分关键词返回 HTTP 412（风控），成功的查询中也未发现与事件同题且在2027-01-01/02发布的视频，未采集任何视频评论。",
+    "webSearch": "仅用于定位央视网原文与核对新闻转载，未将搜索引擎摘要或生成式内容作为评论。",
+    "readOnly": true,
+    "uploadedToApi": false,
+    "modifiedOtherFiles": false,
+    "gitCommitOrPush": false
+  },
+  "limitationsGlobal": [
+    "央视网新闻页无可公开读取的评论；本组全部CSV的platform列均为“微博”，文件名沿用cctv_<eventId>.csv（组名），二者不可混淆。",
+    "每个微博帖仅匿名读取评论流第1、2页（约10–20条/帖）；不含楼中楼回复，不翻页到page=3及以后（会要求登录）；不是全量评论。",
+    "部分事件使用同主题相关公开帖而非央视原文：e-531（全部18条来自外交年终回顾相关帖）、e-534（全部21条来自北京警方元旦守护相关帖）、e-487（51条中49条来自同篇2027新年贺词/同系列近镜头相关帖，仅2条来自同题帖）。各事件limitations均已逐条说明。",
+    "e-531(18)、e-533(2)、e-453(3)不足20条，均已尽量全采；e-532、e-535、e-452未找到同事件可读评论，未创建空CSV。",
+    "time列保留接口返回原文（相对时间如“19分钟前”“昨天 13:26”与绝对时间如“2026-12-30”混用，未换算）；相对时间的基准约为2027-01-02 18:00–18:14（Asia/Shanghai），各帖首次/刷新时点略有差异。",
+    "CSV仅含公开昵称、评论文本、时间、点赞数与真实来源平台；已用正则扫描邮箱/手机号/18位身份证形态（0命中）；未写入UID、主页、IP属地、关注数、头像、user_token。",
+    "本组评论为非概率样本，多为短评/表情/节日问候，不代表全体网民；评论点赞数与评论数会随时变化。",
+    "原始抓取证据保存在evidence/；其中已剔除含 user_token/用户ID/主页链接的测试原始响应（weibo-raw-sample.json已删除），其余为裁剪后的公开字段（昵称、文本、时间、likes、评论id）及搜索摘要。"
+  ],
+  "totals": {
+    "eventsTotal": 9,
+    "pinRows": 10,
+    "csvFiles": 6,
+    "comments": 128,
+    "totalLikes": 806,
+    "eventsWithCsv": 6,
+    "eventsWithoutCsv": 3,
+    "eventsCollected": 1,
+    "eventsPartial": 5,
+    "eventsBlocked": 0,
+    "eventsNoComments": 3,
+    "eventsReaching20to100Target": 3,
+    "commentsMinPerEvent": 2,
+    "commentsMaxPerEvent": 51,
+    "sourcePlatforms": {
+      "微博": 128
+    },
+    "sourceTypes": {
+      "评论": 128
+    },
+    "sourcePostsUsed": 17,
+    "exactTopicComments": 40,
+    "relatedTopicComments": 88,
+    "commentsBelow20Target": [
+      {
+        "eventId": "e-20270102-531",
+        "commentCount": 18
+      },
+      {
+        "eventId": "e-20270102-533",
+        "commentCount": 2
+      },
+      {
+        "eventId": "e-20270102-453",
+        "commentCount": 3
+      }
+    ]
+  },
+  "qualityChecks": {
+    "csvHeaderExact_user_platform_time_text_likes": true,
+    "utf8NoBom": true,
+    "rfc4180ParseableFiveColumns": true,
+    "crlfRecordSeparators": true,
+    "platformColumnAllWeibo": true,
+    "likesNonNegativeIntegers": true,
+    "noEmptyUserOrText": true,
+    "noDuplicateUserTextWithinEvent": true,
+    "textTruncatedAt1000": true,
+    "privacyRegexHitsInFinalCsv": 0,
+    "residualHtmlTagsInFinalCsv": 0,
+    "cctvPagesChecked": 10,
+    "cctvPagesHttp200": 10,
+    "cctvPagesWithCommentFormOrContainer": 0,
+    "validatorScript": "scripts/validate-cctv-csv.cjs（已执行通过：6文件/128行/0问题）",
+    "rawEvidenceFiles": [
+      "evidence/cctv-pages-check.json",
+      "evidence/weibo-comments-*-raw.json（裁剪字段）",
+      "evidence/weibo-search-*.json（搜索卡片摘要）",
+      "evidence/zhihu-search-all.json",
+      "evidence/bilibili-search/search-all.json",
+      "evidence/build-summary.json"
+    ]
+  },
+  "events": [
+    {
+      "eventId": "e-20270102-531",
+      "pinKeys": [
+        "cctv-1"
+      ],
+      "rank": 1,
+      "title": "变局与作答｜2026 中国外交这一年",
+      "cctvUrls": [
+        "https://news.cctv.com/2027/01/02/ARTI9qi5N8HqyOXbe8TddEsu270102.shtml"
+      ],
+      "status": "partial",
+      "commentCount": 18,
+      "csv": "cctv_e-20270102-531.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "评论（微博同主题公开帖下的一级评论）",
+      "sourceRelation": "related-posts",
+      "sourceUrls": [
+        "https://news.cctv.com/2027/01/02/ARTI9qi5N8HqyOXbe8TddEsu270102.shtml",
+        "https://m.weibo.cn/detail/5381819843216535",
+        "https://m.weibo.cn/detail/5381475019262876",
+        "https://m.weibo.cn/detail/5381418290251138",
+        "https://m.weibo.cn/detail/5381801539538632",
+        "https://m.weibo.cn/detail/5381478781028774"
+      ],
+      "method": "央视网原文公开 HTTP GET 200，页面无评论表单/容器，仅含评论配置变量；在匿名 bsk Agent Window（Edge，m.weibo.cn 正常访客会话）中完成站内搜索，调用页面自身公开搜索与评论接口，仅取评论 page=1、2。因原文无评论、微博同题视频亦无可读评论，改用5条同属“2026年中国外交年终回顾”主题的公开帖（新华社国际十大新闻、外交部/王毅年终外交研讨会相关、个人博主对王毅年终总结的记录、演讲视频）。按页面顺序提取一级评论，HTML 转纯文本（表情图片转 [表情名] 代码），按 (user,text) 去重，过滤垃圾链接与无关投诉。",
+      "limitations": "仅18条，低于20条目标；全部来自同主题相关公开帖，非央视原文评论区，其中新华社《2026国际十大新闻》6条为对年终盘点的泛化反应，非逐条针对外交。新华社《习近平主席2026外交印记》搜索卡片评论78条，但详情页明示“博主已开启评论精选”，评论接口返回“暂无数据”；科技日报、外交部发言人办公室、俄罗斯卫星通讯社等帖评论亦不可公开读取。排除2条垃圾链接/无关投诉；按(user,text)去重1条（@毅帆风顺毅路同行“[赞啊][赞啊]”在两帖重复）。评论多为表情、短句，信息量低。",
+      "commentMix": {
+        "exactTopicPosts": 0,
+        "relatedTopicPosts": 18
+      },
+      "sourcePosts": [
+        {
+          "mid": "5381819843216535",
+          "url": "https://m.weibo.cn/detail/5381819843216535",
+          "author": "新华社",
+          "postedAt": "Wed Dec 30 13:41:43 +0800 2026",
+          "excerpt": "  #2026国际十大新闻#  【  #新华社评出2026年国际十大新闻#  】新华社北京12月30日电　题：新华社评出2026年国际十大新闻  一、中国元首外交为世界注入稳定性和确定性 2026年，中国元首外交书写恢弘新篇章，引领和平发展",
+          "reportedCommentsCount": 23,
+          "apiTotalNumber": 6,
+          "commentsFetched": 6,
+          "commentsIncluded": 6,
+          "pagesFetched": [
+            1,
+            2
+          ],
+          "role": "related",
+          "reason": "新华社《2026国际十大新闻》年终盘点（含中国元首外交/中国特色大国外交条目），与央视视频同属“2026年中国外交年终回顾”主题",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5381819843216535&page=1",
+            "https://m.weibo.cn/api/comments/show?id=5381819843216535&page=2"
+          ]
+        },
+        {
+          "mid": "5381475019262876",
+          "url": "https://m.weibo.cn/detail/5381475019262876",
+          "author": "外交部",
+          "postedAt": "Tue Dec 29 14:51:30 +0800 2026",
+          "excerpt": "【  #王毅出席2026年国际形势与中国外交研讨会并作主旨发言#  】 2026年12月29日，中共中央政治局委员、外交部长王毅在北京出席2026年国际形势与中国外交研讨会开幕式并作主旨发言。  王毅表示，2026年的世界动荡变革、孕育新机",
+          "reportedCommentsCount": 3,
+          "apiTotalNumber": 2,
+          "commentsFetched": 2,
+          "commentsIncluded": 2,
+          "pagesFetched": [
+            1
+          ],
+          "role": "related",
+          "reason": "外交部发布王毅出席2026年国际形势与中国外交研讨会并作主旨发言，属同一年度外交回顾语境",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5381475019262876&page=1"
+          ]
+        },
+        {
+          "mid": "5381418290251138",
+          "url": "https://m.weibo.cn/detail/5381418290251138",
+          "author": "环球时报",
+          "postedAt": "Tue Dec 29 11:06:05 +0800 2026",
+          "excerpt": "【研讨会开幕式现场，环球时报记者向王毅问好，王毅对着镜头挥手致意】  #王毅对着记者镜头挥手致意#  12月29日，2026年国际形势与中国外交研讨会在京举行，中国外交部长王毅出席开幕式并发表主旨讲话。（环球时报报道 记者 何珊）     ",
+          "reportedCommentsCount": 8,
+          "apiTotalNumber": 8,
+          "commentsFetched": 8,
+          "commentsIncluded": 6,
+          "pagesFetched": [
+            1
+          ],
+          "role": "related",
+          "reason": "环球时报发布王毅出席2026年国际形势与中国外交研讨会现场，同一会议/年度外交回顾",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5381418290251138&page=1"
+          ]
+        },
+        {
+          "mid": "5381801539538632",
+          "url": "https://m.weibo.cn/detail/5381801539538632",
+          "author": "杨柳青青林春增",
+          "postedAt": "Wed Dec 30 12:28:59 +0800 2026",
+          "excerpt": "     中国    王毅外长在北京钓鱼台总结2026年的中国外交，这场讲话的信息量很大，既盘点了今年中国外交创造的多个历史性时刻，也直接回应了美国对古巴使用武力的最新事件，还提前剧透了明年的外交大事！ @徐潘       杨柳青青林春增的",
+          "reportedCommentsCount": 4,
+          "apiTotalNumber": 4,
+          "commentsFetched": 4,
+          "commentsIncluded": 4,
+          "pagesFetched": [
+            1
+          ],
+          "role": "related",
+          "reason": "微博用户记录王毅外长总结2026年中国外交讲话，同一主题",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5381801539538632&page=1"
+          ]
+        },
+        {
+          "mid": "5381478781028774",
+          "url": "https://m.weibo.cn/detail/5381478781028774",
+          "author": "智叙慧影",
+          "postedAt": "Tue Dec 29 15:06:27 +0800 2026",
+          "excerpt": "🇨🇳中共中央政治局委员、外交部长王毅在北京出席2026年国际形势与中国外交研讨会开幕式的演讲（完整版）。 2026年12月29日。   #热点现场#    #微博视频精选大赏#    #热点聚焦#    #王毅表示我们反对美国打击古巴#",
+          "reportedCommentsCount": 1,
+          "apiTotalNumber": 1,
+          "commentsFetched": 1,
+          "commentsIncluded": 0,
+          "pagesFetched": [
+            1
+          ],
+          "role": "related",
+          "reason": "王毅在2026年国际形势与中国外交研讨会开幕式演讲完整版视频，同一会议/主题",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5381478781028774&page=1"
+          ]
+        }
+      ],
+      "excludedComments": [
+        {
+          "mid": "5381418290251138",
+          "user": "苟青皮",
+          "reason": "spam_link"
+        },
+        {
+          "mid": "5381418290251138",
+          "user": "厦门鲸鱼宝受害者",
+          "reason": "off_topic_personal_complaint"
+        }
+      ],
+      "skipped": {
+        "emptyText": 0,
+        "emptyUser": 0,
+        "duplicateIdWithinPost": 0,
+        "duplicateUserTextAcrossEvent": 1,
+        "excluded": 2,
+        "privacy": 0
+      },
+      "weiboSearchQueries": [
+        "中国外交这一年",
+        "变局与作答",
+        "2026中国外交",
+        "2026中国外交这一年",
+        "变局与作答 2026",
+        "中国外交 2026 这一年",
+        "变局与作答｜2026 中国外交这一年",
+        "变局与作答 中国外交这一年",
+        "立己达人 美美与共 同行大道",
+        "中国外交 2026 央视网",
+        "2026中国特色大国外交",
+        "中国外交这一年 2026",
+        "大变局 中国外交"
+      ],
+      "tiebaSearchQueries": [
+        "变局与作答 中国外交这一年",
+        "2026 中国外交这一年",
+        "中国外交这一年 2026",
+        "大变局 中国外交",
+        "变局与作答",
+        "2026中国外交这一年"
+      ],
+      "otherSourcesChecked": {
+        "zhihu": "站内搜索（2027-01-02，公开 search_v3）返回多为2026-12-30/12-31旧文章（如“中国外交，正在走出一条前人没有走过的路”等），无2027-01-02同事件问题/回答；未采知乎内容。",
+        "bilibili": "公开搜索 API 对该查询返回 HTTP 412（风控），未取得结果，未绕过。",
+        "tieba": "公开搜索 API 返回旧帖/无关帖，无2027-01-01/02同事件新帖。",
+        "web": "仅用于定位央视网原文与核对新闻转载，未将搜索结果作为评论来源。"
+      },
+      "checkedButNotUsed": [
+        {
+          "mid": "5381814036463831",
+          "url": "https://m.weibo.cn/detail/5381814036463831",
+          "author": "新华社",
+          "note": "《习近平主席2026外交印记》视频帖，搜索卡片评论78；详情页提示“博主已开启评论精选”，评论接口 page=1/2 与 hotflow 均返回 ok:0“暂无数据”，不公开可读；未纳入。"
+        },
+        {
+          "mid": "5381754743687363",
+          "url": "https://m.weibo.cn/detail/5381754743687363",
+          "author": "科技日报",
+          "note": "搜索卡片评论10，评论接口返回“暂无数据”。"
+        },
+        {
+          "mid": "5382257113563846",
+          "url": "https://m.weibo.cn/detail/5382257113563846",
+          "author": "外交部发言人办公室",
+          "note": "搜索卡片评论4，评论接口返回“暂无数据”。"
+        },
+        {
+          "mid": "5381499559088680",
+          "url": "https://m.weibo.cn/detail/5381499559088680",
+          "author": "俄罗斯卫星通讯社",
+          "note": "搜索卡片评论3，评论接口返回“暂无数据”。"
+        }
+      ]
+    },
+    {
+      "eventId": "e-20270102-532",
+      "pinKeys": [
+        "cctv-2"
+      ],
+      "rank": 2,
+      "title": "人力资源社会保障部部署开展2027年全国公共就业招聘专项活动",
+      "cctvUrls": [
+        "https://news.cctv.com/2027/01/02/ARTICZMOZOYtzsRAvSHw3tsZ270102.shtml"
+      ],
+      "status": "no_comments",
+      "commentCount": 0,
+      "csv": null,
+      "sourcePlatforms": [],
+      "sourceType": "无可用公开评论",
+      "sourceRelation": "none",
+      "sourceUrls": [
+        "https://news.cctv.com/2027/01/02/ARTICZMOZOYtzsRAvSHw3tsZ270102.shtml",
+        "https://m.weibo.cn/detail/5382950570690570",
+        "https://m.weibo.cn/detail/5382950711725684",
+        "https://m.weibo.cn/detail/5382960226505520",
+        "https://m.weibo.cn/detail/5382591584141749"
+      ],
+      "method": "央视网原文 HTTP GET 200，页面仅含 commentTitle/commentUrl/commentbreif/commentimg3 等评论配置变量，无评论容器、表单或评论加载入口。微博站内检索命中当日同题帖（经济观察报、财湃新闻等，评论数均为0，评论接口“暂无数据”），无可采评论；另用贴吧公开搜索、知乎站内搜索、Bilibili 搜索与 web_search 查找同事件公开讨论，均无可采评论。",
+      "limitations": "未找到可公开读取的同事件评论；未创建空 CSV。当日同题微博帖评论数为0；未采用2026年旧招聘活动帖或无关招聘信息凑数。Bilibili 搜索返回 HTTP 412。",
+      "weiboSearchQueries": [
+        "全国公共就业招聘专项活动",
+        "公共就业招聘专项活动",
+        "2027年全国公共就业招聘专项活动",
+        "全国公共就业招聘专项活动",
+        "2027 就业招聘 人社部",
+        "百日千万招聘专项行动 2027",
+        "2027年全国公共就业招聘专项活动启动",
+        "2027公共就业招聘启动",
+        "职通四季就有未来",
+        "人社部 2027 招聘专项活动",
+        "2027年公共就业招聘",
+        "2027 全国公共就业招聘",
+        "人社部 全国公共就业招聘专项活动",
+        "职引未来 2027",
+        "2027年 春风行动 春暖农民工"
+      ],
+      "tiebaSearchQueries": [
+        "2027年全国公共就业招聘专项活动",
+        "全国公共就业招聘专项活动",
+        "2027 就业招聘 人社部",
+        "百日千万招聘专项行动 2027",
+        "全国公共就业招聘",
+        "2027 公共就业招聘专项活动"
+      ],
+      "otherSourcesChecked": {
+        "zhihu": "站内搜索仅见2027-01-01个人求职文章、2026年旧安排文章与旧问答，无2027-01-02同事件问题。",
+        "bilibili": "公开搜索 API 对该查询返回 HTTP 412（风控），未取得结果。",
+        "tieba": "公开搜索 API 仅见旧招聘信息/旧帖及不相关的国家电网泄题热点，无2027-01-02同事件帖。",
+        "web": "返回央视网/腾讯新闻等同稿，未发现同事件社交讨论页。"
+      },
+      "checkedPosts": [
+        {
+          "mid": "5382950570690570",
+          "url": "https://m.weibo.cn/detail/5382950570690570",
+          "author": "经济观察报",
+          "postedAt": "Sat Jan 02 16:34:49 +0800 2027",
+          "reportedCommentsCount": 0,
+          "excerpt": "  #2027公共就业招聘启动#    #职通四季就有未来#   【 @求职者  2027年全国公共就业招聘专项活动启动】 经济观察网 据央视新闻客户端消息，人力资源社会保障部日前部署开展2027年全",
+          "note": "2027-01-02 16:34 经济观察报同题帖；搜索卡片评论0，评论接口 page=1 返回“暂无数据”。"
+        },
+        {
+          "mid": "5382950711725684",
+          "url": "https://m.weibo.cn/detail/5382950711725684",
+          "author": "财湃新闻",
+          "postedAt": "Sat Jan 02 16:35:23 +0800 2027",
+          "reportedCommentsCount": 0,
+          "excerpt": "  #百日千万招聘专项行动#    #2027就业招聘专项行动#   【 @求职者  2027年全国公共就业招聘专项活动启动】 据央视新闻客户端消息，人力资源社会保障部日前部署开展2027年全国公共就",
+          "note": "2027-01-02 16:35 财湃新闻同题帖；搜索卡片评论0，评论接口 page=1 返回“暂无数据”。"
+        },
+        {
+          "mid": "5382960226505520",
+          "url": "https://m.weibo.cn/detail/5382960226505520",
+          "author": "新乡日报",
+          "postedAt": "Sat Jan 02 17:13:11 +0800 2027",
+          "reportedCommentsCount": 0,
+          "excerpt": "【新乡市政府办公室发布重要通知】  各县（市、区）人民政府，平原示范区、高新区、经开区管委会，市人民政府各部门：  《推动一季度经济发展良好开局10条措施》已经市政府同意，现印发给你们，请认真贯彻执行",
+          "note": "2027-01-02 17:13 新乡日报地方通知帖，非同一政策事件，未用。"
+        },
+        {
+          "mid": "5382591584141749",
+          "url": "https://m.weibo.cn/detail/5382591584141749",
+          "author": "今日张店",
+          "postedAt": "Fri Jan 01 16:48:20 +0800 2027",
+          "reportedCommentsCount": 17,
+          "excerpt": "【113场！淄博市职业指导服务活动计划公布！】1-3月，人社部门将举办113场“职业指导专项活动”，不仅有主题丰富的职业指导直播课、大讲堂，更有职业指导专家“一对一”开展指导服务，快码住时间表来参与吧",
+          "note": "2027-01-01 今日张店“淄博市职业指导服务活动计划”，地方活动安排，非本事件（页面显示17条评论），未用。"
+        }
+      ],
+      "checkedPostsRawCommentsNotUsed": 17
+    },
+    {
+      "eventId": "e-20270102-533",
+      "pinKeys": [
+        "cctv-3"
+      ],
+      "rank": 3,
+      "title": "火锅食材涮几秒就吃？小心寄生虫悄悄“混进碗里”",
+      "cctvUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIGlVVqvaVkUkYpvfbShEu270102.shtml"
+      ],
+      "status": "partial",
+      "commentCount": 2,
+      "csv": "cctv_e-20270102-533.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "评论（微博同题公开帖下的一级评论）",
+      "sourceRelation": "exact-topic-post",
+      "sourceUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIGlVVqvaVkUkYpvfbShEu270102.shtml",
+        "https://m.weibo.cn/detail/5382911613995534"
+      ],
+      "method": "央视网原文 HTTP GET 200，无评论容器/表单。微博站内检索命中2027-01-02 14:00 国家应急广播同题科普帖（#火锅食材涮几秒就吃当心寄生虫感染#、#吃火锅别再七上八下了#），评论接口返回 total_number=2，page=1 共2条，全部提取。同题转载阳光博文（@XYH向阳花开别样红）0评论。",
+      "limitations": "仅2条公开评论（1条为“[打call][打call]”表情代码，1条来自“西安气象”的肯定性短评），低于20条目标，全部采集。评论接口与原文页面均无法获得更多；未用2026-10/12月同类火锅寄生虫旧帖凑数。",
+      "commentMix": {
+        "exactTopicPosts": 2,
+        "relatedTopicPosts": 0
+      },
+      "sourcePosts": [
+        {
+          "mid": "5382911613995534",
+          "url": "https://m.weibo.cn/detail/5382911613995534",
+          "author": "国家应急广播",
+          "postedAt": "Sat Jan 02 14:00:01 +0800 2027",
+          "excerpt": "【  #火锅食材涮几秒就吃当心寄生虫感染#  】  #吃火锅别再七上八下了#  冷空气接踵而至，不少人偏爱吃火锅抵御寒意，但冬季是食源性寄生虫感染高发的季节，其中绝大多数病例，都来自火锅涮煮不当。寄生虫不怕你吃火锅，怕的是你追求极致嫩口、烫",
+          "reportedCommentsCount": 2,
+          "apiTotalNumber": 2,
+          "commentsFetched": 2,
+          "commentsIncluded": 2,
+          "pagesFetched": [
+            1
+          ],
+          "role": "exact",
+          "reason": "国家应急广播同题科普帖（#火锅食材涮几秒就吃当心寄生虫感染# / #吃火锅别再七上八下了#），与央视报道同一健康提示主题",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5382911613995534&page=1"
+          ]
+        }
+      ],
+      "excludedComments": [],
+      "skipped": {
+        "emptyText": 0,
+        "emptyUser": 0,
+        "duplicateIdWithinPost": 0,
+        "duplicateUserTextAcrossEvent": 0,
+        "excluded": 0,
+        "privacy": 0
+      },
+      "weiboSearchQueries": [
+        "火锅食材涮几秒就吃",
+        "火锅 寄生虫",
+        "涮火锅 涮几秒",
+        "吃火锅 寄生虫 混进碗里",
+        "火锅食材涮几秒就吃 小心寄生虫",
+        "火锅 涮几秒 寄生虫",
+        "火锅 寄生虫 混进碗里",
+        "涮火锅 几秒 寄生虫",
+        "火锅食材涮几秒就吃当心寄生虫感染",
+        "吃火锅别再七上八下了",
+        "火锅 寄生虫 央视新闻",
+        "涮几秒 寄生虫"
+      ],
+      "tiebaSearchQueries": [
+        "火锅食材涮几秒就吃",
+        "火锅 寄生虫",
+        "涮火锅 涮几秒",
+        "吃火锅 寄生虫 混进碗里",
+        "火锅食材涮几秒",
+        "火锅 寄生虫 碗里"
+      ],
+      "otherSourcesChecked": {
+        "zhihu": "站内搜索为2019-2026年旧科普文章/旧问（如火锅涮煮时间、寄生虫旧问），无2027-01-02同事件问题。",
+        "bilibili": "公开搜索 API 对该查询返回 HTTP 412（风控），未取得结果。",
+        "tieba": "公开搜索 API 无2027-01-02同事件帖（结果为旧火锅帖、无关新帖）。",
+        "web": "返回科普中国旧文及央视/光明网同稿，无评论页面。"
+      },
+      "checkedButNotUsed": [
+        {
+          "mid": "5382930883152794",
+          "url": "https://m.weibo.cn/detail/5382930883152794",
+          "author": "XYH向阳花开别样红",
+          "note": "同题转载帖（2027-01-02 15:16），搜索卡片评论0，未取到评论。"
+        }
+      ]
+    },
+    {
+      "eventId": "e-20270102-534",
+      "pinKeys": [
+        "cctv-4"
+      ],
+      "rank": 4,
+      "title": "群众过节警察守护 北京警方护航元旦假期平安",
+      "cctvUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIiFHISxUkZmKzZx0iBUBA270102.shtml"
+      ],
+      "status": "partial",
+      "commentCount": 21,
+      "csv": "cctv_e-20270102-534.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "评论（北京警方相关官方微博帖下的一级评论）",
+      "sourceRelation": "related-posts",
+      "sourceUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIiFHISxUkZmKzZx0iBUBA270102.shtml",
+        "https://m.weibo.cn/detail/5382851211036953",
+        "https://m.weibo.cn/detail/5382431429101723"
+      ],
+      "method": "央视网原文 HTTP GET 200，无评论区。微博检索“群众过节警察守护 北京警方”“平安北京 元旦”等，纳入两条同属2027年元旦北京警方守护主题的公开帖：平安北京（@平安北京）1月2日元旦守护帖（1条评论）与北京公交警方（@北京公交警方）1月1日“新岁启封，北京公交警方守护出行”帖（评论接口 total_number=28，匿名 page=1、2 共20条）。所有一级评论按序提取，未翻墙、未登录。",
+      "limitations": "仅21条，主要来自北京公交警方帖，评论以“新年快乐/早安/赞”等节日问候为主，另有少量“#2027元旦升旗#”话题，并非对央视报道内容的直接讨论；平安北京帖仅1条“辛苦啦”。北京公交警方帖 API total_number=28，page=3 及以上跳转 passport.weibo.com 登录页（已验证一次），故只能取前2页20条，未绕过。另有一条北京公交警方四地祝福帖（15条评论）因与事件关联更弱未纳入；后补评论可能因分页上限无法获取。",
+      "commentMix": {
+        "exactTopicPosts": 0,
+        "relatedTopicPosts": 21
+      },
+      "sourcePosts": [
+        {
+          "mid": "5382851211036953",
+          "url": "https://m.weibo.cn/detail/5382851211036953",
+          "author": "平安北京",
+          "postedAt": "Sat Jan 02 10:00:00 +0800 2027",
+          "excerpt": "   #寒冬有藏蓝 守护迎新年#   群众过节的热情很高涨，我们的守护必须到位    @北京反恐特警   @平安北京海淀   @平安北京通州   @平安北京大兴   @平安北京密云  ",
+          "reportedCommentsCount": 1,
+          "apiTotalNumber": 1,
+          "commentsFetched": 1,
+          "commentsIncluded": 1,
+          "pagesFetched": [
+            1
+          ],
+          "role": "related",
+          "reason": "平安北京（北京市公安局官方微博）元旦守护帖（#寒冬有藏蓝 守护迎新年#，群众过节/守护到位），同一节日安保主题",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5382851211036953&page=1"
+          ]
+        },
+        {
+          "mid": "5382431429101723",
+          "url": "https://m.weibo.cn/detail/5382431429101723",
+          "author": "北京公交警方",
+          "postedAt": "Fri Jan 01 06:11:56 +0800 2027",
+          "excerpt": "新岁启封，北京公交警方守护出行，祝大家元旦快乐平安顺遂。   #2027元旦升旗#        北京公交警方的微博视频    ",
+          "reportedCommentsCount": 28,
+          "apiTotalNumber": 28,
+          "commentsFetched": 20,
+          "commentsIncluded": 20,
+          "pagesFetched": [
+            1,
+            2
+          ],
+          "role": "related",
+          "reason": "北京公交警方元旦守护出行帖（新岁启封，北京公交警方守护出行，#2027元旦升旗#），同属北京警方元旦假期护航主题（评论仅可匿名读取前2页）",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5382431429101723&page=1",
+            "https://m.weibo.cn/api/comments/show?id=5382431429101723&page=2"
+          ]
+        }
+      ],
+      "excludedComments": [],
+      "skipped": {
+        "emptyText": 0,
+        "emptyUser": 0,
+        "duplicateIdWithinPost": 0,
+        "duplicateUserTextAcrossEvent": 0,
+        "excluded": 0,
+        "privacy": 0
+      },
+      "weiboSearchQueries": [
+        "北京警方护航元旦假期平安",
+        "北京警方 元旦",
+        "元旦假期 北京 警察",
+        "群众过节警察守护",
+        "群众过节警察守护 北京警方",
+        "北京警方护航元旦假期",
+        "北京警方 元旦假期平安",
+        "元旦假期 北京警方 护航",
+        "北京警方 元旦 平安",
+        "平安北京 元旦"
+      ],
+      "tiebaSearchQueries": [
+        "北京警方护航元旦假期平安",
+        "北京警方 元旦",
+        "元旦假期 北京 警察",
+        "群众过节警察守护",
+        "北京警方 元旦假期"
+      ],
+      "otherSourcesChecked": {
+        "zhihu": "站内搜索无2027-01-02同事件问题（结果为2023-2026年旧警察/元旦文章）。",
+        "bilibili": "搜索“北京警方护航元旦假期平安”返回多为无关视频；其中青蜂侠-Bee 2027-01-01“本命年迎新年第一岗”为青年民警视频，非北京警方同事件，未采用；其余查询（部分）HTTP 412。",
+        "tieba": "公开搜索 API 无2027-01-01/02同事件帖。",
+        "web": "仅定位央视网原文及光明网同稿。"
+      },
+      "checkedButNotUsed": [
+        {
+          "mid": "5382609619125322",
+          "url": "https://m.weibo.cn/detail/5382609619125322",
+          "author": "北京公交警方",
+          "note": "“四地公安为全国人民送上元旦平安祝福”帖，评论接口可读15条，15条全部可读；因与事件关联更弱且已纳入同一账号1月1日“守护出行”帖20条，为避免凑数未纳入。",
+          "rawCommentsFetched": 15
+        }
+      ]
+    },
+    {
+      "eventId": "e-20270102-535",
+      "pinKeys": [
+        "cctv-5"
+      ],
+      "rank": 5,
+      "title": "秦岭建140万千瓦“充电宝” 佛坪抽水蓄能电站加速施工",
+      "cctvUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIRqIWF9tPqNhjvgX4oYwf270102.shtml"
+      ],
+      "status": "no_comments",
+      "commentCount": 0,
+      "csv": null,
+      "sourcePlatforms": [],
+      "sourceType": "无可用公开评论（未采用非同一事件的旧项目帖）",
+      "sourceRelation": "none",
+      "sourceUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIRqIWF9tPqNhjvgX4oYwf270102.shtml",
+        "https://m.weibo.cn/detail/5283299610333620",
+        "https://m.weibo.cn/detail/5282558050043754",
+        "https://m.weibo.cn/detail/5110357775614457",
+        "https://m.weibo.cn/detail/5300586586835798"
+      ],
+      "method": "央视网原文 HTTP GET 200，无评论区。微博站内检索“佛坪抽水蓄能电站/加速施工/秦岭 抽水蓄能”等，命中若干2024-12至2026-09的旧项目节点帖（开工、上水库大坝填筑、进场路贯通等），其评论合计7条但均非2027-01-02“加速施工”事件下的讨论；按“确属同一事件”要求未纳入。贴吧公开搜索、知乎站内搜索无当日同事件帖/问题；Bilibili 搜索 HTTP 412。",
+      "limitations": "未找到该事件（2027-01-02央视报道）的可公开读取评论；未创建空 CSV。可访问的旧项目帖评论7条（含@千问 机器人回答2条及多条表情）时间跨度为2024-12至2026-04，未用于充数；若 lead 接受“同一项目不同节点”的宽口径，可在 evidence 对应文件中复核后另行决定。",
+      "weiboSearchQueries": [
+        "佛坪抽水蓄能电站",
+        "佛坪抽水蓄能",
+        "秦岭 充电宝 抽水蓄能",
+        "佛坪 抽水蓄能 140万千瓦",
+        "秦岭建140万千瓦充电宝",
+        "佛坪抽水蓄能 加速施工",
+        "秦岭 抽水蓄能",
+        "佛坪抽水蓄能电站加速施工",
+        "秦岭 140万千瓦",
+        "秦岭建140万千瓦",
+        "陕西佛坪 抽水蓄能"
+      ],
+      "tiebaSearchQueries": [
+        "佛坪抽水蓄能电站",
+        "佛坪抽水蓄能",
+        "秦岭 充电宝 抽水蓄能",
+        "佛坪 抽水蓄能 140万千瓦"
+      ],
+      "otherSourcesChecked": {
+        "zhihu": "站内搜索为2023-2026年旧项目文章，无2027-01-02同事件问题。",
+        "bilibili": "公开搜索 API 对该查询返回 HTTP 412（风控），未取得结果。",
+        "tieba": "公开搜索 API 无2027-01-02同事件帖；结果为旧项目/无关帖子。",
+        "web": "返回央视网/光明网/旧项目报道，未发现讨论页。"
+      },
+      "checkedPosts": [
+        {
+          "mid": "5283299610333620",
+          "url": "https://m.weibo.cn/detail/5283299610333620",
+          "author": "中国水电三局",
+          "postedAt": "Thu Apr 02 16:57:29 +0800 2026",
+          "reportedCommentsCount": 2,
+          "excerpt": "近日，  #水电三局#   一公司/中西非公司佛坪抽水蓄能电站迎来重要施工节点 —— 上水库大坝填筑工程正式启动，项目全面进入主体工程核心施工阶段。上水库大坝作为电站关键控制性工程，是保障电站调峰、填",
+          "note": "2026-04-02 中国水电三局：佛坪抽水蓄能电站上水库大坝填筑启动；API total_number=1（评论1条），旧项目节点，非本事件，未用。"
+        },
+        {
+          "mid": "5282558050043754",
+          "url": "https://m.weibo.cn/detail/5282558050043754",
+          "author": "新能源网官方",
+          "postedAt": "Tue Mar 31 15:50:47 +0800 2026",
+          "reportedCommentsCount": 2,
+          "excerpt": "【陕西佛坪抽水蓄能电站进场路张大夫沟中桥顺利贯通】3月28日上午，随着最后一榀箱梁精准吊装就位，佛坪抽水蓄能电站进场路张大夫沟中桥顺利实现贯通，为进场路全线建成通车奠定了坚实基础。进场路按照水电三级公",
+          "note": "2026-03-31 新能源网官方：陕西佛坪抽水蓄能电站进场路中桥贯通；API total_number=1，旧项目节点，非本事件，未用。"
+        },
+        {
+          "mid": "5110357775614457",
+          "url": "https://m.weibo.cn/detail/5110357775614457",
+          "author": "中国水电十四局",
+          "postedAt": "Wed Dec 11 11:28:22 +0800 2024",
+          "reportedCommentsCount": 3,
+          "excerpt": "12月10日，陕西佛坪抽水蓄能电站项目在陕西省佛坪县举行开工仪式，标志着陕西佛坪抽水蓄能电站项目正式进入实质性建设阶段。陕西佛坪抽水蓄能电站是《抽水蓄能中长期发展规划（2021—2035年）》“十四五",
+          "note": "2024-12-10 中国水电十四局：佛坪抽水蓄能电站开工仪式；API total_number=3，旧项目节点，非本事件，未用。"
+        },
+        {
+          "mid": "5300586586835798",
+          "url": "https://m.weibo.cn/detail/5300586586835798",
+          "author": "新能源网官方",
+          "postedAt": "Wed May 20 09:49:45 +0800 2026",
+          "reportedCommentsCount": 2,
+          "excerpt": "【捷报频传！佛坪抽水蓄能电站迈入全域协同施工新阶段】攻坚奋进势如虹，项目建设提速效。连日来，佛坪抽水蓄能电站项目建设捷报频传，多个关键工程节点相继突破。随着施工支洞相继贯通、地下工程施工通道网络成型，",
+          "note": "2026-05-20 新能源网官方：佛坪抽水蓄能电站迈入全域协同施工新阶段；API total_number=2（含@千问 问答），旧项目节点，非本事件，未用。"
+        }
+      ],
+      "checkedPostsRawCommentsNotUsed": 7
+    },
+    {
+      "eventId": "e-20270102-486",
+      "pinKeys": [
+        "cctv-6"
+      ],
+      "rank": 6,
+      "title": "1月1日，全社会跨区域人员流动量20508.3万人次",
+      "cctvUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIEs24paBHrBhr8RXal1cD270102.shtml"
+      ],
+      "status": "collected",
+      "commentCount": 33,
+      "csv": "cctv_e-20270102-486.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "评论（微博同事件公开帖下的一级评论）",
+      "sourceRelation": "exact-topic-posts",
+      "sourceUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIEs24paBHrBhr8RXal1cD270102.shtml",
+        "https://m.weibo.cn/detail/5382949448975725",
+        "https://m.weibo.cn/detail/5382938100240078",
+        "https://m.weibo.cn/detail/5382961916808122",
+        "https://m.weibo.cn/detail/5382967380676124"
+      ],
+      "method": "央视网原文 HTTP GET 200，无评论区。微博检索“20508.3万人次/全社会跨区域人员流动量”等，纳入4条2027-01-02发布、正文均含精确数据“20508.3万人次”的公开帖：人民网、新华社、酒泉市融媒体中心、桂林晚报。调用页面自身公开评论接口 page=1、2，提取全部可读一级评论共34条（人民网19、新华社10、酒泉3、桂林2；人民网为18:12左右刷新后的19条），过滤1条与事件无关的个人长篇抱怨，保留33条。",
+      "limitations": "仅采集上述4条同事件帖的评论，未穷尽全网；评论多为“到处都是人”“元旦快乐”“在家待着”等短评及表情，深度有限；相对时间保留抓取时原文（基准约2027-01-02 18:12，Asia/Shanghai），未换算。未纳入同日经济观察报帖（评论接口0条）、个人博主推广帖（1条广告式评论）和央视财经早间新闻汇总（13条评论多为早安问候、非本事件数据发布）；也未纳入1月1日“预计20553万人次”的预测口径帖。",
+      "commentMix": {
+        "exactTopicPosts": 33,
+        "relatedTopicPosts": 0
+      },
+      "sourcePosts": [
+        {
+          "mid": "5382949448975725",
+          "url": "https://m.weibo.cn/detail/5382949448975725",
+          "author": "人民网",
+          "postedAt": "Sat Jan 02 16:30:22 +0800 2027",
+          "excerpt": "【  #元旦假期首日超2亿人次出行#  】交通运输部发布数据显示，2027年1月1日，全社会跨区域人员流动量20508.3万人次。 @新华社  ",
+          "reportedCommentsCount": 17,
+          "apiTotalNumber": 19,
+          "commentsFetched": 19,
+          "commentsIncluded": 18,
+          "pagesFetched": [
+            1,
+            2
+          ],
+          "role": "exact",
+          "reason": "人民网同稿：2027年1月1日全社会跨区域人员流动量20508.3万人次（含#元旦假期首日超2亿人次出行#）",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5382949448975725&page=1",
+            "https://m.weibo.cn/api/comments/show?id=5382949448975725&page=2"
+          ]
+        },
+        {
+          "mid": "5382938100240078",
+          "url": "https://m.weibo.cn/detail/5382938100240078",
+          "author": "新华社",
+          "postedAt": "Sat Jan 02 15:45:16 +0800 2027",
+          "excerpt": "  #元旦超2亿人次出行#  【元旦假期首日我国交通出行人数超2亿人次】交通运输部发布数据显示，2027年1月1日，全社会跨区域人员流动量20508.3万人次。  #元旦假期出行火热#  （记者：王聿昊、叶昊鸣）      新华社的微博视频",
+          "reportedCommentsCount": 10,
+          "apiTotalNumber": 10,
+          "commentsFetched": 10,
+          "commentsIncluded": 10,
+          "pagesFetched": [
+            1,
+            2
+          ],
+          "role": "exact",
+          "reason": "新华社同稿：元旦假期首日我国交通出行人数超2亿人次，20508.3万人次",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5382938100240078&page=1",
+            "https://m.weibo.cn/api/comments/show?id=5382938100240078&page=2"
+          ]
+        },
+        {
+          "mid": "5382961916808122",
+          "url": "https://m.weibo.cn/detail/5382961916808122",
+          "author": "酒泉市融媒体中心",
+          "postedAt": "Sat Jan 02 17:19:54 +0800 2027",
+          "excerpt": "  #元旦超2亿人次出行#  【元旦假期首日我国交通出行人数超2亿人次】交通运输部发布数据显示，2027年1月1日，全社会跨区域人员流动量20508.3万人次。  #元旦假期出行火热#        新华社的微博视频    来源： @新华社",
+          "reportedCommentsCount": 3,
+          "apiTotalNumber": 3,
+          "commentsFetched": 3,
+          "commentsIncluded": 3,
+          "pagesFetched": [
+            1
+          ],
+          "role": "exact",
+          "reason": "酒泉市融媒体中心转发同稿（20508.3万人次）",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5382961916808122&page=1"
+          ]
+        },
+        {
+          "mid": "5382967380676124",
+          "url": "https://m.weibo.cn/detail/5382967380676124",
+          "author": "桂林晚报",
+          "postedAt": "Sat Jan 02 17:41:37 +0800 2027",
+          "excerpt": "  #元旦超2亿人次出行#  【元旦假期首日我国交通出行人数超2亿人次】交通运输部发布数据显示，2027年1月1日，全社会跨区域人员流动量20508.3万人次。  #元旦假期出行火热#  （来源：新华社）      新华社的微博视频   ",
+          "reportedCommentsCount": 2,
+          "apiTotalNumber": 2,
+          "commentsFetched": 2,
+          "commentsIncluded": 2,
+          "pagesFetched": [
+            1
+          ],
+          "role": "exact",
+          "reason": "桂林晚报转发同稿（20508.3万人次）",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5382967380676124&page=1"
+          ]
+        }
+      ],
+      "excludedComments": [
+        {
+          "mid": "5382949448975725",
+          "user": "1个草莓大果酱",
+          "reason": "off_topic_personal_rant"
+        }
+      ],
+      "skipped": {
+        "emptyText": 0,
+        "emptyUser": 0,
+        "duplicateIdWithinPost": 0,
+        "duplicateUserTextAcrossEvent": 0,
+        "excluded": 1,
+        "privacy": 0
+      },
+      "weiboSearchQueries": [
+        "全社会跨区域人员流动量",
+        "跨区域人员流动量 20508.3",
+        "元旦假期首日 2亿人次",
+        "元旦 出行 20508万",
+        "全社会跨区域人员流动量20508.3万人次",
+        "跨区域人员流动量20508.3万",
+        "20508.3万人次",
+        "元旦假期首日 超2亿人次"
+      ],
+      "tiebaSearchQueries": [
+        "全社会跨区域人员流动量",
+        "跨区域人员流动量 20508.3",
+        "元旦假期首日 2亿人次",
+        "元旦 出行 20508万"
+      ],
+      "otherSourcesChecked": {
+        "zhihu": "站内搜索为2027-01-02新闻转载文章（0赞）与2027-01-01盘点文章，无同事件问答；旧问答亦非本次事件。",
+        "bilibili": "公开搜索 API 对该查询返回 HTTP 412（风控），未取得结果。",
+        "tieba": "查到2027-01-02的“元旦假期人流实况”热点（topic_id=28390069）以及地铁客流帖（如tid=11358091383、11360016081），主题为地铁客流/跨年出行，不是“全社会跨区域人员流动量20508.3万人次”同一事件，未采用。",
+        "web": "返回央视网/央广网/光明网/澎湃同稿，仅用于核对。"
+      },
+      "checkedButNotUsed": [
+        {
+          "mid": "5382951800146038",
+          "url": "https://m.weibo.cn/detail/5382951800146038",
+          "author": "经济观察报",
+          "note": "同事件帖，搜索卡片评论1，评论接口 page=1 返回0条（暂无数据）。"
+        },
+        {
+          "mid": "5382943960990728",
+          "url": "https://m.weibo.cn/detail/5382943960990728",
+          "author": "迷迭_Reward",
+          "note": "个人帖提及“首日就有超2亿人次出行”，唯一评论为账号@千问 的芋泥甜品推广，属推广/噪音，未纳入。"
+        },
+        {
+          "mid": "5382824112423961",
+          "url": "https://m.weibo.cn/detail/5382824112423961",
+          "author": "央视财经",
+          "note": "早间“今日热点新闻一览”汇总帖，评论可读8/13条，但多为“早安/转发微博”等问候，并非该事件数据发布帖，未纳入。"
+        },
+        {
+          "mid": "5382574860143545",
+          "url": "https://m.weibo.cn/detail/5382574860143545",
+          "author": "人民日报",
+          "note": "2027-01-01预测口径帖（20553万人次），早于本事件实际数据发布，且13条可读评论多为“元旦快乐”，未纳入。"
+        }
+      ]
+    },
+    {
+      "eventId": "e-20270102-487",
+      "pinKeys": [
+        "cctv-7"
+      ],
+      "rank": 7,
+      "title": "近镜头 | 时光镌刻征途，奋斗成就梦想",
+      "cctvUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIW9PGpVduyCxsYMiZ1P5Z270102.shtml"
+      ],
+      "status": "partial",
+      "commentCount": 51,
+      "csv": "cctv_e-20270102-487.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "评论（微博同题帖及同篇2027新年贺词相关公开帖下的一级评论）",
+      "sourceRelation": "exact-title-plus-related-posts",
+      "sourceUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIW9PGpVduyCxsYMiZ1P5Z270102.shtml",
+        "https://m.weibo.cn/detail/5382927735326164",
+        "https://m.weibo.cn/detail/5382557018358681",
+        "https://m.weibo.cn/detail/5382476534384234",
+        "https://m.weibo.cn/detail/5382613998502162"
+      ],
+      "method": "央视网原文 HTTP GET 200，无评论区。微博检索命中2027-01-02陇西融媒发布的同题帖（评论2条，全部纳入）；同题转载帖众多但评论为0。因同题帖样本极少，纳入3条2027-01-01发布的2027年新年贺词公开帖作为同主题补充：人民网《时习之丨奔赴新征程上的每一步》（评论接口 total_number=14，取page=1、2得13条）、新华社《#近镜头#｜一起奔赴2027》（total_number=8668，取page=1、2得16条）、人民日报《此行间·展望2027，新年贺词提到了这两件大事》（total_number=1199，取page=1、2得20条）。合计51条。",
+      "limitations": "51条中仅2条来自与事件完全同题的微博帖，其余49条来自同篇2027年新年贺词/新华社“近镜头”系列的相关公开帖，不是央视/新华社该条2027-01-02视频下的评论；如要求严格限定“同题帖”，应仅保留2条。高互动帖（新华社8668条、人民日报1199条）匿名仅能读前2页16/20条，page=3会要求登录；人民网帖14条中1条未返回。评论以新年祝福、“奔赴2027”、家国祝愿为主。",
+      "commentMix": {
+        "exactTopicPosts": 2,
+        "relatedTopicPosts": 49
+      },
+      "sourcePosts": [
+        {
+          "mid": "5382927735326164",
+          "url": "https://m.weibo.cn/detail/5382927735326164",
+          "author": "陇西融媒",
+          "postedAt": "Sat Jan 02 15:04:05 +0800 2027",
+          "excerpt": "近镜头 | 时光镌刻征途，奋斗成就梦想      网页链接   ",
+          "reportedCommentsCount": 2,
+          "apiTotalNumber": 2,
+          "commentsFetched": 2,
+          "commentsIncluded": 2,
+          "pagesFetched": [
+            1
+          ],
+          "role": "exact",
+          "reason": "陇西融媒发布同题《近镜头 | 时光镌刻征途，奋斗成就梦想》",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5382927735326164&page=1"
+          ]
+        },
+        {
+          "mid": "5382557018358681",
+          "url": "https://m.weibo.cn/detail/5382557018358681",
+          "author": "人民网",
+          "postedAt": "Fri Jan 01 14:30:59 +0800 2027",
+          "excerpt": "【时习之丨  #奔赴新征程上的每一步#  】新年前夕，国家主席习近平发表了二〇二七年  #新年贺词#  。2026年，新征程上的每一步，都凝结着大家辛勤的付出，积聚着奋发向上的力量，也成就着每个人的荣光和梦想。让我们带着热爱和期许，一起奔赴",
+          "reportedCommentsCount": 17,
+          "apiTotalNumber": 14,
+          "commentsFetched": 13,
+          "commentsIncluded": 13,
+          "pagesFetched": [
+            1,
+            2
+          ],
+          "role": "related",
+          "reason": "人民网《时习之丨奔赴新征程上的每一步》，内容为同一篇二〇二七年新年贺词中“新征程上的每一步”等寄语",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5382557018358681&page=1",
+            "https://m.weibo.cn/api/comments/show?id=5382557018358681&page=2"
+          ]
+        },
+        {
+          "mid": "5382476534384234",
+          "url": "https://m.weibo.cn/detail/5382476534384234",
+          "author": "新华社",
+          "postedAt": "Fri Jan 01 09:11:10 +0800 2027",
+          "excerpt": "  #跟着习近平总书记奔赴2027#  【  #近镜头#  ｜一起奔赴2027】辞旧迎新之际，习近平总书记发表二〇二七年新年贺词，向大家致以美好的祝福。2027年，是党和国家政治生活中的重要一年，很多大事令人瞩目。亿万追梦人的不懈奋斗，汇成",
+          "reportedCommentsCount": 8234,
+          "apiTotalNumber": 8668,
+          "commentsFetched": 16,
+          "commentsIncluded": 16,
+          "pagesFetched": [
+            1,
+            2
+          ],
+          "role": "related",
+          "reason": "新华社《#近镜头#｜一起奔赴2027》，同为新华社“近镜头”系列、同一篇二〇二七年新年贺词（评论仅可匿名读取前2页）",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5382476534384234&page=1",
+            "https://m.weibo.cn/api/comments/show?id=5382476534384234&page=2"
+          ]
+        },
+        {
+          "mid": "5382613998502162",
+          "url": "https://m.weibo.cn/detail/5382613998502162",
+          "author": "人民日报",
+          "postedAt": "Fri Jan 01 18:17:24 +0800 2027",
+          "excerpt": "【此行间·展望2027，  #新年贺词提到了这两件大事#  】“2027年将召开党的二十一大”“人民军队还将迎来百年华诞”，聆听习近平主席新年贺词，  #展望2027这两件大事引人瞩目#  。  #此行间#        人民日报的微博视频",
+          "reportedCommentsCount": 1137,
+          "apiTotalNumber": 1199,
+          "commentsFetched": 20,
+          "commentsIncluded": 20,
+          "pagesFetched": [
+            1,
+            2
+          ],
+          "role": "related",
+          "reason": "人民日报《此行间·展望2027，新年贺词提到了这两件大事》，同一篇二〇二七年新年贺词（评论仅可匿名读取前2页）",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5382613998502162&page=1",
+            "https://m.weibo.cn/api/comments/show?id=5382613998502162&page=2"
+          ]
+        }
+      ],
+      "excludedComments": [],
+      "skipped": {
+        "emptyText": 0,
+        "emptyUser": 0,
+        "duplicateIdWithinPost": 0,
+        "duplicateUserTextAcrossEvent": 0,
+        "excluded": 0,
+        "privacy": 0
+      },
+      "weiboSearchQueries": [
+        "时光镌刻征途",
+        "奋斗成就梦想",
+        "近镜头 时光镌刻征途",
+        "新年贺词 2027",
+        "时光镌刻征途 奋斗成就梦想",
+        "近镜头 时光镌刻征途 新华社",
+        "近镜头 奋斗成就梦想",
+        "新年贺词 时光镌刻征途",
+        "习近平发表二〇二七年新年贺词",
+        "2027年新年贺词",
+        "习近平 新年贺词 2027",
+        "二〇二七年新年贺词",
+        "新年贺词 2027 全文"
+      ],
+      "tiebaSearchQueries": [
+        "时光镌刻征途",
+        "奋斗成就梦想",
+        "近镜头 时光镌刻征途",
+        "新年贺词 2027"
+      ],
+      "otherSourcesChecked": {
+        "zhihu": "站内搜索为旧文章/旧问答，无2027-01-01/02同事件问题。",
+        "bilibili": "公开搜索 API 对该查询返回 HTTP 412（风控），未取得结果。",
+        "tieba": "无2027-01-01/02同事件帖；“新年贺词 2027”结果为高校新年贺词等无关帖。",
+        "web": "返回央视网/光明网同稿，仅用于核对。"
+      },
+      "checkedButNotUsed": [
+        {
+          "mid": "5382438991954593",
+          "url": "https://m.weibo.cn/detail/5382438991954593",
+          "author": "小麻雀56",
+          "note": "2027-01-01个人随笔（岁月/时光），仅字面含“时光”等词，与新年贺词事件无关，6条评论未纳入。"
+        }
+      ]
+    },
+    {
+      "eventId": "e-20270102-452",
+      "pinKeys": [
+        "cctv-8"
+      ],
+      "rank": 8,
+      "title": "中国驻科威特使馆提醒在科中国公民加强安全防范",
+      "cctvUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIeVPcImmwyp5Xe3rLjhyW270102.shtml"
+      ],
+      "status": "no_comments",
+      "commentCount": 0,
+      "csv": null,
+      "sourcePlatforms": [],
+      "sourceType": "无可用公开评论",
+      "sourceRelation": "none",
+      "sourceUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIeVPcImmwyp5Xe3rLjhyW270102.shtml",
+        "https://m.weibo.cn/detail/5382940298838289"
+      ],
+      "method": "央视网原文 HTTP GET 200，无评论区。微博检索“中国驻科威特使馆/在科中国公民/科威特 安全防范”等未发现2027-01-02同事件帖文；同日仅见@橙新闻 伊朗谴责袭击帖（评论0条，且非使馆提醒同一事件，未用）。贴吧公开搜索、知乎站内搜索、Bilibili 搜索均无同事件当日讨论；web_search仅返回2026-08使馆旧提醒等旧稿。",
+      "limitations": "未找到2027-01-02使馆提醒事件的可公开读取评论，未创建空 CSV；未用8月旧提醒或伊朗局势相关帖凑数。Bilibili 搜索结果多为旧领事提醒/无关视频。",
+      "weiboSearchQueries": [
+        "中国驻科威特使馆",
+        "驻科威特使馆提醒",
+        "科威特 中国公民 安全",
+        "科威特 安全防范",
+        "中国驻科威特使馆提醒",
+        "在科中国公民加强安全防范",
+        "中国驻科威特使馆 提醒在科中国公民",
+        "科威特 使馆 安全防范",
+        "驻科威特大使馆",
+        "中国驻科威特大使馆",
+        "科威特 中国公民",
+        "在科中国公民",
+        "驻科威特使馆 安全"
+      ],
+      "tiebaSearchQueries": [
+        "中国驻科威特使馆",
+        "驻科威特使馆提醒",
+        "科威特 中国公民 安全",
+        "科威特 安全防范"
+      ],
+      "otherSourcesChecked": {
+        "zhihu": "站内搜索命中2020/2022/2023/2026年旧文章及旧问题（如“中国驻科科威特使馆提醒公民勿拍空袭”），无2027-01-02同事件问题。",
+        "bilibili": "搜索结果只有旧领事提醒/无关视频（如2026-12-31墨尔本领馆提醒），无2027-01-02同事件视频。",
+        "tieba": "公开搜索 API 无2027-01-02同事件帖。",
+        "web": "只返回2026-08使馆旧提醒等同主题旧稿，未发现当日新提醒的讨论页。"
+      },
+      "checkedPosts": [
+        {
+          "mid": "5382940298838289",
+          "url": "https://m.weibo.cn/detail/5382940298838289",
+          "author": "橙新聞",
+          "postedAt": "Sat Jan 02 15:54:00 +0800 2027",
+          "reportedCommentsCount": 0,
+          "excerpt": "【中东局势丨伊朗谴责袭击重拳狠击敌人，禁油轮泊波斯湾和阿曼湾】 伊朗谴责美国和以色列再次发动军事袭击。伊朗最高国家安全委员会秘书雷扎伊表示，伊朗将给敌人以史无前例的沉重打击。他强调在当前形势下，维护团",
+          "note": "2027-01-02 15:54 @橙新聞 “伊朗谴责袭击…”帖，评论0，且非使馆提醒同一事件，未用。"
+        }
+      ]
+    },
+    {
+      "eventId": "e-20270102-453",
+      "pinKeys": [
+        "cctv-9",
+        "cctv-10"
+      ],
+      "rank": 9,
+      "title": "习近平同乌兹别克斯坦总统米尔济约耶夫就中乌建交35周年互致贺电",
+      "cctvUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIlgIKgVHAXsPuWvW67RYM270102.shtml",
+        "https://news.cctv.com/2027/01/02/ARTIHA4QD2oUg11MUnXXniqx270102.shtml"
+      ],
+      "status": "partial",
+      "commentCount": 3,
+      "csv": "cctv_e-20270102-453.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "评论（微博同事件公开帖下的一级评论）",
+      "sourceRelation": "exact-topic-post",
+      "sourceUrls": [
+        "https://news.cctv.com/2027/01/02/ARTIlgIKgVHAXsPuWvW67RYM270102.shtml",
+        "https://news.cctv.com/2027/01/02/ARTIHA4QD2oUg11MUnXXniqx270102.shtml",
+        "https://m.weibo.cn/detail/5382911319609383"
+      ],
+      "method": "两条央视网原文均 HTTP GET 200，无评论区（cctv-9、cctv-10共用本 eventId）。微博检索2027-01-02同题帖，新华社帖（@新华社，13:58）评论接口返回 total_number=3，page=1 全部3条纳入。当天同题转载帖众多（外交部、中国政府网、人民政协网等）多为0评论，或详情页显示“站方/博主已开启评论精选”导致接口“暂无数据”。",
+      "limitations": "仅3条（1条表情、1条“转发微博”、1条祝贺中乌建交35周年），低于20条目标；搜索卡片显示新华社帖7条、中国政府网2条、外交部1条，但中国政府网与外交部帖评论区显示“站方已开启评论精选”，公开接口无数据，未绕过；新华社帖其余搜索卡片计数部分不可见。",
+      "commentMix": {
+        "exactTopicPosts": 3,
+        "relatedTopicPosts": 0
+      },
+      "sourcePosts": [
+        {
+          "mid": "5382911319609383",
+          "url": "https://m.weibo.cn/detail/5382911319609383",
+          "author": "新华社",
+          "postedAt": "Sat Jan 02 13:58:51 +0800 2027",
+          "excerpt": "  #习近平同乌兹别克斯坦总统互致贺电#  【习近平同乌兹别克斯坦总统米尔济约耶夫就中乌建交35周年互致贺电】  #中乌建交35周年#   1月2日，国家主席习近平同乌兹别克斯坦总统米尔济约耶夫互致贺电，庆祝两国建交35周年。  习近平指出",
+          "reportedCommentsCount": 7,
+          "apiTotalNumber": 3,
+          "commentsFetched": 3,
+          "commentsIncluded": 3,
+          "pagesFetched": [
+            1,
+            2
+          ],
+          "role": "exact",
+          "reason": "新华社同稿：习近平同乌兹别克斯坦总统米尔济约耶夫就中乌建交35周年互致贺电",
+          "apiUrls": [
+            "https://m.weibo.cn/api/comments/show?id=5382911319609383&page=1",
+            "https://m.weibo.cn/api/comments/show?id=5382911319609383&page=2"
+          ]
+        }
+      ],
+      "excludedComments": [],
+      "skipped": {
+        "emptyText": 0,
+        "emptyUser": 0,
+        "duplicateIdWithinPost": 0,
+        "duplicateUserTextAcrossEvent": 0,
+        "excluded": 0,
+        "privacy": 0
+      },
+      "weiboSearchQueries": [
+        "中乌建交35周年",
+        "习近平同乌兹别克斯坦总统互致贺电",
+        "米尔济约耶夫 贺电",
+        "乌兹别克斯坦 建交35周年",
+        "中乌建交35周年互致贺电"
+      ],
+      "tiebaSearchQueries": [
+        "中乌建交35周年",
+        "习近平同乌兹别克斯坦总统互致贺电",
+        "米尔济约耶夫 贺电",
+        "乌兹别克斯坦 建交35周年"
+      ],
+      "otherSourcesChecked": {
+        "zhihu": "站内搜索该查询返回0条结果。",
+        "bilibili": "公开搜索 API 对该查询返回 HTTP 412（风控），未取得结果。",
+        "tieba": "公开搜索 API 无2027-01-02同事件帖。",
+        "web": "返回新华社/驻美使馆等同稿，未发现社交讨论页。"
+      },
+      "checkedButNotUsed": [
+        {
+          "mid": "5382927821048662",
+          "url": "https://m.weibo.cn/detail/5382927821048662",
+          "author": "中国政府网",
+          "note": "同题帖，搜索卡片评论2；评论接口 page=1 返回“暂无数据”，详情页显示“站方已开启评论精选”。"
+        },
+        {
+          "mid": "5382939844284909",
+          "url": "https://m.weibo.cn/detail/5382939844284909",
+          "author": "外交部",
+          "note": "同题帖，搜索卡片评论1；评论接口 page=1 返回“暂无数据”，详情页底部显示“站方已开启评论精选”。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,474 @@
+{
+  "group": "douyin",
+  "generatedAt": "2027-01-02T10:21:32.752Z",
+  "snapshot": {
+    "pinnedAt": "2027-01-02T17:41:00+08:00",
+    "pinSnapshotUpdatedAt": "2027-01-02 17:00:12",
+    "platform": "douyin",
+    "manifestRows": 10,
+    "uniqueEvents": 10
+  },
+  "collectionWindowBeijing": "2027-01-02 17:51–18:17 (Asia/Shanghai)",
+  "totals": {
+    "events": 10,
+    "eventsWithCsv": 10,
+    "eventsWithComments": 10,
+    "totalComments": 790,
+    "csvFiles": 10,
+    "statusCounts": {
+      "collected": 9,
+      "partial": 1,
+      "blocked": 0,
+      "no_comments": 0
+    },
+    "sourcePlatformCounts": {
+      "抖音": 790
+    },
+    "cappedAtTarget100": [
+      "e-20270102-451",
+      "e-20270101-775",
+      "e-20270102-522"
+    ]
+  },
+  "sourceTypeDefinition": "一级评论 = 抖音页面评论区默认排序下的顶层评论，不含楼中楼回复。",
+  "globalMethod": "抖音热榜详情页解析到对应公开视频页或图文笔记页；在环境中已有的只读浏览器会话中打开，评论由页面自身公开加载；使用原生滚轮向下加载评论区，并从页面 DOM 只读提取。部分事件用页面自身发出的公开 comment/list 响应核对可加载状态（仅读取，不签名、不重放）。CSV 中的 platform 均为评论真实来源“抖音”。",
+  "fieldRules": {
+    "user": "页面公开昵称原文（仅压缩空白）；不含 UID、sec_uid、主页链接、头像。",
+    "platform": "评论真实来源平台，均为“抖音”。",
+    "time": "采集时页面显示的相对/绝对时间原文；去除“·IP属地”后缀以保护隐私；相对时间以采集窗口 2027-01-02 17:51–18:17 (Asia/Shanghai) 为基准。",
+    "text": "页面评论正文原文；仅压缩空白并去除首尾空白；不翻译、不改写、不补写；保留原有表情文本标记与标点；未发现 HTML 标签；超过1000字符会截断（本次未发生）。",
+    "likes": "页面显示的点赞数，非负整数；页面以“万”缩写时按 1万=10000 换算并在此记录。"
+  },
+  "dedupeRule": "先按页面评论ID去重（内部字段，不写入CSV），再对“同昵称+同显示时间+同正文”的重复行仅保留1条；不按纯文本跨用户去重。",
+  "globalLimitations": [
+    "抖音页面显示的评论总数常大于页面实际可加载/展示的评论数；部分事件滚动到底（“暂时没有更多评论”）时仍少于显示总数。对差异原因未做进一步推断。",
+    "每事件目标上限100条；e-20270102-451、e-20270101-775、e-20270102-522 严格按100条截断；e-20270102-376 为99条（8条空正文已跳过）。",
+    "所有正文为空的图片/表情类评论不写入CSV（e-20270102-376跳过8条；e-20270101-775在提取阶段跳过1条）。",
+    "同昵称+同显示时间+同正文重复行共移除3条（e-20270102-210、e-20270102-485、e-20270102-509各1条）。",
+    "e-20270102-203 的2条点赞页面显示为“1.6万”“1.8万”，CSV中分别写16000、18000。",
+    "e-20270102-203 为 partial（29条），评论区滚动加载未能稳定继续；其余9个事件为 collected。无 blocked 或 no_comments 事件。",
+    "独立未登录的临时无头Edge探测在抖音评论约20条后出现“登录后可查看更多评论”登录墙，已停止且未用于本CSV，未绕过；正式采集使用环境已有只读浏览器会话（brief允许）。未导出Cookie/Token，未上传评论到任何API。"
+  ],
+  "events": [
+    {
+      "eventId": "e-20270102-521",
+      "pinKeys": [
+        "douyin-1"
+      ],
+      "rank": 1,
+      "title": "深情的牵挂",
+      "resolvedTitle": "深情的牵挂",
+      "status": "collected",
+      "commentCount": 47,
+      "csv": "douyin_e-20270102-521.csv",
+      "sourcePlatforms": [
+        "抖音"
+      ],
+      "sourceType": "一级评论（页面顶层评论）",
+      "sourceUrls": [
+        "https://www.douyin.com/hot/2854233?&trending_topic=深情的牵挂&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=0",
+        "https://www.douyin.com/video/7725983335679413538"
+      ],
+      "evidence": {
+        "hotDetailUrl": "https://www.douyin.com/hot/2854233?&trending_topic=深情的牵挂&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=0",
+        "resolvedPageUrl": "https://www.douyin.com/video/7725983335679413538",
+        "collectionPageUrl": "https://www.douyin.com/video/7725983335679413538?&sentenceId=2854233&trending_topic=%E6%B7%B1%E6%83%85%E7%9A%84%E7%89%B5%E6%8C%82&hotValue=0&position=undefined&modeFrom=hotDetail",
+        "resolvedPageTitle": "#媒体原创 “就业就学怎么样、看病就医难不难、养老托育好不好，我一直惦念着。”一句句惦念牵挂，映照着习近平总书记一次次的考察足迹，也落在我们每个“小家”的“热乎日子”里。#近镜头",
+        "publishTime": "发布时间：2027-01-02 07:21",
+        "pageDisplayedCommentCount": 48,
+        "collectedAtBeijing": "2027-01-02 17:56:33 (Asia/Shanghai)"
+      },
+      "method": "在环境中已有的只读浏览器会话打开抖音热榜详情并跳转到对应视频页；页面自身加载公开评论区。用原生滚轮逐屏向下加载，从页面 DOM 提取顶层评论的公开昵称、正文、页面显示时间和点赞数；评论ID仅用于内部去重，不写入 CSV。未调用私有接口、未伪造签名，未执行点赞/关注/评论等写操作。",
+      "limitations": "页面显示评论48；实采47条。页面自身评论接口 has_more=0，可加载列表已到末尾（接口 total=48 与47条唯一评论存在1条计数差）。",
+      "filters": {
+        "rawRowsInPageDom": 47,
+        "emptyRowsSkipped": 0,
+        "privacyRowsSkipped": 0,
+        "duplicateUserTimeTextRowsRemoved": 0,
+        "rowsTrimmedByTargetCap": 0,
+        "rowsBeforeTrim": 47,
+        "textTruncated": 0,
+        "likesConvertedFromAbbreviation": []
+      }
+    },
+    {
+      "eventId": "e-20270102-210",
+      "pinKeys": [
+        "douyin-2"
+      ],
+      "rank": 2,
+      "title": "美军对伊朗使用“炸弹之母”",
+      "resolvedTitle": "美军对伊朗使用“炸弹之母”",
+      "status": "collected",
+      "commentCount": 79,
+      "csv": "douyin_e-20270102-210.csv",
+      "sourcePlatforms": [
+        "抖音"
+      ],
+      "sourceType": "一级评论（页面顶层评论）",
+      "sourceUrls": [
+        "https://www.douyin.com/hot/2853337?&trending_topic=美军对伊朗使用“炸弹之母”&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=12184529",
+        "https://www.douyin.com/video/7726130010414763307"
+      ],
+      "evidence": {
+        "hotDetailUrl": "https://www.douyin.com/hot/2853337?&trending_topic=美军对伊朗使用“炸弹之母”&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=12184529",
+        "resolvedPageUrl": "https://www.douyin.com/video/7726130010414763307",
+        "collectionPageUrl": "https://www.douyin.com/video/7726130010414763307?&sentenceId=2853337&trending_topic=%E7%BE%8E%E5%86%9B%E5%AF%B9%E4%BC%8A%E6%9C%97%E4%BD%BF%E7%94%A8%E2%80%9C%E7%82%B8%E5%BC%B9%E4%B9%8B%E6%AF%8D%E2%80%9D&hotValue=11866263&position=1&modeFrom=hotDetail",
+        "resolvedPageTitle": "#美军向伊朗投下“炸弹之母” 军事评论员杜文龙：使用战术运输机低空投掷“炸弹之母”，展现出美军对制空权、信息情报的掌握达到很高水平。#媒体原创",
+        "publishTime": "发布时间：2027-01-02 16:50",
+        "pageDisplayedCommentCount": 103,
+        "collectedAtBeijing": "2027-01-02 17:51:47 (Asia/Shanghai)"
+      },
+      "method": "在环境中已有的只读浏览器会话打开抖音热榜详情并跳转到对应视频页；页面自身加载公开评论区。用原生滚轮逐屏向下加载，从页面 DOM 提取顶层评论的公开昵称、正文、页面显示时间和点赞数；评论ID仅用于内部去重，不写入 CSV。未调用私有接口、未伪造签名，未执行点赞/关注/评论等写操作。",
+      "limitations": "页面显示评论103；页面出现“暂时没有更多评论”时实加载80条；按 (user,time,text) 去重1条（同一用户同一分钟两次“拿下首评”），CSV为79条。接口 total 约103–105，页面未展示全部。",
+      "filters": {
+        "rawRowsInPageDom": 80,
+        "emptyRowsSkipped": 0,
+        "privacyRowsSkipped": 0,
+        "duplicateUserTimeTextRowsRemoved": 1,
+        "rowsTrimmedByTargetCap": 0,
+        "rowsBeforeTrim": 79,
+        "textTruncated": 0,
+        "likesConvertedFromAbbreviation": []
+      }
+    },
+    {
+      "eventId": "e-20270102-451",
+      "pinKeys": [
+        "douyin-3"
+      ],
+      "rank": 3,
+      "title": "伊朗对美以发动第4波打击",
+      "resolvedTitle": "伊朗对美以发动第4波打击",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "douyin_e-20270102-451.csv",
+      "sourcePlatforms": [
+        "抖音"
+      ],
+      "sourceType": "一级评论（页面顶层评论）",
+      "sourceUrls": [
+        "https://www.douyin.com/hot/2853740?&trending_topic=伊朗对美以发动第4波打击&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=11789245",
+        "https://www.douyin.com/video/7726062939592985883"
+      ],
+      "evidence": {
+        "hotDetailUrl": "https://www.douyin.com/hot/2853740?&trending_topic=伊朗对美以发动第4波打击&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=11789245",
+        "resolvedPageUrl": "https://www.douyin.com/video/7726062939592985883",
+        "collectionPageUrl": "https://www.douyin.com/video/7726062939592985883?hotValue=11604708&modeFrom=hotDetail&position=2&sentenceId=2853740&trending_topic=%E4%BC%8A%E6%9C%97%E5%AF%B9%E7%BE%8E%E4%BB%A5%E5%8F%91%E5%8A%A8%E7%AC%AC4%E6%B3%A2%E6%89%93%E5%87%BB",
+        "resolvedPageTitle": "伊朗革命卫队对美以发动代号“明确胜利”的第4波打击",
+        "publishTime": "发布时间：2027-01-02 12:30",
+        "pageDisplayedCommentCount": 1267,
+        "collectedAtBeijing": "2027-01-02 17:55:46 (Asia/Shanghai)"
+      },
+      "method": "在环境中已有的只读浏览器会话打开抖音热榜详情并跳转到对应视频页；页面自身加载公开评论区。用原生滚轮逐屏向下加载，从页面 DOM 提取顶层评论的公开昵称、正文、页面显示时间和点赞数；评论ID仅用于内部去重，不写入 CSV。未调用私有接口、未伪造签名，未执行点赞/关注/评论等写操作。",
+      "limitations": "页面显示评论1267；按 brief 目标上限仅取默认排序前100条后停止滚动。",
+      "filters": {
+        "rawRowsInPageDom": 106,
+        "emptyRowsSkipped": 0,
+        "privacyRowsSkipped": 0,
+        "duplicateUserTimeTextRowsRemoved": 0,
+        "rowsTrimmedByTargetCap": 6,
+        "rowsBeforeTrim": 106,
+        "textTruncated": 0,
+        "likesConvertedFromAbbreviation": []
+      }
+    },
+    {
+      "eventId": "e-20270102-485",
+      "pinKeys": [
+        "douyin-4"
+      ],
+      "rank": 4,
+      "title": "大冬会火炬传递",
+      "resolvedTitle": "大冬会火炬传递",
+      "status": "collected",
+      "commentCount": 90,
+      "csv": "douyin_e-20270102-485.csv",
+      "sourcePlatforms": [
+        "抖音"
+      ],
+      "sourceType": "一级评论（页面顶层评论）",
+      "sourceUrls": [
+        "https://www.douyin.com/hot/2854066?&trending_topic=大冬会火炬传递&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=11620178",
+        "https://www.douyin.com/video/7726084511259282729"
+      ],
+      "evidence": {
+        "hotDetailUrl": "https://www.douyin.com/hot/2854066?&trending_topic=大冬会火炬传递&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=11620178",
+        "resolvedPageUrl": "https://www.douyin.com/video/7726084511259282729",
+        "collectionPageUrl": "https://www.douyin.com/video/7726084511259282729?hotValue=11598799&modeFrom=hotDetail&position=3&sentenceId=2854066&trending_topic=%E5%A4%A7%E5%86%AC%E4%BC%9A%E7%81%AB%E7%82%AC%E4%BC%A0%E9%80%92",
+        "resolvedPageTitle": "这样的长春大冬会火炬传递 谁能不爱？（记者：唐铭泽、许畅、周万鹏）",
+        "publishTime": "发布时间：2027-01-02 13:53",
+        "pageDisplayedCommentCount": 109,
+        "collectedAtBeijing": "2027-01-02 17:57:18 (Asia/Shanghai)"
+      },
+      "method": "在环境中已有的只读浏览器会话打开抖音热榜详情并跳转到对应视频页；页面自身加载公开评论区。用原生滚轮逐屏向下加载，从页面 DOM 提取顶层评论的公开昵称、正文、页面显示时间和点赞数；评论ID仅用于内部去重，不写入 CSV。未调用私有接口、未伪造签名，未执行点赞/关注/评论等写操作。",
+      "limitations": "页面显示评论109；页面出现“暂时没有更多评论”时实加载91条；按 (user,time,text) 去重1条（同一用户同一小时两次“/”），CSV为90条。",
+      "filters": {
+        "rawRowsInPageDom": 91,
+        "emptyRowsSkipped": 0,
+        "privacyRowsSkipped": 0,
+        "duplicateUserTimeTextRowsRemoved": 1,
+        "rowsTrimmedByTargetCap": 0,
+        "rowsBeforeTrim": 90,
+        "textTruncated": 0,
+        "likesConvertedFromAbbreviation": []
+      }
+    },
+    {
+      "eventId": "e-20270102-390",
+      "pinKeys": [
+        "douyin-5"
+      ],
+      "rank": 5,
+      "title": "一夜过去伊朗局势怎么样",
+      "resolvedTitle": "一夜过去 伊朗局势怎么样了",
+      "status": "collected",
+      "commentCount": 69,
+      "csv": "douyin_e-20270102-390.csv",
+      "sourcePlatforms": [
+        "抖音"
+      ],
+      "sourceType": "一级评论（页面顶层评论）",
+      "sourceUrls": [
+        "https://www.douyin.com/hot/2853822?&trending_topic=一夜过去伊朗局势怎么样&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=11167452",
+        "https://www.douyin.com/video/7726074842503580947"
+      ],
+      "evidence": {
+        "hotDetailUrl": "https://www.douyin.com/hot/2853822?&trending_topic=一夜过去伊朗局势怎么样&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=11167452",
+        "resolvedPageUrl": "https://www.douyin.com/video/7726074842503580947",
+        "collectionPageUrl": "https://www.douyin.com/video/7726074842503580947?hotValue=11247328&modeFrom=hotDetail&position=4&sentenceId=2853822&trending_topic=%E4%B8%80%E5%A4%9C%E8%BF%87%E5%8E%BB%E4%BC%8A%E6%9C%97%E5%B1%80%E5%8A%BF%E6%80%8E%E4%B9%88%E6%A0%B7",
+        "resolvedPageTitle": "记者直击：一夜过去，伊朗局势怎么样？ #媒体原创",
+        "publishTime": "发布时间：2027-01-02 13:16",
+        "pageDisplayedCommentCount": 101,
+        "collectedAtBeijing": "2027-01-02 17:57:55 (Asia/Shanghai)"
+      },
+      "method": "在环境中已有的只读浏览器会话打开抖音热榜详情并跳转到对应视频页；页面自身加载公开评论区。用原生滚轮逐屏向下加载，从页面 DOM 提取顶层评论的公开昵称、正文、页面显示时间和点赞数；评论ID仅用于内部去重，不写入 CSV。未调用私有接口、未伪造签名，未执行点赞/关注/评论等写操作。",
+      "limitations": "页面显示评论101；页面出现“暂时没有更多评论”时实加载69条。",
+      "filters": {
+        "rawRowsInPageDom": 69,
+        "emptyRowsSkipped": 0,
+        "privacyRowsSkipped": 0,
+        "duplicateUserTimeTextRowsRemoved": 0,
+        "rowsTrimmedByTargetCap": 0,
+        "rowsBeforeTrim": 69,
+        "textTruncated": 0,
+        "likesConvertedFromAbbreviation": []
+      }
+    },
+    {
+      "eventId": "e-20270102-376",
+      "pinKeys": [
+        "douyin-6"
+      ],
+      "rank": 6,
+      "title": "独行侠战胜火箭",
+      "resolvedTitle": "独行侠战胜火箭",
+      "status": "collected",
+      "commentCount": 99,
+      "csv": "douyin_e-20270102-376.csv",
+      "sourcePlatforms": [
+        "抖音"
+      ],
+      "sourceType": "一级评论（页面顶层评论）",
+      "sourceUrls": [
+        "https://www.douyin.com/hot/2853669?&trending_topic=独行侠战胜火箭&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=10573020",
+        "https://www.douyin.com/video/7726057879685424100"
+      ],
+      "evidence": {
+        "hotDetailUrl": "https://www.douyin.com/hot/2853669?&trending_topic=独行侠战胜火箭&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=10573020",
+        "resolvedPageUrl": "https://www.douyin.com/video/7726057879685424100",
+        "collectionPageUrl": "https://www.douyin.com/video/7726057879685424100?hotValue=10480440&modeFrom=hotDetail&position=6&sentenceId=2853669&trending_topic=%E7%8B%AC%E8%A1%8C%E4%BE%A0%E6%88%98%E8%83%9C%E7%81%AB%E7%AE%AD",
+        "resolvedPageTitle": "真是强队？欧文弗拉格缺阵仍胜火箭！ #独行侠战胜火箭 阿尔达马、萨瑟迎来爆发均砍20+，独行侠战胜火箭升至西部第三！",
+        "publishTime": "发布时间：2027-01-02 12:10",
+        "pageDisplayedCommentCount": 1841,
+        "collectedAtBeijing": "2027-01-02 17:59:57 (Asia/Shanghai)"
+      },
+      "method": "在环境中已有的只读浏览器会话打开抖音热榜详情并跳转到对应视频页；页面自身加载公开评论区。用原生滚轮逐屏向下加载，从页面 DOM 提取顶层评论的公开昵称、正文、页面显示时间和点赞数；评论ID仅用于内部去重，不写入 CSV。未调用私有接口、未伪造签名，未执行点赞/关注/评论等写操作。",
+      "limitations": "页面显示评论1841；加载107条后停止（达到目标上限）；其中8条正文为空（图片/表情类）已跳过，CSV为99条。",
+      "filters": {
+        "rawRowsInPageDom": 107,
+        "emptyRowsSkipped": 8,
+        "privacyRowsSkipped": 0,
+        "duplicateUserTimeTextRowsRemoved": 0,
+        "rowsTrimmedByTargetCap": 0,
+        "rowsBeforeTrim": 99,
+        "textTruncated": 0,
+        "likesConvertedFromAbbreviation": []
+      }
+    },
+    {
+      "eventId": "e-20270102-203",
+      "pinKeys": [
+        "douyin-7"
+      ],
+      "rank": 7,
+      "title": "2027去迎接应该你的更好的明天",
+      "resolvedTitle": "2027去迎接应该你的更好的明天",
+      "status": "partial",
+      "commentCount": 29,
+      "csv": "douyin_e-20270102-203.csv",
+      "sourcePlatforms": [
+        "抖音"
+      ],
+      "sourceType": "一级评论（页面顶层评论）",
+      "sourceUrls": [
+        "https://www.douyin.com/hot/2852890?&trending_topic=2027去迎接应该你的更好的明天&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=10447559",
+        "https://www.douyin.com/note/7725796322825338987"
+      ],
+      "evidence": {
+        "hotDetailUrl": "https://www.douyin.com/hot/2852890?&trending_topic=2027去迎接应该你的更好的明天&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=10447559",
+        "resolvedPageUrl": "https://www.douyin.com/note/7725796322825338987",
+        "collectionPageUrl": "https://www.douyin.com/note/7725796322825338987",
+        "resolvedPageTitle": "去迎接应该你的 更好的明天",
+        "publishTime": null,
+        "pageDisplayedCommentCount": null,
+        "collectedAtBeijing": "2027-01-02 18:00:43 (Asia/Shanghai)"
+      },
+      "method": "在环境中已有的只读浏览器会话打开对应抖音图文笔记页；点击页面可见的“评论”标签后，用原生滚轮在评论区加载；从页面 DOM 提取顶层评论的公开昵称、正文、页面显示时间和点赞数；评论ID仅用于内部去重，不写入 CSV。未绕过登录墙/验证码，未执行任何写操作。",
+      "limitations": "图文笔记页（/note/）评论组件初始可读29条；评论区滚动加载未能稳定继续，未获得页面显示评论总数；状态 partial。未出现登录墙或验证码提示。",
+      "filters": {
+        "rawRowsInPageDom": 29,
+        "emptyRowsSkipped": 0,
+        "privacyRowsSkipped": 0,
+        "duplicateUserTimeTextRowsRemoved": 0,
+        "rowsTrimmedByTargetCap": 0,
+        "rowsBeforeTrim": 29,
+        "textTruncated": 0,
+        "likesConvertedFromAbbreviation": [
+          {
+            "original": "1.6万",
+            "value": 16000
+          },
+          {
+            "original": "1.8万",
+            "value": 18000
+          }
+        ]
+      }
+    },
+    {
+      "eventId": "e-20270101-775",
+      "pinKeys": [
+        "douyin-8"
+      ],
+      "rank": 8,
+      "title": "恭喜你刷到我2027第一条抖音",
+      "resolvedTitle": "恭喜你刷到我2027第一条抖音",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "douyin_e-20270101-775.csv",
+      "sourcePlatforms": [
+        "抖音"
+      ],
+      "sourceType": "一级评论（页面顶层评论）",
+      "sourceUrls": [
+        "https://www.douyin.com/hot/2850231?&trending_topic=恭喜你刷到我2027第一条抖音&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=9314969",
+        "https://www.douyin.com/note/7725498776210711522",
+        "https://www.douyin.com/video/7725498776210711522"
+      ],
+      "evidence": {
+        "hotDetailUrl": "https://www.douyin.com/hot/2850231?&trending_topic=恭喜你刷到我2027第一条抖音&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=9314969",
+        "resolvedPageUrl": "https://www.douyin.com/note/7725498776210711522",
+        "collectionPageUrl": "https://www.douyin.com/note/7725498776210711522",
+        "resolvedPageTitle": "恭喜你刷到了我2027年的的第一条视频",
+        "publishTime": "2027-01-01 00:00:53",
+        "pageDisplayedCommentCount": 142,
+        "collectedAtBeijing": "2027-01-02 18:17:45 (Asia/Shanghai)"
+      },
+      "method": "在环境中已有的只读浏览器会话打开对应抖音图文笔记页；点击页面可见的“评论”标签后，用原生滚轮在评论区加载；从页面 DOM 提取顶层评论的公开昵称、正文、页面显示时间和点赞数；评论ID仅用于内部去重，不写入 CSV。未绕过登录墙/验证码，未执行任何写操作。本事件合并了页内评论组件已公开加载的列表（可见列表与预载列表）并按评论ID去重。",
+      "limitations": "页面显示评论142；按 brief 目标上限取100条。合并图文笔记页内评论组件两处已公开加载的列表并按评论ID去重，共102条有效（另有1条空正文已跳过），最终取前100条。独立未登录无头探测在约20条后出现登录墙，未绕过、未用于本CSV。",
+      "filters": {
+        "rawRowsInPageDom": 102,
+        "emptyRowsSkipped": 0,
+        "privacyRowsSkipped": 0,
+        "duplicateUserTimeTextRowsRemoved": 0,
+        "rowsTrimmedByTargetCap": 2,
+        "rowsBeforeTrim": 102,
+        "textTruncated": 0,
+        "likesConvertedFromAbbreviation": []
+      }
+    },
+    {
+      "eventId": "e-20270102-522",
+      "pinKeys": [
+        "douyin-9"
+      ],
+      "rank": 9,
+      "title": "伊朗外长称美国是流氓国家",
+      "resolvedTitle": "伊朗外长称美国是流氓国家",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "douyin_e-20270102-522.csv",
+      "sourcePlatforms": [
+        "抖音"
+      ],
+      "sourceType": "一级评论（页面顶层评论）",
+      "sourceUrls": [
+        "https://www.douyin.com/hot/2853590?&trending_topic=伊朗外长称美国是流氓国家&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=9266955",
+        "https://www.douyin.com/video/7726049444671622435"
+      ],
+      "evidence": {
+        "hotDetailUrl": "https://www.douyin.com/hot/2853590?&trending_topic=伊朗外长称美国是流氓国家&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=9266955",
+        "resolvedPageUrl": "https://www.douyin.com/video/7726049444671622435",
+        "collectionPageUrl": "https://www.douyin.com/video/7726049444671622435?hotValue=9266955&hotValue=9266955&modeFrom=hotDetail&modeFrom=hotDetail&position=1&position=1&sentenceId=2853590&trending_topic=%E4%BC%8A%E6%9C%97%E5%A4%96%E9%95%BF%E7%A7%B0%E7%BE%8E%E5%9B%BD%E6%98%AF%E6%B5%81%E6%B0%93%E5%9B%BD%E5%AE%B6&trending_topic=%E4%BC%8A%E6%9C%97%E5%A4%96%E9%95%BF%E7%A7%B0%E7%BE%8E%E5%9B%BD%E6%98%AF%E6%B5%81%E6%B0%93%E5%9B%BD%E5%AE%B6",
+        "resolvedPageTitle": "伊朗外长：美国是一个流氓国家",
+        "publishTime": "发布时间：2027-01-02 11:37",
+        "pageDisplayedCommentCount": 175,
+        "collectedAtBeijing": "2027-01-02 18:14:40 (Asia/Shanghai)"
+      },
+      "method": "在环境中已有的只读浏览器会话打开抖音热榜详情并跳转到对应视频页；页面自身加载公开评论区。用原生滚轮逐屏向下加载，从页面 DOM 提取顶层评论的公开昵称、正文、页面显示时间和点赞数；评论ID仅用于内部去重，不写入 CSV。未调用私有接口、未伪造签名，未执行点赞/关注/评论等写操作。",
+      "limitations": "页面显示评论175；按 brief 目标上限仅取默认排序前100条后停止滚动。",
+      "filters": {
+        "rawRowsInPageDom": 105,
+        "emptyRowsSkipped": 0,
+        "privacyRowsSkipped": 0,
+        "duplicateUserTimeTextRowsRemoved": 0,
+        "rowsTrimmedByTargetCap": 5,
+        "rowsBeforeTrim": 105,
+        "textTruncated": 0,
+        "likesConvertedFromAbbreviation": []
+      }
+    },
+    {
+      "eventId": "e-20270102-509",
+      "pinKeys": [
+        "douyin-10"
+      ],
+      "rank": 10,
+      "title": "美国驻伊拉克使馆遭袭击",
+      "resolvedTitle": "美国驻伊拉克使馆遭袭击",
+      "status": "collected",
+      "commentCount": 77,
+      "csv": "douyin_e-20270102-509.csv",
+      "sourcePlatforms": [
+        "抖音"
+      ],
+      "sourceType": "一级评论（页面顶层评论）",
+      "sourceUrls": [
+        "https://www.douyin.com/hot/2853941?&trending_topic=美国驻伊拉克使馆遭袭击&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=9266921",
+        "https://www.douyin.com/video/7726097908801490212"
+      ],
+      "evidence": {
+        "hotDetailUrl": "https://www.douyin.com/hot/2853941?&trending_topic=美国驻伊拉克使馆遭袭击&previous_page=main_page&enter_method=trending_topic&modeFrom=hotDetail&tab_name=trend&position=1&hotValue=9266921",
+        "resolvedPageUrl": "https://www.douyin.com/video/7726097908801490212",
+        "collectionPageUrl": "https://www.douyin.com/video/7726097908801490212?hotValue=9266921&hotValue=9266921&modeFrom=hotDetail&modeFrom=hotDetail&position=1&position=1&sentenceId=2853941&trending_topic=%E7%BE%8E%E5%9B%BD%E9%A9%BB%E4%BC%8A%E6%8B%89%E5%85%8B%E4%BD%BF%E9%A6%86%E9%81%AD%E8%A2%AD%E5%87%BB&trending_topic=%E7%BE%8E%E5%9B%BD%E9%A9%BB%E4%BC%8A%E6%8B%89%E5%85%8B%E4%BD%BF%E9%A6%86%E9%81%AD%E8%A2%AD%E5%87%BB",
+        "resolvedPageTitle": "美国驻伊拉克使馆遭无人机袭击 馆区内升起浓烟",
+        "publishTime": "发布时间：2027-01-02 14:45",
+        "pageDisplayedCommentCount": 80,
+        "collectedAtBeijing": "2027-01-02 18:15:49 (Asia/Shanghai)"
+      },
+      "method": "在环境中已有的只读浏览器会话打开抖音热榜详情并跳转到对应视频页；页面自身加载公开评论区。用原生滚轮逐屏向下加载，从页面 DOM 提取顶层评论的公开昵称、正文、页面显示时间和点赞数；评论ID仅用于内部去重，不写入 CSV。未调用私有接口、未伪造签名，未执行点赞/关注/评论等写操作。",
+      "limitations": "页面显示评论80；滚轮加载到78条后不再增长且未出现“暂时没有更多评论”提示；按 (user,time,text) 去重1条，CSV为77条。未出现登录墙或验证码。",
+      "filters": {
+        "rawRowsInPageDom": 78,
+        "emptyRowsSkipped": 0,
+        "privacyRowsSkipped": 0,
+        "duplicateUserTimeTextRowsRemoved": 1,
+        "rowsTrimmedByTargetCap": 0,
+        "rowsBeforeTrim": 77,
+        "textTruncated": 0,
+        "likesConvertedFromAbbreviation": []
+      }
+    }
+  ]
+}

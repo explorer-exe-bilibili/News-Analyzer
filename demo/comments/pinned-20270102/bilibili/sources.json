@@ -1,0 +1,1643 @@
+{
+  "schemaVersion": 1,
+  "group": "bilibili",
+  "platform": "B站",
+  "commentPlatformColumn": "B站",
+  "directory": "demo/comments/pinned-20270102/bilibili",
+  "generatedAt": "2027-01-02T17:50:39+08:00",
+  "snapshot": "demo/comments/pinned-20270102/manifest.json（pinSnapshotUpdatedAt 2027-01-02 17:00:12，bilibili 组 10 行 / 10 个唯一 eventId）",
+  "collectionRun": {
+    "startedAt": "2027-01-02T17:47:57+08:00",
+    "finishedAt": "2027-01-02T17:49:34+08:00",
+    "timeZone": "Asia/Shanghai (UTC+8)",
+    "trigger": "观澜项目 frozen Top10 快照评论补采（bilibili 组）",
+    "executor": "comments-bilibili 子代理"
+  },
+  "access": {
+    "loginRequired": false,
+    "sessionUsed": "无账号、无 Cookie/token、无签名；仅普通浏览器 User-Agent 与 B站视频页 Referer",
+    "rateLimit": "所有请求单线程串行，间隔 1.5 秒（同一事件内及事件之间）；网络错误最多重试 3 次",
+    "captchaOrRiskControlEncountered": false,
+    "httpOutcome": "全部请求 HTTP 200、业务 code=0；无 412/429/-412、无验证码、无重试",
+    "uploadedToApi": false,
+    "modifiedOtherFiles": false
+  },
+  "targets": {
+    "uniqueEventIds": 10,
+    "eventsPerRun": 10,
+    "targetPerEvent": "20-100 条真实公开评论",
+    "chosenCapPerEvent": 100,
+    "note": "每事件按热门顺序取前 100 条去重后的一级评论；10 个事件均达到 100 条上限，故均为 collected。"
+  },
+  "totals": {
+    "events": 10,
+    "csvCount": 10,
+    "totalComments": 1000,
+    "totalLikes": 142295,
+    "collectedEvents": 10,
+    "partialEvents": 0,
+    "blockedEvents": 0,
+    "noCommentsEvents": 0,
+    "replyPageRequests": 56,
+    "viewRequests": 10,
+    "totalHttpRequests": 66,
+    "rawRepliesReturned": 1112,
+    "dupRpidRemoved": 1,
+    "dupTextRemoved": 4,
+    "skippedEmptyText": 0,
+    "truncatedTexts": 0,
+    "piiMaskedText": 0,
+    "piiMaskedUser": 0,
+    "topRepliesExcluded": 5,
+    "sourcePlatforms": {
+      "B站": 1000
+    },
+    "sourceTypes": {
+      "一级评论": 1000
+    },
+    "eventsReachingTarget": 10,
+    "averageCommentsPerEvent": 100.0
+  },
+  "qualityChecks": {
+    "all10ManifestBilibiliRowsCovered": true,
+    "allVideoTitlesExactMatchManifest": true,
+    "csvCountEqualsEventsWithData": true,
+    "strictUtf8NoBom": true,
+    "headerExact_user_platform_time_text_likes": true,
+    "rfc4180ParseeableFiveColumns": true,
+    "crlfOnlyRecordSeparators": true,
+    "likesNonNegativeIntegers": true,
+    "timeFormatYYYY-MM-DD_HH:mm": true,
+    "userAndTextNonEmpty": true,
+    "uniqueNormalizedTextWithinEachCsv": true,
+    "residualPiiHitsInFinalCsv": 0,
+    "validatorReport": {
+      "events": 10,
+      "csvCount": 10,
+      "totalRows": 1000,
+      "problems": []
+    }
+  },
+  "events": [
+    {
+      "eventId": "e-20270102-519",
+      "pinKeys": [
+        "bilibili-1"
+      ],
+      "rank": 1,
+      "title": "《千万别报恩》「开番了!可灵原创动画大赛」",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "bilibili_e-20270102-519.csv",
+      "sourcePlatforms": [
+        "B站"
+      ],
+      "sourceType": "一级评论",
+      "bvid": "BV1hC2vzXEWT",
+      "aid": 117886467182422,
+      "videoTitle": "《千万别报恩》「开番了!可灵原创动画大赛」",
+      "videoOwnerPublicNickname": "Flicker2045",
+      "titleMatchExact": true,
+      "titleMatchNormalized": true,
+      "videoUrl": "https://www.bilibili.com/video/BV1hC2vzXEWT",
+      "sourceUrls": [
+        "https://www.bilibili.com/video/BV1hC2vzXEWT",
+        "https://api.bilibili.com/x/web-interface/view?bvid=BV1hC2vzXEWT",
+        "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117886467182422&mode=3&ps=20"
+      ],
+      "viewApiUrl": "https://api.bilibili.com/x/web-interface/view?bvid=BV1hC2vzXEWT",
+      "replyApiBase": "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117886467182422&mode=3&ps=20",
+      "nextCursorsRequested": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "requests": [
+        {
+          "next": 0,
+          "httpStatus": 200,
+          "replies": 19,
+          "cursorNext": 2,
+          "isEnd": false,
+          "allCount": 487
+        },
+        {
+          "next": 2,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 3,
+          "isEnd": false,
+          "allCount": 487
+        },
+        {
+          "next": 3,
+          "httpStatus": 200,
+          "replies": 19,
+          "cursorNext": 4,
+          "isEnd": false,
+          "allCount": 487
+        },
+        {
+          "next": 4,
+          "httpStatus": 200,
+          "replies": 19,
+          "cursorNext": 5,
+          "isEnd": false,
+          "allCount": 487
+        },
+        {
+          "next": 5,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 6,
+          "isEnd": false,
+          "allCount": 487
+        },
+        {
+          "next": 6,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 7,
+          "isEnd": false,
+          "allCount": 487
+        }
+      ],
+      "method": "1) 用 B站官方公开接口 GET /x/web-interface/view?bvid=<BVID> 核对返回的 title 与 manifest/TASK.md 的标题逐字一致，并取得 aid 与实时互动计数；2) 以 GET /x/v2/reply/main?type=1&oid=<aid>&mode=3&ps=20&next=<cursor> 从 next=0 起按 data.cursor.next 顺序匿名读取，每页只取 data.replies 一级评论；3) 按 rpid 去重，再按归一化文本键（NFKC、英文小写、去除空白与零宽字符，保留标点）去重，保持接口顺序，收集到 100 条即停；4) user 取公开昵称 member.uname，time 由 ctime 换算为北京时间 YYYY-MM-DD HH:mm，text 取 content.message 清洗，likes 取 like 整数；5) 扫描并对疑似手机号/邮箱/身份证号/带标签 QQ 号打码（本批实际命中 0 条）。",
+      "limitations": [
+        "仅采集 B站热门排序（reply/main 的 mode=3）前若干页中 data.replies 的一级评论；达到 100 条去重后即停止，不是全量评论，也不是随机抽样。",
+        "不含楼中楼（二级回复）；顶部/置顶评论 data.top_replies 不单独纳入（各事件实际排除数量见 topRepliesExcluded），仅在后续分页的 data.replies 中出现时才按普通一级评论处理。",
+        "点赞数、评论总数 all_count 与排序均为 2027-01-02 采集时刻的实时快照；CSV 不含 eventId、rpid、mid/aid 之外的任何用户标识，评论时间与点赞之后可能变化。",
+        "评论正文仅做 HTML 去标签/实体解码、零宽字符移除与空白折叠（多行压为单行），超 1000 字符才会截断（本批 0 条）；保留 B站表情代码（如 [doge]）、emoji 与原有标点，不改写、不翻译、不补写。",
+        "未登录、未携带 Cookie/token、未伪造签名、未绕过验证码或风控；请求间隔 1.5 秒。若平台后续变更接口或风控，需重新核对可用性。",
+        "本组没有采用知乎回答或其它平台内容替代；CSV 的 platform 列全部为评论的真实来源平台「B站」。",
+        "事件跟踪的是 B站热榜视频本身，评论为该视频评论区的公开用户发言，不代表全体网民意见；B站热门排序具有选择偏差，仅适合作为真实公开评论文本与演示语料。"
+      ],
+      "collectedAt": "2027-01-02T17:47:57+08:00",
+      "collectionTimeZone": "Asia/Shanghai (UTC+8)",
+      "allCountAtCollection": 487,
+      "statSnapshotAtCollection": {
+        "view": 805062,
+        "like": 50410,
+        "reply": 487,
+        "danmaku": 302,
+        "favorite": 7046,
+        "coin": 7183,
+        "share": 1058
+      },
+      "pages": 6,
+      "rawRepliesReturnedAcrossPages": 117,
+      "recordsRetained": 100,
+      "reachedTargetLimit": true,
+      "stopReason": "reached_target_100",
+      "dedupe": {
+        "rpidDuplicatesRemoved": 0,
+        "normalizedTextDuplicatesRemoved": 1,
+        "emptyTextSkipped": 0,
+        "uniqueTextsRetained": 100
+      },
+      "topRepliesExcluded": 0,
+      "truncatedTextsOver1000": 0,
+      "piiMasking": {
+        "textsMasked": 0,
+        "nicknamesMasked": 0,
+        "byType": {
+          "phone": 0,
+          "email": 0,
+          "id": 0,
+          "qq": 0
+        },
+        "residualHitsInFinalCsv": 0
+      },
+      "commentTimeRange": [
+        "2027-01-01 20:03",
+        "2027-01-02 17:40"
+      ],
+      "likesSum": 6111,
+      "likesMin": 0,
+      "likesMax": 1358,
+      "zeroLikeCount": 18,
+      "uniqueUsers": 95,
+      "uniqueTexts": 100,
+      "maxTextLength": 339,
+      "elapsedSeconds": 9.2,
+      "privacy": "CSV 仅含公开昵称与原评论正文/时间/点赞/来源平台；不含 UID、主页链接、手机号、邮箱、身份证号或评论 rpid。",
+      "evidenceNote": "评论内容来自上述 B站官方公开 JSON 接口的实时响应；接口原始响应含 rpid/mid 等字段，仅在内存中用于提取与去重，未落盘为交付文件。",
+      "csvSha256": "095fe46b7dfedb446cfdf17830838bdf66dde6e2121f07b474b72d0f6df13d45",
+      "csvBytes": 12118,
+      "csvEncoding": "UTF-8 (no BOM)",
+      "csvLineEnding": "CRLF (RFC4180)",
+      "csvColumns": [
+        "user",
+        "platform",
+        "time",
+        "text",
+        "likes"
+      ],
+      "csvQuotedDataRows": 13
+    },
+    {
+      "eventId": "e-20270102-058",
+      "pinKeys": [
+        "bilibili-2"
+      ],
+      "rank": 2,
+      "title": "《真正の信息位》",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "bilibili_e-20270102-058.csv",
+      "sourcePlatforms": [
+        "B站"
+      ],
+      "sourceType": "一级评论",
+      "bvid": "BV1w42tzHE9j",
+      "aid": 117882725862899,
+      "videoTitle": "《真正の信息位》",
+      "videoOwnerPublicNickname": "伤心欲茄222",
+      "titleMatchExact": true,
+      "titleMatchNormalized": true,
+      "videoUrl": "https://www.bilibili.com/video/BV1w42tzHE9j",
+      "sourceUrls": [
+        "https://www.bilibili.com/video/BV1w42tzHE9j",
+        "https://api.bilibili.com/x/web-interface/view?bvid=BV1w42tzHE9j",
+        "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117882725862899&mode=3&ps=20"
+      ],
+      "viewApiUrl": "https://api.bilibili.com/x/web-interface/view?bvid=BV1w42tzHE9j",
+      "replyApiBase": "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117882725862899&mode=3&ps=20",
+      "nextCursorsRequested": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "requests": [
+        {
+          "next": 0,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 2,
+          "isEnd": false,
+          "allCount": 4934
+        },
+        {
+          "next": 2,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 3,
+          "isEnd": false,
+          "allCount": 4934
+        },
+        {
+          "next": 3,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 4,
+          "isEnd": false,
+          "allCount": 4934
+        },
+        {
+          "next": 4,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 5,
+          "isEnd": false,
+          "allCount": 4934
+        },
+        {
+          "next": 5,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 6,
+          "isEnd": false,
+          "allCount": 4934
+        }
+      ],
+      "method": "1) 用 B站官方公开接口 GET /x/web-interface/view?bvid=<BVID> 核对返回的 title 与 manifest/TASK.md 的标题逐字一致，并取得 aid 与实时互动计数；2) 以 GET /x/v2/reply/main?type=1&oid=<aid>&mode=3&ps=20&next=<cursor> 从 next=0 起按 data.cursor.next 顺序匿名读取，每页只取 data.replies 一级评论；3) 按 rpid 去重，再按归一化文本键（NFKC、英文小写、去除空白与零宽字符，保留标点）去重，保持接口顺序，收集到 100 条即停；4) user 取公开昵称 member.uname，time 由 ctime 换算为北京时间 YYYY-MM-DD HH:mm，text 取 content.message 清洗，likes 取 like 整数；5) 扫描并对疑似手机号/邮箱/身份证号/带标签 QQ 号打码（本批实际命中 0 条）。",
+      "limitations": [
+        "仅采集 B站热门排序（reply/main 的 mode=3）前若干页中 data.replies 的一级评论；达到 100 条去重后即停止，不是全量评论，也不是随机抽样。",
+        "不含楼中楼（二级回复）；顶部/置顶评论 data.top_replies 不单独纳入（各事件实际排除数量见 topRepliesExcluded），仅在后续分页的 data.replies 中出现时才按普通一级评论处理。",
+        "点赞数、评论总数 all_count 与排序均为 2027-01-02 采集时刻的实时快照；CSV 不含 eventId、rpid、mid/aid 之外的任何用户标识，评论时间与点赞之后可能变化。",
+        "评论正文仅做 HTML 去标签/实体解码、零宽字符移除与空白折叠（多行压为单行），超 1000 字符才会截断（本批 0 条）；保留 B站表情代码（如 [doge]）、emoji 与原有标点，不改写、不翻译、不补写。",
+        "未登录、未携带 Cookie/token、未伪造签名、未绕过验证码或风控；请求间隔 1.5 秒。若平台后续变更接口或风控，需重新核对可用性。",
+        "本组没有采用知乎回答或其它平台内容替代；CSV 的 platform 列全部为评论的真实来源平台「B站」。",
+        "事件跟踪的是 B站热榜视频本身，评论为该视频评论区的公开用户发言，不代表全体网民意见；B站热门排序具有选择偏差，仅适合作为真实公开评论文本与演示语料。"
+      ],
+      "collectedAt": "2027-01-02T17:48:06+08:00",
+      "collectionTimeZone": "Asia/Shanghai (UTC+8)",
+      "allCountAtCollection": 4934,
+      "statSnapshotAtCollection": {
+        "view": 2449375,
+        "like": 230327,
+        "reply": 4934,
+        "danmaku": 2538,
+        "favorite": 27879,
+        "coin": 4632,
+        "share": 6888
+      },
+      "pages": 5,
+      "rawRepliesReturnedAcrossPages": 100,
+      "recordsRetained": 100,
+      "reachedTargetLimit": true,
+      "stopReason": "reached_target_100",
+      "dedupe": {
+        "rpidDuplicatesRemoved": 0,
+        "normalizedTextDuplicatesRemoved": 0,
+        "emptyTextSkipped": 0,
+        "uniqueTextsRetained": 100
+      },
+      "topRepliesExcluded": 0,
+      "truncatedTextsOver1000": 0,
+      "piiMasking": {
+        "textsMasked": 0,
+        "nicknamesMasked": 0,
+        "byType": {
+          "phone": 0,
+          "email": 0,
+          "id": 0,
+          "qq": 0
+        },
+        "residualHitsInFinalCsv": 0
+      },
+      "commentTimeRange": [
+        "2027-01-01 12:01",
+        "2027-01-02 17:43"
+      ],
+      "likesSum": 40442,
+      "likesMin": 1,
+      "likesMax": 6815,
+      "zeroLikeCount": 0,
+      "uniqueUsers": 99,
+      "uniqueTexts": 100,
+      "maxTextLength": 89,
+      "elapsedSeconds": 9.0,
+      "privacy": "CSV 仅含公开昵称与原评论正文/时间/点赞/来源平台；不含 UID、主页链接、手机号、邮箱、身份证号或评论 rpid。",
+      "evidenceNote": "评论内容来自上述 B站官方公开 JSON 接口的实时响应；接口原始响应含 rpid/mid 等字段，仅在内存中用于提取与去重，未落盘为交付文件。",
+      "csvSha256": "8bbb57c2682a5d3a7028694d3407e16809b2fe35facbef436a60f663d7092e86",
+      "csvBytes": 9476,
+      "csvEncoding": "UTF-8 (no BOM)",
+      "csvLineEnding": "CRLF (RFC4180)",
+      "csvColumns": [
+        "user",
+        "platform",
+        "time",
+        "text",
+        "likes"
+      ],
+      "csvQuotedDataRows": 28
+    },
+    {
+      "eventId": "e-20270102-450",
+      "pinKeys": [
+        "bilibili-3"
+      ],
+      "rank": 3,
+      "title": "🐔替宗主\"你干嘛\"的坤🐔【鬼畜星探】",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "bilibili_e-20270102-450.csv",
+      "sourcePlatforms": [
+        "B站"
+      ],
+      "sourceType": "一级评论",
+      "bvid": "BV1on2bz5Es2",
+      "aid": 117882138726226,
+      "videoTitle": "🐔替宗主\"你干嘛\"的坤🐔【鬼畜星探】",
+      "videoOwnerPublicNickname": "浪迹天涯的小光",
+      "titleMatchExact": true,
+      "titleMatchNormalized": true,
+      "videoUrl": "https://www.bilibili.com/video/BV1on2bz5Es2",
+      "sourceUrls": [
+        "https://www.bilibili.com/video/BV1on2bz5Es2",
+        "https://api.bilibili.com/x/web-interface/view?bvid=BV1on2bz5Es2",
+        "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117882138726226&mode=3&ps=20"
+      ],
+      "viewApiUrl": "https://api.bilibili.com/x/web-interface/view?bvid=BV1on2bz5Es2",
+      "replyApiBase": "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117882138726226&mode=3&ps=20",
+      "nextCursorsRequested": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "requests": [
+        {
+          "next": 0,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 2,
+          "isEnd": false,
+          "allCount": 2240
+        },
+        {
+          "next": 2,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 3,
+          "isEnd": false,
+          "allCount": 2240
+        },
+        {
+          "next": 3,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 4,
+          "isEnd": false,
+          "allCount": 2240
+        },
+        {
+          "next": 4,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 5,
+          "isEnd": false,
+          "allCount": 2240
+        },
+        {
+          "next": 5,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 6,
+          "isEnd": false,
+          "allCount": 2240
+        },
+        {
+          "next": 6,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 7,
+          "isEnd": false,
+          "allCount": 2240
+        }
+      ],
+      "method": "1) 用 B站官方公开接口 GET /x/web-interface/view?bvid=<BVID> 核对返回的 title 与 manifest/TASK.md 的标题逐字一致，并取得 aid 与实时互动计数；2) 以 GET /x/v2/reply/main?type=1&oid=<aid>&mode=3&ps=20&next=<cursor> 从 next=0 起按 data.cursor.next 顺序匿名读取，每页只取 data.replies 一级评论；3) 按 rpid 去重，再按归一化文本键（NFKC、英文小写、去除空白与零宽字符，保留标点）去重，保持接口顺序，收集到 100 条即停；4) user 取公开昵称 member.uname，time 由 ctime 换算为北京时间 YYYY-MM-DD HH:mm，text 取 content.message 清洗，likes 取 like 整数；5) 扫描并对疑似手机号/邮箱/身份证号/带标签 QQ 号打码（本批实际命中 0 条）。",
+      "limitations": [
+        "仅采集 B站热门排序（reply/main 的 mode=3）前若干页中 data.replies 的一级评论；达到 100 条去重后即停止，不是全量评论，也不是随机抽样。",
+        "不含楼中楼（二级回复）；顶部/置顶评论 data.top_replies 不单独纳入（各事件实际排除数量见 topRepliesExcluded），仅在后续分页的 data.replies 中出现时才按普通一级评论处理。",
+        "点赞数、评论总数 all_count 与排序均为 2027-01-02 采集时刻的实时快照；CSV 不含 eventId、rpid、mid/aid 之外的任何用户标识，评论时间与点赞之后可能变化。",
+        "评论正文仅做 HTML 去标签/实体解码、零宽字符移除与空白折叠（多行压为单行），超 1000 字符才会截断（本批 0 条）；保留 B站表情代码（如 [doge]）、emoji 与原有标点，不改写、不翻译、不补写。",
+        "未登录、未携带 Cookie/token、未伪造签名、未绕过验证码或风控；请求间隔 1.5 秒。若平台后续变更接口或风控，需重新核对可用性。",
+        "本组没有采用知乎回答或其它平台内容替代；CSV 的 platform 列全部为评论的真实来源平台「B站」。",
+        "事件跟踪的是 B站热榜视频本身，评论为该视频评论区的公开用户发言，不代表全体网民意见；B站热门排序具有选择偏差，仅适合作为真实公开评论文本与演示语料。"
+      ],
+      "collectedAt": "2027-01-02T17:48:15+08:00",
+      "collectionTimeZone": "Asia/Shanghai (UTC+8)",
+      "allCountAtCollection": 2240,
+      "statSnapshotAtCollection": {
+        "view": 966392,
+        "like": 84190,
+        "reply": 2240,
+        "danmaku": 378,
+        "favorite": 14550,
+        "coin": 2924,
+        "share": 8410
+      },
+      "pages": 6,
+      "rawRepliesReturnedAcrossPages": 120,
+      "recordsRetained": 100,
+      "reachedTargetLimit": true,
+      "stopReason": "reached_target_100",
+      "dedupe": {
+        "rpidDuplicatesRemoved": 0,
+        "normalizedTextDuplicatesRemoved": 1,
+        "emptyTextSkipped": 0,
+        "uniqueTextsRetained": 100
+      },
+      "topRepliesExcluded": 1,
+      "truncatedTextsOver1000": 0,
+      "piiMasking": {
+        "textsMasked": 0,
+        "nicknamesMasked": 0,
+        "byType": {
+          "phone": 0,
+          "email": 0,
+          "id": 0,
+          "qq": 0
+        },
+        "residualHitsInFinalCsv": 0
+      },
+      "commentTimeRange": [
+        "2027-01-01 09:10",
+        "2027-01-02 17:35"
+      ],
+      "likesSum": 7443,
+      "likesMin": 1,
+      "likesMax": 1638,
+      "zeroLikeCount": 0,
+      "uniqueUsers": 99,
+      "uniqueTexts": 100,
+      "maxTextLength": 139,
+      "elapsedSeconds": 10.5,
+      "privacy": "CSV 仅含公开昵称与原评论正文/时间/点赞/来源平台；不含 UID、主页链接、手机号、邮箱、身份证号或评论 rpid。",
+      "evidenceNote": "评论内容来自上述 B站官方公开 JSON 接口的实时响应；接口原始响应含 rpid/mid 等字段，仅在内存中用于提取与去重，未落盘为交付文件。",
+      "csvSha256": "574592b60565fdc31016fb6cc46d2b7c03cbeb71b37f86bb66e22b66ad3f4c0f",
+      "csvBytes": 8976,
+      "csvEncoding": "UTF-8 (no BOM)",
+      "csvLineEnding": "CRLF (RFC4180)",
+      "csvColumns": [
+        "user",
+        "platform",
+        "time",
+        "text",
+        "likes"
+      ],
+      "csvQuotedDataRows": 69
+    },
+    {
+      "eventId": "e-20270102-330",
+      "pinKeys": [
+        "bilibili-4"
+      ],
+      "rank": 4,
+      "title": "【独家】《凡人修仙传之慕兰之战》第31集【总第207集】",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "bilibili_e-20270102-330.csv",
+      "sourcePlatforms": [
+        "B站"
+      ],
+      "sourceType": "一级评论",
+      "bvid": "BV1pA2BzmED6",
+      "aid": 117887423483330,
+      "videoTitle": "【独家】《凡人修仙传之慕兰之战》第31集【总第207集】",
+      "videoOwnerPublicNickname": "哔哩哔哩国创",
+      "titleMatchExact": true,
+      "titleMatchNormalized": true,
+      "videoUrl": "https://www.bilibili.com/video/BV1pA2BzmED6",
+      "sourceUrls": [
+        "https://www.bilibili.com/video/BV1pA2BzmED6",
+        "https://api.bilibili.com/x/web-interface/view?bvid=BV1pA2BzmED6",
+        "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117887423483330&mode=3&ps=20"
+      ],
+      "viewApiUrl": "https://api.bilibili.com/x/web-interface/view?bvid=BV1pA2BzmED6",
+      "replyApiBase": "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117887423483330&mode=3&ps=20",
+      "nextCursorsRequested": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "requests": [
+        {
+          "next": 0,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 2,
+          "isEnd": false,
+          "allCount": 7727
+        },
+        {
+          "next": 2,
+          "httpStatus": 200,
+          "replies": 19,
+          "cursorNext": 3,
+          "isEnd": false,
+          "allCount": 7727
+        },
+        {
+          "next": 3,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 4,
+          "isEnd": false,
+          "allCount": 7727
+        },
+        {
+          "next": 4,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 5,
+          "isEnd": false,
+          "allCount": 7727
+        },
+        {
+          "next": 5,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 6,
+          "isEnd": false,
+          "allCount": 7727
+        },
+        {
+          "next": 6,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 7,
+          "isEnd": false,
+          "allCount": 7727
+        }
+      ],
+      "method": "1) 用 B站官方公开接口 GET /x/web-interface/view?bvid=<BVID> 核对返回的 title 与 manifest/TASK.md 的标题逐字一致，并取得 aid 与实时互动计数；2) 以 GET /x/v2/reply/main?type=1&oid=<aid>&mode=3&ps=20&next=<cursor> 从 next=0 起按 data.cursor.next 顺序匿名读取，每页只取 data.replies 一级评论；3) 按 rpid 去重，再按归一化文本键（NFKC、英文小写、去除空白与零宽字符，保留标点）去重，保持接口顺序，收集到 100 条即停；4) user 取公开昵称 member.uname，time 由 ctime 换算为北京时间 YYYY-MM-DD HH:mm，text 取 content.message 清洗，likes 取 like 整数；5) 扫描并对疑似手机号/邮箱/身份证号/带标签 QQ 号打码（本批实际命中 0 条）。",
+      "limitations": [
+        "仅采集 B站热门排序（reply/main 的 mode=3）前若干页中 data.replies 的一级评论；达到 100 条去重后即停止，不是全量评论，也不是随机抽样。",
+        "不含楼中楼（二级回复）；顶部/置顶评论 data.top_replies 不单独纳入（各事件实际排除数量见 topRepliesExcluded），仅在后续分页的 data.replies 中出现时才按普通一级评论处理。",
+        "点赞数、评论总数 all_count 与排序均为 2027-01-02 采集时刻的实时快照；CSV 不含 eventId、rpid、mid/aid 之外的任何用户标识，评论时间与点赞之后可能变化。",
+        "评论正文仅做 HTML 去标签/实体解码、零宽字符移除与空白折叠（多行压为单行），超 1000 字符才会截断（本批 0 条）；保留 B站表情代码（如 [doge]）、emoji 与原有标点，不改写、不翻译、不补写。",
+        "未登录、未携带 Cookie/token、未伪造签名、未绕过验证码或风控；请求间隔 1.5 秒。若平台后续变更接口或风控，需重新核对可用性。",
+        "本组没有采用知乎回答或其它平台内容替代；CSV 的 platform 列全部为评论的真实来源平台「B站」。",
+        "事件跟踪的是 B站热榜视频本身，评论为该视频评论区的公开用户发言，不代表全体网民意见；B站热门排序具有选择偏差，仅适合作为真实公开评论文本与演示语料。"
+      ],
+      "collectedAt": "2027-01-02T17:48:25+08:00",
+      "collectionTimeZone": "Asia/Shanghai (UTC+8)",
+      "allCountAtCollection": 7727,
+      "statSnapshotAtCollection": {
+        "view": 3184105,
+        "like": 105781,
+        "reply": 7725,
+        "danmaku": 61765,
+        "favorite": 20411,
+        "coin": 146993,
+        "share": 1505
+      },
+      "pages": 6,
+      "rawRepliesReturnedAcrossPages": 119,
+      "recordsRetained": 100,
+      "reachedTargetLimit": true,
+      "stopReason": "reached_target_100",
+      "dedupe": {
+        "rpidDuplicatesRemoved": 0,
+        "normalizedTextDuplicatesRemoved": 1,
+        "emptyTextSkipped": 0,
+        "uniqueTextsRetained": 100
+      },
+      "topRepliesExcluded": 1,
+      "truncatedTextsOver1000": 0,
+      "piiMasking": {
+        "textsMasked": 0,
+        "nicknamesMasked": 0,
+        "byType": {
+          "phone": 0,
+          "email": 0,
+          "id": 0,
+          "qq": 0
+        },
+        "residualHitsInFinalCsv": 0
+      },
+      "commentTimeRange": [
+        "2027-01-02 11:00",
+        "2027-01-02 15:41"
+      ],
+      "likesSum": 30910,
+      "likesMin": 36,
+      "likesMax": 4853,
+      "zeroLikeCount": 0,
+      "uniqueUsers": 94,
+      "uniqueTexts": 100,
+      "maxTextLength": 238,
+      "elapsedSeconds": 10.5,
+      "privacy": "CSV 仅含公开昵称与原评论正文/时间/点赞/来源平台；不含 UID、主页链接、手机号、邮箱、身份证号或评论 rpid。",
+      "evidenceNote": "评论内容来自上述 B站官方公开 JSON 接口的实时响应；接口原始响应含 rpid/mid 等字段，仅在内存中用于提取与去重，未落盘为交付文件。",
+      "csvSha256": "ac5b430f8c889f98c33317490289d06d35a9488ecc302a130373df9db0c30103",
+      "csvBytes": 17109,
+      "csvEncoding": "UTF-8 (no BOM)",
+      "csvLineEnding": "CRLF (RFC4180)",
+      "csvColumns": [
+        "user",
+        "platform",
+        "time",
+        "text",
+        "likes"
+      ],
+      "csvQuotedDataRows": 1
+    },
+    {
+      "eventId": "e-20270102-449",
+      "pinKeys": [
+        "bilibili-5"
+      ],
+      "rank": 5,
+      "title": "为什么今年很有年味呢，因为这些全都是我们00后的童年【AI全民制作人】",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "bilibili_e-20270102-449.csv",
+      "sourcePlatforms": [
+        "B站"
+      ],
+      "sourceType": "一级评论",
+      "bvid": "BV1Kr2Pz9EKu",
+      "aid": 117867794143046,
+      "videoTitle": "为什么今年很有年味呢，因为这些全都是我们00后的童年【AI全民制作人】",
+      "videoOwnerPublicNickname": "QQ软糖丫",
+      "titleMatchExact": true,
+      "titleMatchNormalized": true,
+      "videoUrl": "https://www.bilibili.com/video/BV1Kr2Pz9EKu",
+      "sourceUrls": [
+        "https://www.bilibili.com/video/BV1Kr2Pz9EKu",
+        "https://api.bilibili.com/x/web-interface/view?bvid=BV1Kr2Pz9EKu",
+        "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117867794143046&mode=3&ps=20"
+      ],
+      "viewApiUrl": "https://api.bilibili.com/x/web-interface/view?bvid=BV1Kr2Pz9EKu",
+      "replyApiBase": "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117867794143046&mode=3&ps=20",
+      "nextCursorsRequested": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "requests": [
+        {
+          "next": 0,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 2,
+          "isEnd": false,
+          "allCount": 1653
+        },
+        {
+          "next": 2,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 3,
+          "isEnd": false,
+          "allCount": 1653
+        },
+        {
+          "next": 3,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 4,
+          "isEnd": false,
+          "allCount": 1653
+        },
+        {
+          "next": 4,
+          "httpStatus": 200,
+          "replies": 19,
+          "cursorNext": 5,
+          "isEnd": false,
+          "allCount": 1653
+        },
+        {
+          "next": 5,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 6,
+          "isEnd": false,
+          "allCount": 1653
+        },
+        {
+          "next": 6,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 7,
+          "isEnd": false,
+          "allCount": 1653
+        }
+      ],
+      "method": "1) 用 B站官方公开接口 GET /x/web-interface/view?bvid=<BVID> 核对返回的 title 与 manifest/TASK.md 的标题逐字一致，并取得 aid 与实时互动计数；2) 以 GET /x/v2/reply/main?type=1&oid=<aid>&mode=3&ps=20&next=<cursor> 从 next=0 起按 data.cursor.next 顺序匿名读取，每页只取 data.replies 一级评论；3) 按 rpid 去重，再按归一化文本键（NFKC、英文小写、去除空白与零宽字符，保留标点）去重，保持接口顺序，收集到 100 条即停；4) user 取公开昵称 member.uname，time 由 ctime 换算为北京时间 YYYY-MM-DD HH:mm，text 取 content.message 清洗，likes 取 like 整数；5) 扫描并对疑似手机号/邮箱/身份证号/带标签 QQ 号打码（本批实际命中 0 条）。",
+      "limitations": [
+        "仅采集 B站热门排序（reply/main 的 mode=3）前若干页中 data.replies 的一级评论；达到 100 条去重后即停止，不是全量评论，也不是随机抽样。",
+        "不含楼中楼（二级回复）；顶部/置顶评论 data.top_replies 不单独纳入（各事件实际排除数量见 topRepliesExcluded），仅在后续分页的 data.replies 中出现时才按普通一级评论处理。",
+        "点赞数、评论总数 all_count 与排序均为 2027-01-02 采集时刻的实时快照；CSV 不含 eventId、rpid、mid/aid 之外的任何用户标识，评论时间与点赞之后可能变化。",
+        "评论正文仅做 HTML 去标签/实体解码、零宽字符移除与空白折叠（多行压为单行），超 1000 字符才会截断（本批 0 条）；保留 B站表情代码（如 [doge]）、emoji 与原有标点，不改写、不翻译、不补写。",
+        "未登录、未携带 Cookie/token、未伪造签名、未绕过验证码或风控；请求间隔 1.5 秒。若平台后续变更接口或风控，需重新核对可用性。",
+        "本组没有采用知乎回答或其它平台内容替代；CSV 的 platform 列全部为评论的真实来源平台「B站」。",
+        "事件跟踪的是 B站热榜视频本身，评论为该视频评论区的公开用户发言，不代表全体网民意见；B站热门排序具有选择偏差，仅适合作为真实公开评论文本与演示语料。"
+      ],
+      "collectedAt": "2027-01-02T17:48:36+08:00",
+      "collectionTimeZone": "Asia/Shanghai (UTC+8)",
+      "allCountAtCollection": 1653,
+      "statSnapshotAtCollection": {
+        "view": 2572098,
+        "like": 122628,
+        "reply": 1653,
+        "danmaku": 602,
+        "favorite": 90195,
+        "coin": 32798,
+        "share": 2944
+      },
+      "pages": 6,
+      "rawRepliesReturnedAcrossPages": 119,
+      "recordsRetained": 100,
+      "reachedTargetLimit": true,
+      "stopReason": "reached_target_100",
+      "dedupe": {
+        "rpidDuplicatesRemoved": 1,
+        "normalizedTextDuplicatesRemoved": 0,
+        "emptyTextSkipped": 0,
+        "uniqueTextsRetained": 100
+      },
+      "topRepliesExcluded": 0,
+      "truncatedTextsOver1000": 0,
+      "piiMasking": {
+        "textsMasked": 0,
+        "nicknamesMasked": 0,
+        "byType": {
+          "phone": 0,
+          "email": 0,
+          "id": 0,
+          "qq": 0
+        },
+        "residualHitsInFinalCsv": 0
+      },
+      "commentTimeRange": [
+        "2026-12-29 12:53",
+        "2027-01-02 17:33"
+      ],
+      "likesSum": 4345,
+      "likesMin": 1,
+      "likesMax": 1620,
+      "zeroLikeCount": 0,
+      "uniqueUsers": 100,
+      "uniqueTexts": 100,
+      "maxTextLength": 280,
+      "elapsedSeconds": 10.5,
+      "privacy": "CSV 仅含公开昵称与原评论正文/时间/点赞/来源平台；不含 UID、主页链接、手机号、邮箱、身份证号或评论 rpid。",
+      "evidenceNote": "评论内容来自上述 B站官方公开 JSON 接口的实时响应；接口原始响应含 rpid/mid 等字段，仅在内存中用于提取与去重，未落盘为交付文件。",
+      "csvSha256": "13bb2f4cab5e14a99d2ca2815804a339e05f1eff46775af80967def9c3665cd4",
+      "csvBytes": 11008,
+      "csvEncoding": "UTF-8 (no BOM)",
+      "csvLineEnding": "CRLF (RFC4180)",
+      "csvColumns": [
+        "user",
+        "platform",
+        "time",
+        "text",
+        "likes"
+      ],
+      "csvQuotedDataRows": 37
+    },
+    {
+      "eventId": "e-20270102-269",
+      "pinKeys": [
+        "bilibili-6"
+      ],
+      "rank": 6,
+      "title": "【AGI王】梁武锋VS马斯克【可灵AI动画百万挑战赛】",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "bilibili_e-20270102-269.csv",
+      "sourcePlatforms": [
+        "B站"
+      ],
+      "sourceType": "一级评论",
+      "bvid": "BV1hE2azVEAQ",
+      "aid": 117884755971643,
+      "videoTitle": "【AGI王】梁武锋VS马斯克【可灵AI动画百万挑战赛】",
+      "videoOwnerPublicNickname": "兰斯的画室LanceStudio",
+      "titleMatchExact": true,
+      "titleMatchNormalized": true,
+      "videoUrl": "https://www.bilibili.com/video/BV1hE2azVEAQ",
+      "sourceUrls": [
+        "https://www.bilibili.com/video/BV1hE2azVEAQ",
+        "https://api.bilibili.com/x/web-interface/view?bvid=BV1hE2azVEAQ",
+        "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117884755971643&mode=3&ps=20"
+      ],
+      "viewApiUrl": "https://api.bilibili.com/x/web-interface/view?bvid=BV1hE2azVEAQ",
+      "replyApiBase": "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117884755971643&mode=3&ps=20",
+      "nextCursorsRequested": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "requests": [
+        {
+          "next": 0,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 2,
+          "isEnd": false,
+          "allCount": 1781
+        },
+        {
+          "next": 2,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 3,
+          "isEnd": false,
+          "allCount": 1781
+        },
+        {
+          "next": 3,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 4,
+          "isEnd": false,
+          "allCount": 1781
+        },
+        {
+          "next": 4,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 5,
+          "isEnd": false,
+          "allCount": 1782
+        },
+        {
+          "next": 5,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 6,
+          "isEnd": false,
+          "allCount": 1782
+        }
+      ],
+      "method": "1) 用 B站官方公开接口 GET /x/web-interface/view?bvid=<BVID> 核对返回的 title 与 manifest/TASK.md 的标题逐字一致，并取得 aid 与实时互动计数；2) 以 GET /x/v2/reply/main?type=1&oid=<aid>&mode=3&ps=20&next=<cursor> 从 next=0 起按 data.cursor.next 顺序匿名读取，每页只取 data.replies 一级评论；3) 按 rpid 去重，再按归一化文本键（NFKC、英文小写、去除空白与零宽字符，保留标点）去重，保持接口顺序，收集到 100 条即停；4) user 取公开昵称 member.uname，time 由 ctime 换算为北京时间 YYYY-MM-DD HH:mm，text 取 content.message 清洗，likes 取 like 整数；5) 扫描并对疑似手机号/邮箱/身份证号/带标签 QQ 号打码（本批实际命中 0 条）。",
+      "limitations": [
+        "仅采集 B站热门排序（reply/main 的 mode=3）前若干页中 data.replies 的一级评论；达到 100 条去重后即停止，不是全量评论，也不是随机抽样。",
+        "不含楼中楼（二级回复）；顶部/置顶评论 data.top_replies 不单独纳入（各事件实际排除数量见 topRepliesExcluded），仅在后续分页的 data.replies 中出现时才按普通一级评论处理。",
+        "点赞数、评论总数 all_count 与排序均为 2027-01-02 采集时刻的实时快照；CSV 不含 eventId、rpid、mid/aid 之外的任何用户标识，评论时间与点赞之后可能变化。",
+        "评论正文仅做 HTML 去标签/实体解码、零宽字符移除与空白折叠（多行压为单行），超 1000 字符才会截断（本批 0 条）；保留 B站表情代码（如 [doge]）、emoji 与原有标点，不改写、不翻译、不补写。",
+        "未登录、未携带 Cookie/token、未伪造签名、未绕过验证码或风控；请求间隔 1.5 秒。若平台后续变更接口或风控，需重新核对可用性。",
+        "本组没有采用知乎回答或其它平台内容替代；CSV 的 platform 列全部为评论的真实来源平台「B站」。",
+        "事件跟踪的是 B站热榜视频本身，评论为该视频评论区的公开用户发言，不代表全体网民意见；B站热门排序具有选择偏差，仅适合作为真实公开评论文本与演示语料。"
+      ],
+      "collectedAt": "2027-01-02T17:48:46+08:00",
+      "collectionTimeZone": "Asia/Shanghai (UTC+8)",
+      "allCountAtCollection": 1781,
+      "statSnapshotAtCollection": {
+        "view": 997033,
+        "like": 48839,
+        "reply": 1781,
+        "danmaku": 1523,
+        "favorite": 11561,
+        "coin": 13730,
+        "share": 11531
+      },
+      "pages": 5,
+      "rawRepliesReturnedAcrossPages": 100,
+      "recordsRetained": 100,
+      "reachedTargetLimit": true,
+      "stopReason": "reached_target_100",
+      "dedupe": {
+        "rpidDuplicatesRemoved": 0,
+        "normalizedTextDuplicatesRemoved": 0,
+        "emptyTextSkipped": 0,
+        "uniqueTextsRetained": 100
+      },
+      "topRepliesExcluded": 1,
+      "truncatedTextsOver1000": 0,
+      "piiMasking": {
+        "textsMasked": 0,
+        "nicknamesMasked": 0,
+        "byType": {
+          "phone": 0,
+          "email": 0,
+          "id": 0,
+          "qq": 0
+        },
+        "residualHitsInFinalCsv": 0
+      },
+      "commentTimeRange": [
+        "2027-01-01 18:08",
+        "2027-01-02 17:26"
+      ],
+      "likesSum": 5419,
+      "likesMin": 1,
+      "likesMax": 1139,
+      "zeroLikeCount": 0,
+      "uniqueUsers": 100,
+      "uniqueTexts": 100,
+      "maxTextLength": 290,
+      "elapsedSeconds": 9.1,
+      "privacy": "CSV 仅含公开昵称与原评论正文/时间/点赞/来源平台；不含 UID、主页链接、手机号、邮箱、身份证号或评论 rpid。",
+      "evidenceNote": "评论内容来自上述 B站官方公开 JSON 接口的实时响应；接口原始响应含 rpid/mid 等字段，仅在内存中用于提取与去重，未落盘为交付文件。",
+      "csvSha256": "bcb532ad68655dcc0de9d02632082b7d930cdae88564f1480aff3c8b970f0eba",
+      "csvBytes": 11460,
+      "csvEncoding": "UTF-8 (no BOM)",
+      "csvLineEnding": "CRLF (RFC4180)",
+      "csvColumns": [
+        "user",
+        "platform",
+        "time",
+        "text",
+        "likes"
+      ],
+      "csvQuotedDataRows": 15
+    },
+    {
+      "eventId": "e-20270102-484",
+      "pinKeys": [
+        "bilibili-7"
+      ],
+      "rank": 7,
+      "title": "嫉妒是自卑的外化",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "bilibili_e-20270102-484.csv",
+      "sourcePlatforms": [
+        "B站"
+      ],
+      "sourceType": "一级评论",
+      "bvid": "BV1nN2izBEJm",
+      "aid": 117886567845727,
+      "videoTitle": "嫉妒是自卑的外化",
+      "videoOwnerPublicNickname": "清源唯心",
+      "titleMatchExact": true,
+      "titleMatchNormalized": true,
+      "videoUrl": "https://www.bilibili.com/video/BV1nN2izBEJm",
+      "sourceUrls": [
+        "https://www.bilibili.com/video/BV1nN2izBEJm",
+        "https://api.bilibili.com/x/web-interface/view?bvid=BV1nN2izBEJm",
+        "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117886567845727&mode=3&ps=20"
+      ],
+      "viewApiUrl": "https://api.bilibili.com/x/web-interface/view?bvid=BV1nN2izBEJm",
+      "replyApiBase": "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117886567845727&mode=3&ps=20",
+      "nextCursorsRequested": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "requests": [
+        {
+          "next": 0,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 2,
+          "isEnd": false,
+          "allCount": 2921
+        },
+        {
+          "next": 2,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 3,
+          "isEnd": false,
+          "allCount": 2921
+        },
+        {
+          "next": 3,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 4,
+          "isEnd": false,
+          "allCount": 2921
+        },
+        {
+          "next": 4,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 5,
+          "isEnd": false,
+          "allCount": 2921
+        },
+        {
+          "next": 5,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 6,
+          "isEnd": false,
+          "allCount": 2921
+        }
+      ],
+      "method": "1) 用 B站官方公开接口 GET /x/web-interface/view?bvid=<BVID> 核对返回的 title 与 manifest/TASK.md 的标题逐字一致，并取得 aid 与实时互动计数；2) 以 GET /x/v2/reply/main?type=1&oid=<aid>&mode=3&ps=20&next=<cursor> 从 next=0 起按 data.cursor.next 顺序匿名读取，每页只取 data.replies 一级评论；3) 按 rpid 去重，再按归一化文本键（NFKC、英文小写、去除空白与零宽字符，保留标点）去重，保持接口顺序，收集到 100 条即停；4) user 取公开昵称 member.uname，time 由 ctime 换算为北京时间 YYYY-MM-DD HH:mm，text 取 content.message 清洗，likes 取 like 整数；5) 扫描并对疑似手机号/邮箱/身份证号/带标签 QQ 号打码（本批实际命中 0 条）。",
+      "limitations": [
+        "仅采集 B站热门排序（reply/main 的 mode=3）前若干页中 data.replies 的一级评论；达到 100 条去重后即停止，不是全量评论，也不是随机抽样。",
+        "不含楼中楼（二级回复）；顶部/置顶评论 data.top_replies 不单独纳入（各事件实际排除数量见 topRepliesExcluded），仅在后续分页的 data.replies 中出现时才按普通一级评论处理。",
+        "点赞数、评论总数 all_count 与排序均为 2027-01-02 采集时刻的实时快照；CSV 不含 eventId、rpid、mid/aid 之外的任何用户标识，评论时间与点赞之后可能变化。",
+        "评论正文仅做 HTML 去标签/实体解码、零宽字符移除与空白折叠（多行压为单行），超 1000 字符才会截断（本批 0 条）；保留 B站表情代码（如 [doge]）、emoji 与原有标点，不改写、不翻译、不补写。",
+        "未登录、未携带 Cookie/token、未伪造签名、未绕过验证码或风控；请求间隔 1.5 秒。若平台后续变更接口或风控，需重新核对可用性。",
+        "本组没有采用知乎回答或其它平台内容替代；CSV 的 platform 列全部为评论的真实来源平台「B站」。",
+        "事件跟踪的是 B站热榜视频本身，评论为该视频评论区的公开用户发言，不代表全体网民意见；B站热门排序具有选择偏差，仅适合作为真实公开评论文本与演示语料。"
+      ],
+      "collectedAt": "2027-01-02T17:48:55+08:00",
+      "collectionTimeZone": "Asia/Shanghai (UTC+8)",
+      "allCountAtCollection": 2921,
+      "statSnapshotAtCollection": {
+        "view": 332320,
+        "like": 44141,
+        "reply": 2921,
+        "danmaku": 887,
+        "favorite": 18163,
+        "coin": 3181,
+        "share": 7715
+      },
+      "pages": 5,
+      "rawRepliesReturnedAcrossPages": 100,
+      "recordsRetained": 100,
+      "reachedTargetLimit": true,
+      "stopReason": "reached_target_100",
+      "dedupe": {
+        "rpidDuplicatesRemoved": 0,
+        "normalizedTextDuplicatesRemoved": 0,
+        "emptyTextSkipped": 0,
+        "uniqueTextsRetained": 100
+      },
+      "topRepliesExcluded": 0,
+      "truncatedTextsOver1000": 0,
+      "piiMasking": {
+        "textsMasked": 0,
+        "nicknamesMasked": 0,
+        "byType": {
+          "phone": 0,
+          "email": 0,
+          "id": 0,
+          "qq": 0
+        },
+        "residualHitsInFinalCsv": 0
+      },
+      "commentTimeRange": [
+        "2027-01-01 20:30",
+        "2027-01-02 17:44"
+      ],
+      "likesSum": 10617,
+      "likesMin": 1,
+      "likesMax": 1830,
+      "zeroLikeCount": 0,
+      "uniqueUsers": 100,
+      "uniqueTexts": 100,
+      "maxTextLength": 263,
+      "elapsedSeconds": 8.9,
+      "privacy": "CSV 仅含公开昵称与原评论正文/时间/点赞/来源平台；不含 UID、主页链接、手机号、邮箱、身份证号或评论 rpid。",
+      "evidenceNote": "评论内容来自上述 B站官方公开 JSON 接口的实时响应；接口原始响应含 rpid/mid 等字段，仅在内存中用于提取与去重，未落盘为交付文件。",
+      "csvSha256": "7fe05e0887b6695c1b3449ecc99d1fe4a1c1f864b014e06c2a158df7cfaeedff",
+      "csvBytes": 11352,
+      "csvEncoding": "UTF-8 (no BOM)",
+      "csvLineEnding": "CRLF (RFC4180)",
+      "csvColumns": [
+        "user",
+        "platform",
+        "time",
+        "text",
+        "likes"
+      ],
+      "csvQuotedDataRows": 47
+    },
+    {
+      "eventId": "e-20270102-268",
+      "pinKeys": [
+        "bilibili-8"
+      ],
+      "rank": 8,
+      "title": "《天师且慢》第二回 | 【天下第一丑】你丑到我了！滚开，你这个吃人的妖怪！用GPT6.3配合可灵4.5preview，7小时独立完成22分钟【UP动画剧场】",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "bilibili_e-20270102-268.csv",
+      "sourcePlatforms": [
+        "B站"
+      ],
+      "sourceType": "一级评论",
+      "bvid": "BV1xn2xzmEG8",
+      "aid": 117879739586162,
+      "videoTitle": "《天师且慢》第二回 | 【天下第一丑】你丑到我了！滚开，你这个吃人的妖怪！用GPT6.3配合可灵4.5preview，7小时独立完成22分钟【UP动画剧场】",
+      "videoOwnerPublicNickname": "爱神北海",
+      "titleMatchExact": true,
+      "titleMatchNormalized": true,
+      "videoUrl": "https://www.bilibili.com/video/BV1xn2xzmEG8",
+      "sourceUrls": [
+        "https://www.bilibili.com/video/BV1xn2xzmEG8",
+        "https://api.bilibili.com/x/web-interface/view?bvid=BV1xn2xzmEG8",
+        "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117879739586162&mode=3&ps=20"
+      ],
+      "viewApiUrl": "https://api.bilibili.com/x/web-interface/view?bvid=BV1xn2xzmEG8",
+      "replyApiBase": "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117879739586162&mode=3&ps=20",
+      "nextCursorsRequested": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "requests": [
+        {
+          "next": 0,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 2,
+          "isEnd": false,
+          "allCount": 775
+        },
+        {
+          "next": 2,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 3,
+          "isEnd": false,
+          "allCount": 775
+        },
+        {
+          "next": 3,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 4,
+          "isEnd": false,
+          "allCount": 775
+        },
+        {
+          "next": 4,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 5,
+          "isEnd": false,
+          "allCount": 775
+        },
+        {
+          "next": 5,
+          "httpStatus": 200,
+          "replies": 19,
+          "cursorNext": 6,
+          "isEnd": false,
+          "allCount": 775
+        },
+        {
+          "next": 6,
+          "httpStatus": 200,
+          "replies": 19,
+          "cursorNext": 7,
+          "isEnd": false,
+          "allCount": 775
+        }
+      ],
+      "method": "1) 用 B站官方公开接口 GET /x/web-interface/view?bvid=<BVID> 核对返回的 title 与 manifest/TASK.md 的标题逐字一致，并取得 aid 与实时互动计数；2) 以 GET /x/v2/reply/main?type=1&oid=<aid>&mode=3&ps=20&next=<cursor> 从 next=0 起按 data.cursor.next 顺序匿名读取，每页只取 data.replies 一级评论；3) 按 rpid 去重，再按归一化文本键（NFKC、英文小写、去除空白与零宽字符，保留标点）去重，保持接口顺序，收集到 100 条即停；4) user 取公开昵称 member.uname，time 由 ctime 换算为北京时间 YYYY-MM-DD HH:mm，text 取 content.message 清洗，likes 取 like 整数；5) 扫描并对疑似手机号/邮箱/身份证号/带标签 QQ 号打码（本批实际命中 0 条）。",
+      "limitations": [
+        "仅采集 B站热门排序（reply/main 的 mode=3）前若干页中 data.replies 的一级评论；达到 100 条去重后即停止，不是全量评论，也不是随机抽样。",
+        "不含楼中楼（二级回复）；顶部/置顶评论 data.top_replies 不单独纳入（各事件实际排除数量见 topRepliesExcluded），仅在后续分页的 data.replies 中出现时才按普通一级评论处理。",
+        "点赞数、评论总数 all_count 与排序均为 2027-01-02 采集时刻的实时快照；CSV 不含 eventId、rpid、mid/aid 之外的任何用户标识，评论时间与点赞之后可能变化。",
+        "评论正文仅做 HTML 去标签/实体解码、零宽字符移除与空白折叠（多行压为单行），超 1000 字符才会截断（本批 0 条）；保留 B站表情代码（如 [doge]）、emoji 与原有标点，不改写、不翻译、不补写。",
+        "未登录、未携带 Cookie/token、未伪造签名、未绕过验证码或风控；请求间隔 1.5 秒。若平台后续变更接口或风控，需重新核对可用性。",
+        "本组没有采用知乎回答或其它平台内容替代；CSV 的 platform 列全部为评论的真实来源平台「B站」。",
+        "事件跟踪的是 B站热榜视频本身，评论为该视频评论区的公开用户发言，不代表全体网民意见；B站热门排序具有选择偏差，仅适合作为真实公开评论文本与演示语料。"
+      ],
+      "collectedAt": "2027-01-02T17:49:04+08:00",
+      "collectionTimeZone": "Asia/Shanghai (UTC+8)",
+      "allCountAtCollection": 775,
+      "statSnapshotAtCollection": {
+        "view": 955649,
+        "like": 42241,
+        "reply": 775,
+        "danmaku": 1096,
+        "favorite": 11447,
+        "coin": 15386,
+        "share": 1259
+      },
+      "pages": 6,
+      "rawRepliesReturnedAcrossPages": 118,
+      "recordsRetained": 100,
+      "reachedTargetLimit": true,
+      "stopReason": "reached_target_100",
+      "dedupe": {
+        "rpidDuplicatesRemoved": 0,
+        "normalizedTextDuplicatesRemoved": 0,
+        "emptyTextSkipped": 0,
+        "uniqueTextsRetained": 100
+      },
+      "topRepliesExcluded": 1,
+      "truncatedTextsOver1000": 0,
+      "piiMasking": {
+        "textsMasked": 0,
+        "nicknamesMasked": 0,
+        "byType": {
+          "phone": 0,
+          "email": 0,
+          "id": 0,
+          "qq": 0
+        },
+        "residualHitsInFinalCsv": 0
+      },
+      "commentTimeRange": [
+        "2027-01-01 15:21",
+        "2027-01-02 17:40"
+      ],
+      "likesSum": 3294,
+      "likesMin": 0,
+      "likesMax": 649,
+      "zeroLikeCount": 3,
+      "uniqueUsers": 98,
+      "uniqueTexts": 100,
+      "maxTextLength": 319,
+      "elapsedSeconds": 10.5,
+      "privacy": "CSV 仅含公开昵称与原评论正文/时间/点赞/来源平台；不含 UID、主页链接、手机号、邮箱、身份证号或评论 rpid。",
+      "evidenceNote": "评论内容来自上述 B站官方公开 JSON 接口的实时响应；接口原始响应含 rpid/mid 等字段，仅在内存中用于提取与去重，未落盘为交付文件。",
+      "csvSha256": "0e3bca63451914aed2268466503f4acc62e5d53c7bff6eb4a6659a48a7af3ae4",
+      "csvBytes": 12426,
+      "csvEncoding": "UTF-8 (no BOM)",
+      "csvLineEnding": "CRLF (RFC4180)",
+      "csvColumns": [
+        "user",
+        "platform",
+        "time",
+        "text",
+        "likes"
+      ],
+      "csvQuotedDataRows": 7
+    },
+    {
+      "eventId": "e-20270101-695",
+      "pinKeys": [
+        "bilibili-9"
+      ],
+      "rank": 9,
+      "title": "普通人生活存档指南",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "bilibili_e-20270101-695.csv",
+      "sourcePlatforms": [
+        "B站"
+      ],
+      "sourceType": "一级评论",
+      "bvid": "BV1ER24zVE2f",
+      "aid": 117881199134480,
+      "videoTitle": "普通人生活存档指南",
+      "videoOwnerPublicNickname": "波比-新派观察",
+      "titleMatchExact": true,
+      "titleMatchNormalized": true,
+      "videoUrl": "https://www.bilibili.com/video/BV1ER24zVE2f",
+      "sourceUrls": [
+        "https://www.bilibili.com/video/BV1ER24zVE2f",
+        "https://api.bilibili.com/x/web-interface/view?bvid=BV1ER24zVE2f",
+        "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117881199134480&mode=3&ps=20"
+      ],
+      "viewApiUrl": "https://api.bilibili.com/x/web-interface/view?bvid=BV1ER24zVE2f",
+      "replyApiBase": "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117881199134480&mode=3&ps=20",
+      "nextCursorsRequested": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "requests": [
+        {
+          "next": 0,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 2,
+          "isEnd": false,
+          "allCount": 2533
+        },
+        {
+          "next": 2,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 3,
+          "isEnd": false,
+          "allCount": 2533
+        },
+        {
+          "next": 3,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 4,
+          "isEnd": false,
+          "allCount": 2533
+        },
+        {
+          "next": 4,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 5,
+          "isEnd": false,
+          "allCount": 2533
+        },
+        {
+          "next": 5,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 6,
+          "isEnd": false,
+          "allCount": 2533
+        }
+      ],
+      "method": "1) 用 B站官方公开接口 GET /x/web-interface/view?bvid=<BVID> 核对返回的 title 与 manifest/TASK.md 的标题逐字一致，并取得 aid 与实时互动计数；2) 以 GET /x/v2/reply/main?type=1&oid=<aid>&mode=3&ps=20&next=<cursor> 从 next=0 起按 data.cursor.next 顺序匿名读取，每页只取 data.replies 一级评论；3) 按 rpid 去重，再按归一化文本键（NFKC、英文小写、去除空白与零宽字符，保留标点）去重，保持接口顺序，收集到 100 条即停；4) user 取公开昵称 member.uname，time 由 ctime 换算为北京时间 YYYY-MM-DD HH:mm，text 取 content.message 清洗，likes 取 like 整数；5) 扫描并对疑似手机号/邮箱/身份证号/带标签 QQ 号打码（本批实际命中 0 条）。",
+      "limitations": [
+        "仅采集 B站热门排序（reply/main 的 mode=3）前若干页中 data.replies 的一级评论；达到 100 条去重后即停止，不是全量评论，也不是随机抽样。",
+        "不含楼中楼（二级回复）；顶部/置顶评论 data.top_replies 不单独纳入（各事件实际排除数量见 topRepliesExcluded），仅在后续分页的 data.replies 中出现时才按普通一级评论处理。",
+        "点赞数、评论总数 all_count 与排序均为 2027-01-02 采集时刻的实时快照；CSV 不含 eventId、rpid、mid/aid 之外的任何用户标识，评论时间与点赞之后可能变化。",
+        "评论正文仅做 HTML 去标签/实体解码、零宽字符移除与空白折叠（多行压为单行），超 1000 字符才会截断（本批 0 条）；保留 B站表情代码（如 [doge]）、emoji 与原有标点，不改写、不翻译、不补写。",
+        "未登录、未携带 Cookie/token、未伪造签名、未绕过验证码或风控；请求间隔 1.5 秒。若平台后续变更接口或风控，需重新核对可用性。",
+        "本组没有采用知乎回答或其它平台内容替代；CSV 的 platform 列全部为评论的真实来源平台「B站」。",
+        "事件跟踪的是 B站热榜视频本身，评论为该视频评论区的公开用户发言，不代表全体网民意见；B站热门排序具有选择偏差，仅适合作为真实公开评论文本与演示语料。"
+      ],
+      "collectedAt": "2027-01-02T17:49:15+08:00",
+      "collectionTimeZone": "Asia/Shanghai (UTC+8)",
+      "allCountAtCollection": 2533,
+      "statSnapshotAtCollection": {
+        "view": 2502819,
+        "like": 154667,
+        "reply": 2533,
+        "danmaku": 378,
+        "favorite": 65637,
+        "coin": 11853,
+        "share": 5391
+      },
+      "pages": 5,
+      "rawRepliesReturnedAcrossPages": 100,
+      "recordsRetained": 100,
+      "reachedTargetLimit": true,
+      "stopReason": "reached_target_100",
+      "dedupe": {
+        "rpidDuplicatesRemoved": 0,
+        "normalizedTextDuplicatesRemoved": 0,
+        "emptyTextSkipped": 0,
+        "uniqueTextsRetained": 100
+      },
+      "topRepliesExcluded": 0,
+      "truncatedTextsOver1000": 0,
+      "piiMasking": {
+        "textsMasked": 0,
+        "nicknamesMasked": 0,
+        "byType": {
+          "phone": 0,
+          "email": 0,
+          "id": 0,
+          "qq": 0
+        },
+        "residualHitsInFinalCsv": 0
+      },
+      "commentTimeRange": [
+        "2026-12-31 21:50",
+        "2027-01-02 17:30"
+      ],
+      "likesSum": 15567,
+      "likesMin": 1,
+      "likesMax": 4438,
+      "zeroLikeCount": 0,
+      "uniqueUsers": 99,
+      "uniqueTexts": 100,
+      "maxTextLength": 318,
+      "elapsedSeconds": 9.0,
+      "privacy": "CSV 仅含公开昵称与原评论正文/时间/点赞/来源平台；不含 UID、主页链接、手机号、邮箱、身份证号或评论 rpid。",
+      "evidenceNote": "评论内容来自上述 B站官方公开 JSON 接口的实时响应；接口原始响应含 rpid/mid 等字段，仅在内存中用于提取与去重，未落盘为交付文件。",
+      "csvSha256": "c0210fad7101a2075a4d0da7dd9ac8f3a675f8b15135e2ae5f448e567601bd9b",
+      "csvBytes": 16846,
+      "csvEncoding": "UTF-8 (no BOM)",
+      "csvLineEnding": "CRLF (RFC4180)",
+      "csvColumns": [
+        "user",
+        "platform",
+        "time",
+        "text",
+        "likes"
+      ],
+      "csvQuotedDataRows": 12
+    },
+    {
+      "eventId": "e-20270101-694",
+      "pinKeys": [
+        "bilibili-10"
+      ],
+      "rank": 10,
+      "title": "替法老疼的人，是怎么做出来的？设计思路分享",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "bilibili_e-20270101-694.csv",
+      "sourcePlatforms": [
+        "B站"
+      ],
+      "sourceType": "一级评论",
+      "bvid": "BV1Mx2azBEcV",
+      "aid": 117884672023684,
+      "videoTitle": "替法老疼的人，是怎么做出来的？设计思路分享",
+      "videoOwnerPublicNickname": "微光丨Glimmer",
+      "titleMatchExact": true,
+      "titleMatchNormalized": true,
+      "videoUrl": "https://www.bilibili.com/video/BV1Mx2azBEcV",
+      "sourceUrls": [
+        "https://www.bilibili.com/video/BV1Mx2azBEcV",
+        "https://api.bilibili.com/x/web-interface/view?bvid=BV1Mx2azBEcV",
+        "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117884672023684&mode=3&ps=20"
+      ],
+      "viewApiUrl": "https://api.bilibili.com/x/web-interface/view?bvid=BV1Mx2azBEcV",
+      "replyApiBase": "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117884672023684&mode=3&ps=20",
+      "nextCursorsRequested": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "requests": [
+        {
+          "next": 0,
+          "httpStatus": 200,
+          "replies": 19,
+          "cursorNext": 2,
+          "isEnd": false,
+          "allCount": 1900
+        },
+        {
+          "next": 2,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 3,
+          "isEnd": false,
+          "allCount": 1900
+        },
+        {
+          "next": 3,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 4,
+          "isEnd": false,
+          "allCount": 1900
+        },
+        {
+          "next": 4,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 5,
+          "isEnd": false,
+          "allCount": 1900
+        },
+        {
+          "next": 5,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 6,
+          "isEnd": false,
+          "allCount": 1900
+        },
+        {
+          "next": 6,
+          "httpStatus": 200,
+          "replies": 20,
+          "cursorNext": 7,
+          "isEnd": false,
+          "allCount": 1900
+        }
+      ],
+      "method": "1) 用 B站官方公开接口 GET /x/web-interface/view?bvid=<BVID> 核对返回的 title 与 manifest/TASK.md 的标题逐字一致，并取得 aid 与实时互动计数；2) 以 GET /x/v2/reply/main?type=1&oid=<aid>&mode=3&ps=20&next=<cursor> 从 next=0 起按 data.cursor.next 顺序匿名读取，每页只取 data.replies 一级评论；3) 按 rpid 去重，再按归一化文本键（NFKC、英文小写、去除空白与零宽字符，保留标点）去重，保持接口顺序，收集到 100 条即停；4) user 取公开昵称 member.uname，time 由 ctime 换算为北京时间 YYYY-MM-DD HH:mm，text 取 content.message 清洗，likes 取 like 整数；5) 扫描并对疑似手机号/邮箱/身份证号/带标签 QQ 号打码（本批实际命中 0 条）。",
+      "limitations": [
+        "仅采集 B站热门排序（reply/main 的 mode=3）前若干页中 data.replies 的一级评论；达到 100 条去重后即停止，不是全量评论，也不是随机抽样。",
+        "不含楼中楼（二级回复）；顶部/置顶评论 data.top_replies 不单独纳入（各事件实际排除数量见 topRepliesExcluded），仅在后续分页的 data.replies 中出现时才按普通一级评论处理。",
+        "点赞数、评论总数 all_count 与排序均为 2027-01-02 采集时刻的实时快照；CSV 不含 eventId、rpid、mid/aid 之外的任何用户标识，评论时间与点赞之后可能变化。",
+        "评论正文仅做 HTML 去标签/实体解码、零宽字符移除与空白折叠（多行压为单行），超 1000 字符才会截断（本批 0 条）；保留 B站表情代码（如 [doge]）、emoji 与原有标点，不改写、不翻译、不补写。",
+        "未登录、未携带 Cookie/token、未伪造签名、未绕过验证码或风控；请求间隔 1.5 秒。若平台后续变更接口或风控，需重新核对可用性。",
+        "本组没有采用知乎回答或其它平台内容替代；CSV 的 platform 列全部为评论的真实来源平台「B站」。",
+        "事件跟踪的是 B站热榜视频本身，评论为该视频评论区的公开用户发言，不代表全体网民意见；B站热门排序具有选择偏差，仅适合作为真实公开评论文本与演示语料。"
+      ],
+      "collectedAt": "2027-01-02T17:49:24+08:00",
+      "collectionTimeZone": "Asia/Shanghai (UTC+8)",
+      "allCountAtCollection": 1900,
+      "statSnapshotAtCollection": {
+        "view": 3728101,
+        "like": 214795,
+        "reply": 1900,
+        "danmaku": 804,
+        "favorite": 43497,
+        "coin": 10989,
+        "share": 2717
+      },
+      "pages": 6,
+      "rawRepliesReturnedAcrossPages": 119,
+      "recordsRetained": 100,
+      "reachedTargetLimit": true,
+      "stopReason": "reached_target_100",
+      "dedupe": {
+        "rpidDuplicatesRemoved": 0,
+        "normalizedTextDuplicatesRemoved": 1,
+        "emptyTextSkipped": 0,
+        "uniqueTextsRetained": 100
+      },
+      "topRepliesExcluded": 1,
+      "truncatedTextsOver1000": 0,
+      "piiMasking": {
+        "textsMasked": 0,
+        "nicknamesMasked": 0,
+        "byType": {
+          "phone": 0,
+          "email": 0,
+          "id": 0,
+          "qq": 0
+        },
+        "residualHitsInFinalCsv": 0
+      },
+      "commentTimeRange": [
+        "2027-01-01 12:31",
+        "2027-01-02 17:15"
+      ],
+      "likesSum": 18147,
+      "likesMin": 1,
+      "likesMax": 2022,
+      "zeroLikeCount": 0,
+      "uniqueUsers": 100,
+      "uniqueTexts": 100,
+      "maxTextLength": 380,
+      "elapsedSeconds": 10.5,
+      "privacy": "CSV 仅含公开昵称与原评论正文/时间/点赞/来源平台；不含 UID、主页链接、手机号、邮箱、身份证号或评论 rpid。",
+      "evidenceNote": "评论内容来自上述 B站官方公开 JSON 接口的实时响应；接口原始响应含 rpid/mid 等字段，仅在内存中用于提取与去重，未落盘为交付文件。",
+      "csvSha256": "137230b65e62cd7f5c4193887a8dc3d3ca44f853c7b1d9f9aac08ebc567dca39",
+      "csvBytes": 15038,
+      "csvEncoding": "UTF-8 (no BOM)",
+      "csvLineEnding": "CRLF (RFC4180)",
+      "csvColumns": [
+        "user",
+        "platform",
+        "time",
+        "text",
+        "likes"
+      ],
+      "csvQuotedDataRows": 3
+    }
+  ],
+  "globalLimitations": [
+    "每事件 100 条是主动设置的上限而非全量评论；B站全部事件的公开评论总数（all_count 快照）为 26951，本批仅取各事件热门排序前若干页的一级评论。",
+    "热门排序与点赞数实时变动；采集时间为 2027-01-02 17:47:57–17:49:34（Asia/Shanghai）。",
+    "未使用浏览器、未读取任何登录态内容、未调用搜索接口、未用第三方转载或模型生成内容；评论全部来自 B站官方公开接口 view 与 reply/main 的实时响应。",
+    "未修改 manifest、brief、其它平台目录、代码或线上数据；原始含账号标识的接口响应只在内存中处理，未写入交付目录。"
+  ]
+}

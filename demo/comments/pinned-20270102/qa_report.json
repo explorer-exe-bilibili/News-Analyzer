@@ -1,0 +1,2395 @@
+{
+  "generatedAt": "2027-01-02T18:23:41+08:00",
+  "groups": {
+    "baidu": {
+      "expected": 10,
+      "csvFiles": 10,
+      "rows": 454,
+      "effectiveRows": 439,
+      "duplicateTextRows": 15,
+      "uniqueEvents": 10,
+      "missingCSV": [],
+      "unexpected": [],
+      "statuses": {
+        "collected": 6,
+        "partial": 4
+      },
+      "events": {
+        "e-20270102-348": {
+          "file": "baidu_e-20270102-348.csv",
+          "rows": 92,
+          "effectiveRowsAfterBackendTextDedupe": 92,
+          "duplicateTextRows": 0,
+          "likesSum": 74,
+          "platforms": {
+            "百度": 92
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-391": {
+          "file": "baidu_e-20270102-391.csv",
+          "rows": 1,
+          "effectiveRowsAfterBackendTextDedupe": 1,
+          "duplicateTextRows": 0,
+          "likesSum": 1,
+          "platforms": {
+            "B站": 1
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-427": {
+          "file": "baidu_e-20270102-427.csv",
+          "rows": 39,
+          "effectiveRowsAfterBackendTextDedupe": 38,
+          "duplicateTextRows": 1,
+          "likesSum": 22,
+          "platforms": {
+            "微博": 39
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-429": {
+          "file": "baidu_e-20270102-429.csv",
+          "rows": 47,
+          "effectiveRowsAfterBackendTextDedupe": 43,
+          "duplicateTextRows": 4,
+          "likesSum": 56,
+          "platforms": {
+            "微博": 47
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-455": {
+          "file": "baidu_e-20270102-455.csv",
+          "rows": 24,
+          "effectiveRowsAfterBackendTextDedupe": 24,
+          "duplicateTextRows": 0,
+          "likesSum": 313,
+          "platforms": {
+            "微博": 24
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-456": {
+          "file": "baidu_e-20270102-456.csv",
+          "rows": 76,
+          "effectiveRowsAfterBackendTextDedupe": 76,
+          "duplicateTextRows": 0,
+          "likesSum": 42,
+          "platforms": {
+            "微博": 76
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-488": {
+          "file": "baidu_e-20270102-488.csv",
+          "rows": 3,
+          "effectiveRowsAfterBackendTextDedupe": 3,
+          "duplicateTextRows": 0,
+          "likesSum": 0,
+          "platforms": {
+            "微博": 3
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-489": {
+          "file": "baidu_e-20270102-489.csv",
+          "rows": 34,
+          "effectiveRowsAfterBackendTextDedupe": 34,
+          "duplicateTextRows": 0,
+          "likesSum": 105,
+          "platforms": {
+            "微博": 34
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-490": {
+          "file": "baidu_e-20270102-490.csv",
+          "rows": 38,
+          "effectiveRowsAfterBackendTextDedupe": 30,
+          "duplicateTextRows": 8,
+          "likesSum": 3,
+          "platforms": {
+            "微博": 38
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-491": {
+          "file": "baidu_e-20270102-491.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 98,
+          "duplicateTextRows": 2,
+          "likesSum": 772,
+          "platforms": {
+            "微博": 16,
+            "百度": 84
+          },
+          "bom": false,
+          "badRows": 0
+        }
+      },
+      "issues": [],
+      "warnings": [
+        "baidu_e-20270102-427.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 39->38",
+        "baidu_e-20270102-429.csv: 4 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 47->43",
+        "baidu_e-20270102-490.csv: 8 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 38->30",
+        "baidu_e-20270102-491.csv: 2 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 100->98"
+      ],
+      "platforms": {
+        "百度": 176,
+        "B站": 1,
+        "微博": 277
+      },
+      "lowCountEvents": [
+        {
+          "eventId": "e-20270102-391",
+          "rows": 1
+        },
+        {
+          "eventId": "e-20270102-488",
+          "rows": 3
+        }
+      ]
+    },
+    "weibo": {
+      "expected": 10,
+      "csvFiles": 10,
+      "rows": 798,
+      "effectiveRows": 793,
+      "duplicateTextRows": 5,
+      "uniqueEvents": 10,
+      "missingCSV": [],
+      "unexpected": [],
+      "statuses": {
+        "collected": 10
+      },
+      "events": {
+        "e-20270102-358": {
+          "file": "weibo_e-20270102-358.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 100,
+          "duplicateTextRows": 0,
+          "likesSum": 2306,
+          "platforms": {
+            "微博": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-398": {
+          "file": "weibo_e-20270102-398.csv",
+          "rows": 83,
+          "effectiveRowsAfterBackendTextDedupe": 82,
+          "duplicateTextRows": 1,
+          "likesSum": 1606,
+          "platforms": {
+            "微博": 83
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-409": {
+          "file": "weibo_e-20270102-409.csv",
+          "rows": 83,
+          "effectiveRowsAfterBackendTextDedupe": 83,
+          "duplicateTextRows": 0,
+          "likesSum": 3079,
+          "platforms": {
+            "微博": 83
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-436": {
+          "file": "weibo_e-20270102-436.csv",
+          "rows": 78,
+          "effectiveRowsAfterBackendTextDedupe": 77,
+          "duplicateTextRows": 1,
+          "likesSum": 5614,
+          "platforms": {
+            "微博": 78
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-464": {
+          "file": "weibo_e-20270102-464.csv",
+          "rows": 35,
+          "effectiveRowsAfterBackendTextDedupe": 35,
+          "duplicateTextRows": 0,
+          "likesSum": 15,
+          "platforms": {
+            "微博": 35
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-465": {
+          "file": "weibo_e-20270102-465.csv",
+          "rows": 82,
+          "effectiveRowsAfterBackendTextDedupe": 81,
+          "duplicateTextRows": 1,
+          "likesSum": 223,
+          "platforms": {
+            "微博": 82
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-467": {
+          "file": "weibo_e-20270102-467.csv",
+          "rows": 82,
+          "effectiveRowsAfterBackendTextDedupe": 82,
+          "duplicateTextRows": 0,
+          "likesSum": 213,
+          "platforms": {
+            "微博": 82
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-468": {
+          "file": "weibo_e-20270102-468.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 98,
+          "duplicateTextRows": 2,
+          "likesSum": 4418,
+          "platforms": {
+            "微博": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-502": {
+          "file": "weibo_e-20270102-502.csv",
+          "rows": 74,
+          "effectiveRowsAfterBackendTextDedupe": 74,
+          "duplicateTextRows": 0,
+          "likesSum": 2037,
+          "platforms": {
+            "微博": 74
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-503": {
+          "file": "weibo_e-20270102-503.csv",
+          "rows": 81,
+          "effectiveRowsAfterBackendTextDedupe": 81,
+          "duplicateTextRows": 0,
+          "likesSum": 379,
+          "platforms": {
+            "微博": 81
+          },
+          "bom": false,
+          "badRows": 0
+        }
+      },
+      "issues": [],
+      "warnings": [
+        "weibo_e-20270102-398.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 83->82",
+        "weibo_e-20270102-436.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 78->77",
+        "weibo_e-20270102-465.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 82->81",
+        "weibo_e-20270102-468.csv: 2 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 100->98"
+      ],
+      "platforms": {
+        "微博": 798
+      },
+      "lowCountEvents": []
+    },
+    "zhihu": {
+      "expected": 10,
+      "csvFiles": 10,
+      "rows": 299,
+      "effectiveRows": 299,
+      "duplicateTextRows": 0,
+      "uniqueEvents": 10,
+      "missingCSV": [],
+      "unexpected": [],
+      "statuses": {
+        "collected": 10
+      },
+      "events": {
+        "e-20270102-092": {
+          "file": "zhihu_e-20270102-092.csv",
+          "rows": 30,
+          "effectiveRowsAfterBackendTextDedupe": 30,
+          "duplicateTextRows": 0,
+          "likesSum": 1032,
+          "platforms": {
+            "知乎": 30
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-147": {
+          "file": "zhihu_e-20270102-147.csv",
+          "rows": 30,
+          "effectiveRowsAfterBackendTextDedupe": 30,
+          "duplicateTextRows": 0,
+          "likesSum": 2767,
+          "platforms": {
+            "知乎": 30
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-149": {
+          "file": "zhihu_e-20270102-149.csv",
+          "rows": 30,
+          "effectiveRowsAfterBackendTextDedupe": 30,
+          "duplicateTextRows": 0,
+          "likesSum": 1752,
+          "platforms": {
+            "知乎": 30
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-150": {
+          "file": "zhihu_e-20270102-150.csv",
+          "rows": 30,
+          "effectiveRowsAfterBackendTextDedupe": 30,
+          "duplicateTextRows": 0,
+          "likesSum": 9401,
+          "platforms": {
+            "知乎": 30
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-235": {
+          "file": "zhihu_e-20270102-235.csv",
+          "rows": 30,
+          "effectiveRowsAfterBackendTextDedupe": 30,
+          "duplicateTextRows": 0,
+          "likesSum": 1099,
+          "platforms": {
+            "知乎": 30
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-326": {
+          "file": "zhihu_e-20270102-326.csv",
+          "rows": 30,
+          "effectiveRowsAfterBackendTextDedupe": 30,
+          "duplicateTextRows": 0,
+          "likesSum": 12503,
+          "platforms": {
+            "知乎": 30
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-327": {
+          "file": "zhihu_e-20270102-327.csv",
+          "rows": 30,
+          "effectiveRowsAfterBackendTextDedupe": 30,
+          "duplicateTextRows": 0,
+          "likesSum": 615,
+          "platforms": {
+            "知乎": 30
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-372": {
+          "file": "zhihu_e-20270102-372.csv",
+          "rows": 30,
+          "effectiveRowsAfterBackendTextDedupe": 30,
+          "duplicateTextRows": 0,
+          "likesSum": 1911,
+          "platforms": {
+            "知乎": 30
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-411": {
+          "file": "zhihu_e-20270102-411.csv",
+          "rows": 30,
+          "effectiveRowsAfterBackendTextDedupe": 30,
+          "duplicateTextRows": 0,
+          "likesSum": 716,
+          "platforms": {
+            "知乎": 30
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-514": {
+          "file": "zhihu_e-20270102-514.csv",
+          "rows": 29,
+          "effectiveRowsAfterBackendTextDedupe": 29,
+          "duplicateTextRows": 0,
+          "likesSum": 1000,
+          "platforms": {
+            "知乎": 29
+          },
+          "bom": false,
+          "badRows": 0
+        }
+      },
+      "issues": [],
+      "warnings": [],
+      "platforms": {
+        "知乎": 299
+      },
+      "lowCountEvents": []
+    },
+    "bilibili": {
+      "expected": 10,
+      "csvFiles": 10,
+      "rows": 1000,
+      "effectiveRows": 1000,
+      "duplicateTextRows": 0,
+      "uniqueEvents": 10,
+      "missingCSV": [],
+      "unexpected": [],
+      "statuses": {
+        "collected": 10
+      },
+      "events": {
+        "e-20270101-694": {
+          "file": "bilibili_e-20270101-694.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 100,
+          "duplicateTextRows": 0,
+          "likesSum": 18147,
+          "platforms": {
+            "B站": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270101-695": {
+          "file": "bilibili_e-20270101-695.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 100,
+          "duplicateTextRows": 0,
+          "likesSum": 15567,
+          "platforms": {
+            "B站": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-058": {
+          "file": "bilibili_e-20270102-058.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 100,
+          "duplicateTextRows": 0,
+          "likesSum": 40442,
+          "platforms": {
+            "B站": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-268": {
+          "file": "bilibili_e-20270102-268.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 100,
+          "duplicateTextRows": 0,
+          "likesSum": 3294,
+          "platforms": {
+            "B站": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-269": {
+          "file": "bilibili_e-20270102-269.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 100,
+          "duplicateTextRows": 0,
+          "likesSum": 5419,
+          "platforms": {
+            "B站": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-330": {
+          "file": "bilibili_e-20270102-330.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 100,
+          "duplicateTextRows": 0,
+          "likesSum": 30910,
+          "platforms": {
+            "B站": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-449": {
+          "file": "bilibili_e-20270102-449.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 100,
+          "duplicateTextRows": 0,
+          "likesSum": 4345,
+          "platforms": {
+            "B站": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-450": {
+          "file": "bilibili_e-20270102-450.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 100,
+          "duplicateTextRows": 0,
+          "likesSum": 7443,
+          "platforms": {
+            "B站": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-484": {
+          "file": "bilibili_e-20270102-484.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 100,
+          "duplicateTextRows": 0,
+          "likesSum": 10617,
+          "platforms": {
+            "B站": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-519": {
+          "file": "bilibili_e-20270102-519.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 100,
+          "duplicateTextRows": 0,
+          "likesSum": 6111,
+          "platforms": {
+            "B站": 100
+          },
+          "bom": false,
+          "badRows": 0
+        }
+      },
+      "issues": [],
+      "warnings": [],
+      "platforms": {
+        "B站": 1000
+      },
+      "lowCountEvents": []
+    },
+    "douyin": {
+      "expected": 10,
+      "csvFiles": 10,
+      "rows": 790,
+      "effectiveRows": 691,
+      "duplicateTextRows": 99,
+      "uniqueEvents": 10,
+      "missingCSV": [],
+      "unexpected": [],
+      "statuses": {
+        "collected": 9,
+        "partial": 1
+      },
+      "events": {
+        "e-20270101-775": {
+          "file": "douyin_e-20270101-775.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 78,
+          "duplicateTextRows": 22,
+          "likesSum": 82,
+          "platforms": {
+            "抖音": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-203": {
+          "file": "douyin_e-20270102-203.csv",
+          "rows": 29,
+          "effectiveRowsAfterBackendTextDedupe": 29,
+          "duplicateTextRows": 0,
+          "likesSum": 42789,
+          "platforms": {
+            "抖音": 29
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-210": {
+          "file": "douyin_e-20270102-210.csv",
+          "rows": 79,
+          "effectiveRowsAfterBackendTextDedupe": 67,
+          "duplicateTextRows": 12,
+          "likesSum": 418,
+          "platforms": {
+            "抖音": 79
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-376": {
+          "file": "douyin_e-20270102-376.csv",
+          "rows": 99,
+          "effectiveRowsAfterBackendTextDedupe": 98,
+          "duplicateTextRows": 1,
+          "likesSum": 3820,
+          "platforms": {
+            "抖音": 99
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-390": {
+          "file": "douyin_e-20270102-390.csv",
+          "rows": 69,
+          "effectiveRowsAfterBackendTextDedupe": 68,
+          "duplicateTextRows": 1,
+          "likesSum": 247,
+          "platforms": {
+            "抖音": 69
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-451": {
+          "file": "douyin_e-20270102-451.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 97,
+          "duplicateTextRows": 3,
+          "likesSum": 1183,
+          "platforms": {
+            "抖音": 100
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-485": {
+          "file": "douyin_e-20270102-485.csv",
+          "rows": 90,
+          "effectiveRowsAfterBackendTextDedupe": 79,
+          "duplicateTextRows": 11,
+          "likesSum": 204,
+          "platforms": {
+            "抖音": 90
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-509": {
+          "file": "douyin_e-20270102-509.csv",
+          "rows": 77,
+          "effectiveRowsAfterBackendTextDedupe": 56,
+          "duplicateTextRows": 21,
+          "likesSum": 511,
+          "platforms": {
+            "抖音": 77
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-521": {
+          "file": "douyin_e-20270102-521.csv",
+          "rows": 47,
+          "effectiveRowsAfterBackendTextDedupe": 21,
+          "duplicateTextRows": 26,
+          "likesSum": 209,
+          "platforms": {
+            "抖音": 47
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-522": {
+          "file": "douyin_e-20270102-522.csv",
+          "rows": 100,
+          "effectiveRowsAfterBackendTextDedupe": 98,
+          "duplicateTextRows": 2,
+          "likesSum": 581,
+          "platforms": {
+            "抖音": 100
+          },
+          "bom": false,
+          "badRows": 0
+        }
+      },
+      "issues": [],
+      "warnings": [
+        "douyin_e-20270101-775.csv: 22 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 100->78",
+        "douyin_e-20270102-210.csv: 12 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 79->67",
+        "douyin_e-20270102-376.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 99->98",
+        "douyin_e-20270102-390.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 69->68",
+        "douyin_e-20270102-451.csv: 3 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 100->97",
+        "douyin_e-20270102-485.csv: 11 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 90->79",
+        "douyin_e-20270102-509.csv: 21 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 77->56",
+        "douyin_e-20270102-521.csv: 26 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 47->21",
+        "douyin_e-20270102-522.csv: 2 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 100->98"
+      ],
+      "platforms": {
+        "抖音": 790
+      },
+      "lowCountEvents": []
+    },
+    "cctv": {
+      "expected": 9,
+      "csvFiles": 6,
+      "rows": 128,
+      "effectiveRows": 116,
+      "duplicateTextRows": 12,
+      "uniqueEvents": 6,
+      "missingCSV": [
+        "e-20270102-452",
+        "e-20270102-532",
+        "e-20270102-535"
+      ],
+      "unexpected": [],
+      "statuses": {
+        "no_comments": 3,
+        "partial": 5,
+        "collected": 1
+      },
+      "events": {
+        "e-20270102-453": {
+          "file": "cctv_e-20270102-453.csv",
+          "rows": 3,
+          "effectiveRowsAfterBackendTextDedupe": 3,
+          "duplicateTextRows": 0,
+          "likesSum": 0,
+          "platforms": {
+            "微博": 3
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-486": {
+          "file": "cctv_e-20270102-486.csv",
+          "rows": 33,
+          "effectiveRowsAfterBackendTextDedupe": 32,
+          "duplicateTextRows": 1,
+          "likesSum": 4,
+          "platforms": {
+            "微博": 33
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-487": {
+          "file": "cctv_e-20270102-487.csv",
+          "rows": 51,
+          "effectiveRowsAfterBackendTextDedupe": 44,
+          "duplicateTextRows": 7,
+          "likesSum": 800,
+          "platforms": {
+            "微博": 51
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-531": {
+          "file": "cctv_e-20270102-531.csv",
+          "rows": 18,
+          "effectiveRowsAfterBackendTextDedupe": 17,
+          "duplicateTextRows": 1,
+          "likesSum": 2,
+          "platforms": {
+            "微博": 18
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-533": {
+          "file": "cctv_e-20270102-533.csv",
+          "rows": 2,
+          "effectiveRowsAfterBackendTextDedupe": 2,
+          "duplicateTextRows": 0,
+          "likesSum": 0,
+          "platforms": {
+            "微博": 2
+          },
+          "bom": false,
+          "badRows": 0
+        },
+        "e-20270102-534": {
+          "file": "cctv_e-20270102-534.csv",
+          "rows": 21,
+          "effectiveRowsAfterBackendTextDedupe": 18,
+          "duplicateTextRows": 3,
+          "likesSum": 0,
+          "platforms": {
+            "微博": 21
+          },
+          "bom": false,
+          "badRows": 0
+        }
+      },
+      "issues": [],
+      "warnings": [
+        "cctv_e-20270102-486.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 33->32",
+        "cctv_e-20270102-487.csv: 7 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 51->44",
+        "cctv_e-20270102-531.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 18->17",
+        "cctv_e-20270102-534.csv: 3 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 21->18"
+      ],
+      "platforms": {
+        "微博": 128
+      },
+      "lowCountEvents": [
+        {
+          "eventId": "e-20270102-453",
+          "rows": 3
+        },
+        {
+          "eventId": "e-20270102-531",
+          "rows": 18
+        },
+        {
+          "eventId": "e-20270102-533",
+          "rows": 2
+        }
+      ]
+    }
+  },
+  "totals": {
+    "manifestPinRows": 60,
+    "expectedUniqueEvents": 59,
+    "groupsWithData": 6,
+    "csvFiles": 56,
+    "eventsWithCSV": 56,
+    "eventsWithoutCSV": [
+      "e-20270102-452",
+      "e-20270102-532",
+      "e-20270102-535"
+    ],
+    "totalCommentRows": 3469,
+    "effectiveRowsAfterBackendTextDedupe": 3338,
+    "duplicateTextRows": 131,
+    "totalLikes": 247219,
+    "errors": 0,
+    "warnings": 22
+  },
+  "issues": [],
+  "warnings": [
+    "baidu: baidu_e-20270102-427.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 39->38",
+    "baidu: baidu_e-20270102-429.csv: 4 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 47->43",
+    "baidu: baidu_e-20270102-490.csv: 8 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 38->30",
+    "baidu: baidu_e-20270102-491.csv: 2 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 100->98",
+    "weibo: weibo_e-20270102-398.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 83->82",
+    "weibo: weibo_e-20270102-436.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 78->77",
+    "weibo: weibo_e-20270102-465.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 82->81",
+    "weibo: weibo_e-20270102-468.csv: 2 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 100->98",
+    "douyin: douyin_e-20270101-775.csv: 22 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 100->78",
+    "douyin: douyin_e-20270102-210.csv: 12 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 79->67",
+    "douyin: douyin_e-20270102-376.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 99->98",
+    "douyin: douyin_e-20270102-390.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 69->68",
+    "douyin: douyin_e-20270102-451.csv: 3 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 100->97",
+    "douyin: douyin_e-20270102-485.csv: 11 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 90->79",
+    "douyin: douyin_e-20270102-509.csv: 21 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 77->56",
+    "douyin: douyin_e-20270102-521.csv: 26 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 47->21",
+    "douyin: douyin_e-20270102-522.csv: 2 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 100->98",
+    "cctv: cctv_e-20270102-486.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 33->32",
+    "cctv: cctv_e-20270102-487.csv: 7 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 51->44",
+    "cctv: cctv_e-20270102-531.csv: 1 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 18->17",
+    "cctv: cctv_e-20270102-534.csv: 3 extra row(s) share normalized text with an earlier row (backend dedupe key=text+platform); effective 21->18",
+    "duplicate normalized (event,platform,text) requires cross-row dedupe: 75 keys"
+  ],
+  "flags": [
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-391",
+      "rows": 1,
+      "reason": "partial"
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-456",
+      "rows": 76,
+      "reason": "partial"
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-456",
+      "rows": 76,
+      "reason": "QA-override-partial",
+      "note": "百度组：公开帖覆盖“伊导弹袭以色列”部分，未找到“巴勒斯坦人欢呼雀跃”同题当天博文；视为部分可用。"
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-488",
+      "rows": 3,
+      "reason": "partial"
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-491",
+      "rows": 100,
+      "reason": "partial"
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-491",
+      "rows": 100,
+      "reason": "QA-override-partial",
+      "note": "百度组：贴吧84条来自同一袭击事件链公开帖（非逐字同题），与16条微博合并至100条；视为部分可用。"
+    },
+    {
+      "group": "douyin",
+      "eventId": "e-20270102-203",
+      "rows": 29,
+      "reason": "partial"
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-453",
+      "rows": 3,
+      "reason": "partial"
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-487",
+      "rows": 51,
+      "reason": "partial"
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-531",
+      "rows": 18,
+      "reason": "partial"
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-533",
+      "rows": 2,
+      "reason": "partial"
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-534",
+      "rows": 21,
+      "reason": "partial"
+    }
+  ],
+  "events": [
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-348",
+      "pinKeys": [
+        "baidu-2"
+      ],
+      "pinnedRank": [
+        2
+      ],
+      "pinTitle": "伊朗发动猛烈反击",
+      "hotlistPlatform": "百度热搜",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "baidu_e-20270102-348.csv",
+      "rows": 92,
+      "effectiveRowsAfterBackendTextDedupe": 92,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "百度": 92
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-391",
+      "pinKeys": [
+        "baidu-5"
+      ],
+      "pinnedRank": [
+        5
+      ],
+      "pinTitle": "91岁老人谈长寿：身体好是吃出来的",
+      "hotlistPlatform": "百度热搜",
+      "sourceStatus": "partial",
+      "qaStatus": "partial",
+      "csv": "baidu_e-20270102-391.csv",
+      "rows": 1,
+      "effectiveRowsAfterBackendTextDedupe": 1,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "B站": 1
+      },
+      "sourceUrls": 4,
+      "notes": "公开可得仅1条（远低于20条目标），已尽量全采、未凑数。微博上小莉帮忙、青州广电等当日同题博文（至少6个）搜索评论数均为0，评论接口返回暂无数据；贴吧公开搜索未找到当日相关讨论帖；未找到可公开读取评论的对应今日头条/网易文章；抖音等客户端评论区无公开网页入口，未尝试绕过登录/验证码。B站时间由ctime换算为北京时间，likes为接口实值。",
+      "lowCountUnder20": true
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-427",
+      "pinKeys": [
+        "baidu-6"
+      ],
+      "pinnedRank": [
+        6
+      ],
+      "pinTitle": "韦东奕7年一剑论文差点被AI抢发",
+      "hotlistPlatform": "百度热搜",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "baidu_e-20270102-427.csv",
+      "rows": 39,
+      "effectiveRowsAfterBackendTextDedupe": 38,
+      "duplicateTextRows": 1,
+      "platforms": {
+        "微博": 39
+      },
+      "sourceUrls": 4,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-429",
+      "pinKeys": [
+        "baidu-9"
+      ],
+      "pinnedRank": [
+        9
+      ],
+      "pinTitle": "8200元始祖鸟冲锋衣被炒至1万6",
+      "hotlistPlatform": "百度热搜",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "baidu_e-20270102-429.csv",
+      "rows": 47,
+      "effectiveRowsAfterBackendTextDedupe": 43,
+      "duplicateTextRows": 4,
+      "platforms": {
+        "微博": 47
+      },
+      "sourceUrls": 5,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-455",
+      "pinKeys": [
+        "baidu-4"
+      ],
+      "pinnedRank": [
+        4
+      ],
+      "pinTitle": "人间烟火里的温情 千万奋斗者的奉献",
+      "hotlistPlatform": "百度热搜",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "baidu_e-20270102-455.csv",
+      "rows": 24,
+      "effectiveRowsAfterBackendTextDedupe": 24,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "微博": 24
+      },
+      "sourceUrls": 2,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-456",
+      "pinKeys": [
+        "baidu-10"
+      ],
+      "pinnedRank": [
+        10
+      ],
+      "pinTitle": "伊导弹袭以色列 巴勒斯坦人欢呼雀跃",
+      "hotlistPlatform": "百度热搜",
+      "sourceStatus": "collected",
+      "qaStatus": "partial",
+      "csv": "baidu_e-20270102-456.csv",
+      "rows": 76,
+      "effectiveRowsAfterBackendTextDedupe": 76,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "微博": 76
+      },
+      "sourceUrls": 5,
+      "notes": "百度组：公开帖覆盖“伊导弹袭以色列”部分，未找到“巴勒斯坦人欢呼雀跃”同题当天博文；视为部分可用。",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-488",
+      "pinKeys": [
+        "baidu-1"
+      ],
+      "pinnedRank": [
+        1
+      ],
+      "pinTitle": "习近平同乌兹别克斯坦总统互致贺电",
+      "hotlistPlatform": "百度热搜",
+      "sourceStatus": "partial",
+      "qaStatus": "partial",
+      "csv": "baidu_e-20270102-488.csv",
+      "rows": 3,
+      "effectiveRowsAfterBackendTextDedupe": 3,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "微博": 3
+      },
+      "sourceUrls": 2,
+      "notes": "公开可得不足20条（实际3条，全部采入）。新华社原博评论接口 total_number=3；外交部原博搜索显示1条评论但评论接口返回暂无数据；其他同题微博（中国新闻报、农民日报、人民政协网等）搜索显示0评论；B站未搜到2027-01-02该事件视频；百度贴吧公开搜索无相关新帖；外交部/使馆网页无公开评论区。3条中含“转发微博”与表情短评，均为页面真实可见评论，未补写。",
+      "lowCountUnder20": true
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-489",
+      "pinKeys": [
+        "baidu-3"
+      ],
+      "pinnedRank": [
+        3
+      ],
+      "pinTitle": "伊朗小学再遭袭 曾有168名儿童遇害",
+      "hotlistPlatform": "百度热搜",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "baidu_e-20270102-489.csv",
+      "rows": 34,
+      "effectiveRowsAfterBackendTextDedupe": 34,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "微博": 34
+      },
+      "sourceUrls": 6,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-490",
+      "pinKeys": [
+        "baidu-7"
+      ],
+      "pinnedRank": [
+        7
+      ],
+      "pinTitle": "伊朗第一副总统发表声明",
+      "hotlistPlatform": "百度热搜",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "baidu_e-20270102-490.csv",
+      "rows": 38,
+      "effectiveRowsAfterBackendTextDedupe": 30,
+      "duplicateTextRows": 8,
+      "platforms": {
+        "微博": 38
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "baidu",
+      "eventId": "e-20270102-491",
+      "pinKeys": [
+        "baidu-8"
+      ],
+      "pinnedRank": [
+        8
+      ],
+      "pinTitle": "以军确认对伊朗最高领导人实施打击",
+      "hotlistPlatform": "百度热搜",
+      "sourceStatus": "collected",
+      "qaStatus": "partial",
+      "csv": "baidu_e-20270102-491.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 98,
+      "duplicateTextRows": 2,
+      "platforms": {
+        "微博": 16,
+        "百度": 84
+      },
+      "sourceUrls": 4,
+      "notes": "百度组：贴吧84条来自同一袭击事件链公开帖（非逐字同题），与16条微博合并至100条；视为部分可用。",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "weibo",
+      "eventId": "e-20270102-358",
+      "pinKeys": [
+        "weibo-5"
+      ],
+      "pinnedRank": [
+        5
+      ],
+      "pinTitle": "韩国人在海底捞0元吃番茄锅",
+      "hotlistPlatform": "微博",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "weibo_e-20270102-358.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 100,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "微博": 100
+      },
+      "sourceUrls": 14,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "weibo",
+      "eventId": "e-20270102-398",
+      "pinKeys": [
+        "weibo-7"
+      ],
+      "pinnedRank": [
+        7
+      ],
+      "pinTitle": "郭富城小女儿说不要再拍我了",
+      "hotlistPlatform": "微博",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "weibo_e-20270102-398.csv",
+      "rows": 83,
+      "effectiveRowsAfterBackendTextDedupe": 82,
+      "duplicateTextRows": 1,
+      "platforms": {
+        "微博": 83
+      },
+      "sourceUrls": 14,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "weibo",
+      "eventId": "e-20270102-409",
+      "pinKeys": [
+        "weibo-10"
+      ],
+      "pinnedRank": [
+        10
+      ],
+      "pinTitle": "喜人奇妙夜3四大喜团集结",
+      "hotlistPlatform": "微博",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "weibo_e-20270102-409.csv",
+      "rows": 83,
+      "effectiveRowsAfterBackendTextDedupe": 83,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "微博": 83
+      },
+      "sourceUrls": 14,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "weibo",
+      "eventId": "e-20270102-436",
+      "pinKeys": [
+        "weibo-8"
+      ],
+      "pinnedRank": [
+        8
+      ],
+      "pinTitle": "女子未婚生女被村里停发集体分红",
+      "hotlistPlatform": "微博",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "weibo_e-20270102-436.csv",
+      "rows": 78,
+      "effectiveRowsAfterBackendTextDedupe": 77,
+      "duplicateTextRows": 1,
+      "platforms": {
+        "微博": 78
+      },
+      "sourceUrls": 14,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "weibo",
+      "eventId": "e-20270102-464",
+      "pinKeys": [
+        "weibo-3"
+      ],
+      "pinnedRank": [
+        3
+      ],
+      "pinTitle": "元旦消费市场热力全开",
+      "hotlistPlatform": "微博",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "weibo_e-20270102-464.csv",
+      "rows": 35,
+      "effectiveRowsAfterBackendTextDedupe": 35,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "微博": 35
+      },
+      "sourceUrls": 22,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "weibo",
+      "eventId": "e-20270102-465",
+      "pinKeys": [
+        "weibo-6"
+      ],
+      "pinnedRank": [
+        6
+      ],
+      "pinTitle": "伊朗最高国家安全委员会秘书发声",
+      "hotlistPlatform": "微博",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "weibo_e-20270102-465.csv",
+      "rows": 82,
+      "effectiveRowsAfterBackendTextDedupe": 81,
+      "duplicateTextRows": 1,
+      "platforms": {
+        "微博": 82
+      },
+      "sourceUrls": 14,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "weibo",
+      "eventId": "e-20270102-467",
+      "pinKeys": [
+        "weibo-9"
+      ],
+      "pinnedRank": [
+        9
+      ],
+      "pinTitle": "美顺与长生冯永坐牢",
+      "hotlistPlatform": "微博",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "weibo_e-20270102-467.csv",
+      "rows": 82,
+      "effectiveRowsAfterBackendTextDedupe": 82,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "微博": 82
+      },
+      "sourceUrls": 20,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "weibo",
+      "eventId": "e-20270102-468",
+      "pinKeys": [
+        "weibo-2"
+      ],
+      "pinnedRank": [
+        2
+      ],
+      "pinTitle": "雨果说国乒现在只有一人特别厉害",
+      "hotlistPlatform": "微博",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "weibo_e-20270102-468.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 98,
+      "duplicateTextRows": 2,
+      "platforms": {
+        "微博": 100
+      },
+      "sourceUrls": 14,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "weibo",
+      "eventId": "e-20270102-502",
+      "pinKeys": [
+        "weibo-1"
+      ],
+      "pinnedRank": [
+        1
+      ],
+      "pinTitle": "伊朗将进行毁灭性回击",
+      "hotlistPlatform": "微博",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "weibo_e-20270102-502.csv",
+      "rows": 74,
+      "effectiveRowsAfterBackendTextDedupe": 74,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "微博": 74
+      },
+      "sourceUrls": 14,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "weibo",
+      "eventId": "e-20270102-503",
+      "pinKeys": [
+        "weibo-4"
+      ],
+      "pinnedRank": [
+        4
+      ],
+      "pinTitle": "沈梦辰晒了好多张凌赫",
+      "hotlistPlatform": "微博",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "weibo_e-20270102-503.csv",
+      "rows": 81,
+      "effectiveRowsAfterBackendTextDedupe": 81,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "微博": 81
+      },
+      "sourceUrls": 14,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "zhihu",
+      "eventId": "e-20270102-092",
+      "pinKeys": [
+        "zhihu-7"
+      ],
+      "pinnedRank": [
+        7
+      ],
+      "pinTitle": "羽绒成本持续走高，为什么市面上一直没有出现「鸡绒服」？",
+      "hotlistPlatform": "知乎",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "zhihu_e-20270102-092.csv",
+      "rows": 30,
+      "effectiveRowsAfterBackendTextDedupe": 30,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "知乎": 30
+      },
+      "sourceUrls": 31,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "zhihu",
+      "eventId": "e-20270102-147",
+      "pinKeys": [
+        "zhihu-2"
+      ],
+      "pinnedRank": [
+        2
+      ],
+      "pinTitle": "手机国补退出后，部分机型降价千元，如何看待这一现象?",
+      "hotlistPlatform": "知乎",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "zhihu_e-20270102-147.csv",
+      "rows": 30,
+      "effectiveRowsAfterBackendTextDedupe": 30,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "知乎": 30
+      },
+      "sourceUrls": 31,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "zhihu",
+      "eventId": "e-20270102-149",
+      "pinKeys": [
+        "zhihu-9"
+      ],
+      "pinnedRank": [
+        9
+      ],
+      "pinTitle": "很多年轻人抢着降薪入职「大厂幼年体」，这是为啥？怎么在 2027 年找到「2012 的字节跳动」？",
+      "hotlistPlatform": "知乎",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "zhihu_e-20270102-149.csv",
+      "rows": 30,
+      "effectiveRowsAfterBackendTextDedupe": 30,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "知乎": 30
+      },
+      "sourceUrls": 31,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "zhihu",
+      "eventId": "e-20270102-150",
+      "pinKeys": [
+        "zhihu-1"
+      ],
+      "pinnedRank": [
+        1
+      ],
+      "pinTitle": "美国对伊朗发动新一轮大规模空袭，德黑兰传出若干爆炸声，美国为何此时再次发动袭击？后续局势会怎样演变？",
+      "hotlistPlatform": "知乎",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "zhihu_e-20270102-150.csv",
+      "rows": 30,
+      "effectiveRowsAfterBackendTextDedupe": 30,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "知乎": 30
+      },
+      "sourceUrls": 31,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "zhihu",
+      "eventId": "e-20270102-235",
+      "pinKeys": [
+        "zhihu-10"
+      ],
+      "pinnedRank": [
+        10
+      ],
+      "pinTitle": "为什么草原只长草不长树呢？为什么会出现这种情况？",
+      "hotlistPlatform": "知乎",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "zhihu_e-20270102-235.csv",
+      "rows": 30,
+      "effectiveRowsAfterBackendTextDedupe": 30,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "知乎": 30
+      },
+      "sourceUrls": 31,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "zhihu",
+      "eventId": "e-20270102-326",
+      "pinKeys": [
+        "zhihu-3"
+      ],
+      "pinnedRank": [
+        3
+      ],
+      "pinTitle": "曝以色列认为伊朗最高领袖穆杰塔巴·哈梅内伊已身亡，具体情况如何？若属实对伊朗及战事走势会有怎样的影响？",
+      "hotlistPlatform": "知乎",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "zhihu_e-20270102-326.csv",
+      "rows": 30,
+      "effectiveRowsAfterBackendTextDedupe": 30,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "知乎": 30
+      },
+      "sourceUrls": 31,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "zhihu",
+      "eventId": "e-20270102-327",
+      "pinKeys": [
+        "zhihu-8"
+      ],
+      "pinnedRank": [
+        8
+      ],
+      "pinTitle": "如何看待高中班主任叫班里跑得快的学生帮忙抢食堂干拌面，和学生像朋友一样相处？",
+      "hotlistPlatform": "知乎",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "zhihu_e-20270102-327.csv",
+      "rows": 30,
+      "effectiveRowsAfterBackendTextDedupe": 30,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "知乎": 30
+      },
+      "sourceUrls": 31,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "zhihu",
+      "eventId": "e-20270102-372",
+      "pinKeys": [
+        "zhihu-6"
+      ],
+      "pinnedRank": [
+        6
+      ],
+      "pinTitle": "美军在对伊朗新一轮打击中投下 GBU-43「炸弹之母」，为何时隔十年再次启用这种炸弹？威力有多大？",
+      "hotlistPlatform": "知乎",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "zhihu_e-20270102-372.csv",
+      "rows": 30,
+      "effectiveRowsAfterBackendTextDedupe": 30,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "知乎": 30
+      },
+      "sourceUrls": 31,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "zhihu",
+      "eventId": "e-20270102-411",
+      "pinKeys": [
+        "zhihu-5"
+      ],
+      "pinnedRank": [
+        5
+      ],
+      "pinTitle": "安徽卫视推出主持人、观众、演员全员AI阵容跨年晚会，网友吐槽到底是因其制作水平不佳还是对AI脸厌烦了？",
+      "hotlistPlatform": "知乎",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "zhihu_e-20270102-411.csv",
+      "rows": 30,
+      "effectiveRowsAfterBackendTextDedupe": 30,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "知乎": 30
+      },
+      "sourceUrls": 31,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "zhihu",
+      "eventId": "e-20270102-514",
+      "pinKeys": [
+        "zhihu-4"
+      ],
+      "pinnedRank": [
+        4
+      ],
+      "pinTitle": "茅于轼先生离世，享年 98 岁，他有哪些经济学成就？",
+      "hotlistPlatform": "知乎",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "zhihu_e-20270102-514.csv",
+      "rows": 29,
+      "effectiveRowsAfterBackendTextDedupe": 29,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "知乎": 29
+      },
+      "sourceUrls": 30,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "bilibili",
+      "eventId": "e-20270101-694",
+      "pinKeys": [
+        "bilibili-10"
+      ],
+      "pinnedRank": [
+        10
+      ],
+      "pinTitle": "替法老疼的人，是怎么做出来的？设计思路分享",
+      "hotlistPlatform": "B站",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "bilibili_e-20270101-694.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 100,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "B站": 100
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "bilibili",
+      "eventId": "e-20270101-695",
+      "pinKeys": [
+        "bilibili-9"
+      ],
+      "pinnedRank": [
+        9
+      ],
+      "pinTitle": "普通人生活存档指南",
+      "hotlistPlatform": "B站",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "bilibili_e-20270101-695.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 100,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "B站": 100
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "bilibili",
+      "eventId": "e-20270102-058",
+      "pinKeys": [
+        "bilibili-2"
+      ],
+      "pinnedRank": [
+        2
+      ],
+      "pinTitle": "《真正の信息位》",
+      "hotlistPlatform": "B站",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "bilibili_e-20270102-058.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 100,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "B站": 100
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "bilibili",
+      "eventId": "e-20270102-268",
+      "pinKeys": [
+        "bilibili-8"
+      ],
+      "pinnedRank": [
+        8
+      ],
+      "pinTitle": "《天师且慢》第二回 | 【天下第一丑】你丑到我了！滚开，你这个吃人的妖怪！用GPT6.3配合可灵4.5preview，7小时独立完成22分钟【UP动画剧场】",
+      "hotlistPlatform": "B站",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "bilibili_e-20270102-268.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 100,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "B站": 100
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "bilibili",
+      "eventId": "e-20270102-269",
+      "pinKeys": [
+        "bilibili-6"
+      ],
+      "pinnedRank": [
+        6
+      ],
+      "pinTitle": "【AGI王】梁武锋VS马斯克【可灵AI动画百万挑战赛】",
+      "hotlistPlatform": "B站",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "bilibili_e-20270102-269.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 100,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "B站": 100
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "bilibili",
+      "eventId": "e-20270102-330",
+      "pinKeys": [
+        "bilibili-4"
+      ],
+      "pinnedRank": [
+        4
+      ],
+      "pinTitle": "【独家】《凡人修仙传之慕兰之战》第31集【总第207集】",
+      "hotlistPlatform": "B站",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "bilibili_e-20270102-330.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 100,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "B站": 100
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "bilibili",
+      "eventId": "e-20270102-449",
+      "pinKeys": [
+        "bilibili-5"
+      ],
+      "pinnedRank": [
+        5
+      ],
+      "pinTitle": "为什么今年很有年味呢，因为这些全都是我们00后的童年【AI全民制作人】",
+      "hotlistPlatform": "B站",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "bilibili_e-20270102-449.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 100,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "B站": 100
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "bilibili",
+      "eventId": "e-20270102-450",
+      "pinKeys": [
+        "bilibili-3"
+      ],
+      "pinnedRank": [
+        3
+      ],
+      "pinTitle": "🐔替宗主\"你干嘛\"的坤🐔【鬼畜星探】",
+      "hotlistPlatform": "B站",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "bilibili_e-20270102-450.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 100,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "B站": 100
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "bilibili",
+      "eventId": "e-20270102-484",
+      "pinKeys": [
+        "bilibili-7"
+      ],
+      "pinnedRank": [
+        7
+      ],
+      "pinTitle": "嫉妒是自卑的外化",
+      "hotlistPlatform": "B站",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "bilibili_e-20270102-484.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 100,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "B站": 100
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "bilibili",
+      "eventId": "e-20270102-519",
+      "pinKeys": [
+        "bilibili-1"
+      ],
+      "pinnedRank": [
+        1
+      ],
+      "pinTitle": "《千万别报恩》「开番了!可灵原创动画大赛」",
+      "hotlistPlatform": "B站",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "bilibili_e-20270102-519.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 100,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "B站": 100
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "douyin",
+      "eventId": "e-20270101-775",
+      "pinKeys": [
+        "douyin-8"
+      ],
+      "pinnedRank": [
+        8
+      ],
+      "pinTitle": "恭喜你刷到我2027第一条抖音",
+      "hotlistPlatform": "抖音",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "douyin_e-20270101-775.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 78,
+      "duplicateTextRows": 22,
+      "platforms": {
+        "抖音": 100
+      },
+      "sourceUrls": 3,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "douyin",
+      "eventId": "e-20270102-203",
+      "pinKeys": [
+        "douyin-7"
+      ],
+      "pinnedRank": [
+        7
+      ],
+      "pinTitle": "2027去迎接应该你的更好的明天",
+      "hotlistPlatform": "抖音",
+      "sourceStatus": "partial",
+      "qaStatus": "partial",
+      "csv": "douyin_e-20270102-203.csv",
+      "rows": 29,
+      "effectiveRowsAfterBackendTextDedupe": 29,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "抖音": 29
+      },
+      "sourceUrls": 2,
+      "notes": "图文笔记页（/note/）评论组件初始可读29条；评论区滚动加载未能稳定继续，未获得页面显示评论总数；状态 partial。未出现登录墙或验证码提示。",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "douyin",
+      "eventId": "e-20270102-210",
+      "pinKeys": [
+        "douyin-2"
+      ],
+      "pinnedRank": [
+        2
+      ],
+      "pinTitle": "美军对伊朗使用“炸弹之母”",
+      "hotlistPlatform": "抖音",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "douyin_e-20270102-210.csv",
+      "rows": 79,
+      "effectiveRowsAfterBackendTextDedupe": 67,
+      "duplicateTextRows": 12,
+      "platforms": {
+        "抖音": 79
+      },
+      "sourceUrls": 2,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "douyin",
+      "eventId": "e-20270102-376",
+      "pinKeys": [
+        "douyin-6"
+      ],
+      "pinnedRank": [
+        6
+      ],
+      "pinTitle": "独行侠战胜火箭",
+      "hotlistPlatform": "抖音",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "douyin_e-20270102-376.csv",
+      "rows": 99,
+      "effectiveRowsAfterBackendTextDedupe": 98,
+      "duplicateTextRows": 1,
+      "platforms": {
+        "抖音": 99
+      },
+      "sourceUrls": 2,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "douyin",
+      "eventId": "e-20270102-390",
+      "pinKeys": [
+        "douyin-5"
+      ],
+      "pinnedRank": [
+        5
+      ],
+      "pinTitle": "一夜过去伊朗局势怎么样",
+      "hotlistPlatform": "抖音",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "douyin_e-20270102-390.csv",
+      "rows": 69,
+      "effectiveRowsAfterBackendTextDedupe": 68,
+      "duplicateTextRows": 1,
+      "platforms": {
+        "抖音": 69
+      },
+      "sourceUrls": 2,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "douyin",
+      "eventId": "e-20270102-451",
+      "pinKeys": [
+        "douyin-3"
+      ],
+      "pinnedRank": [
+        3
+      ],
+      "pinTitle": "伊朗对美以发动第4波打击",
+      "hotlistPlatform": "抖音",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "douyin_e-20270102-451.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 97,
+      "duplicateTextRows": 3,
+      "platforms": {
+        "抖音": 100
+      },
+      "sourceUrls": 2,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "douyin",
+      "eventId": "e-20270102-485",
+      "pinKeys": [
+        "douyin-4"
+      ],
+      "pinnedRank": [
+        4
+      ],
+      "pinTitle": "大冬会火炬传递",
+      "hotlistPlatform": "抖音",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "douyin_e-20270102-485.csv",
+      "rows": 90,
+      "effectiveRowsAfterBackendTextDedupe": 79,
+      "duplicateTextRows": 11,
+      "platforms": {
+        "抖音": 90
+      },
+      "sourceUrls": 2,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "douyin",
+      "eventId": "e-20270102-509",
+      "pinKeys": [
+        "douyin-10"
+      ],
+      "pinnedRank": [
+        10
+      ],
+      "pinTitle": "美国驻伊拉克使馆遭袭击",
+      "hotlistPlatform": "抖音",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "douyin_e-20270102-509.csv",
+      "rows": 77,
+      "effectiveRowsAfterBackendTextDedupe": 56,
+      "duplicateTextRows": 21,
+      "platforms": {
+        "抖音": 77
+      },
+      "sourceUrls": 2,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "douyin",
+      "eventId": "e-20270102-521",
+      "pinKeys": [
+        "douyin-1"
+      ],
+      "pinnedRank": [
+        1
+      ],
+      "pinTitle": "深情的牵挂",
+      "hotlistPlatform": "抖音",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "douyin_e-20270102-521.csv",
+      "rows": 47,
+      "effectiveRowsAfterBackendTextDedupe": 21,
+      "duplicateTextRows": 26,
+      "platforms": {
+        "抖音": 47
+      },
+      "sourceUrls": 2,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "douyin",
+      "eventId": "e-20270102-522",
+      "pinKeys": [
+        "douyin-9"
+      ],
+      "pinnedRank": [
+        9
+      ],
+      "pinTitle": "伊朗外长称美国是流氓国家",
+      "hotlistPlatform": "抖音",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "douyin_e-20270102-522.csv",
+      "rows": 100,
+      "effectiveRowsAfterBackendTextDedupe": 98,
+      "duplicateTextRows": 2,
+      "platforms": {
+        "抖音": 100
+      },
+      "sourceUrls": 2,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-452",
+      "pinKeys": [
+        "cctv-8"
+      ],
+      "pinnedRank": [
+        8
+      ],
+      "pinTitle": "中国驻科威特使馆提醒在科中国公民加强安全防范",
+      "hotlistPlatform": "央视新闻",
+      "sourceStatus": "no_comments",
+      "qaStatus": "no_comments",
+      "csv": "",
+      "rows": 0,
+      "effectiveRowsAfterBackendTextDedupe": 0,
+      "duplicateTextRows": 0,
+      "platforms": {},
+      "sourceUrls": 2,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-453",
+      "pinKeys": [
+        "cctv-9",
+        "cctv-10"
+      ],
+      "pinnedRank": [
+        9,
+        10
+      ],
+      "pinTitle": "习近平同乌兹别克斯坦总统米尔济约耶夫就中乌建交35周年互致贺电",
+      "hotlistPlatform": "央视新闻",
+      "sourceStatus": "partial",
+      "qaStatus": "partial",
+      "csv": "cctv_e-20270102-453.csv",
+      "rows": 3,
+      "effectiveRowsAfterBackendTextDedupe": 3,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "微博": 3
+      },
+      "sourceUrls": 3,
+      "notes": "仅3条（1条表情、1条“转发微博”、1条祝贺中乌建交35周年），低于20条目标；搜索卡片显示新华社帖7条、中国政府网2条、外交部1条，但中国政府网与外交部帖评论区显示“站方已开启评论精选”，公开接口无数据，未绕过；新华社帖其余搜索卡片计数部分不可见。",
+      "lowCountUnder20": true
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-486",
+      "pinKeys": [
+        "cctv-6"
+      ],
+      "pinnedRank": [
+        6
+      ],
+      "pinTitle": "1月1日，全社会跨区域人员流动量20508.3万人次",
+      "hotlistPlatform": "央视新闻",
+      "sourceStatus": "collected",
+      "qaStatus": "collected",
+      "csv": "cctv_e-20270102-486.csv",
+      "rows": 33,
+      "effectiveRowsAfterBackendTextDedupe": 32,
+      "duplicateTextRows": 1,
+      "platforms": {
+        "微博": 33
+      },
+      "sourceUrls": 5,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-487",
+      "pinKeys": [
+        "cctv-7"
+      ],
+      "pinnedRank": [
+        7
+      ],
+      "pinTitle": "近镜头 | 时光镌刻征途，奋斗成就梦想",
+      "hotlistPlatform": "央视新闻",
+      "sourceStatus": "partial",
+      "qaStatus": "partial",
+      "csv": "cctv_e-20270102-487.csv",
+      "rows": 51,
+      "effectiveRowsAfterBackendTextDedupe": 44,
+      "duplicateTextRows": 7,
+      "platforms": {
+        "微博": 51
+      },
+      "sourceUrls": 5,
+      "notes": "51条中仅2条来自与事件完全同题的微博帖，其余49条来自同篇2027年新年贺词/新华社“近镜头”系列的相关公开帖，不是央视/新华社该条2027-01-02视频下的评论；如要求严格限定“同题帖”，应仅保留2条。高互动帖（新华社8668条、人民日报1199条）匿名仅能读前2页16/20条，page=3会要求登录；人民网帖14条中1条未返回。评论以新年祝福、“奔赴2027”、家国祝愿为主。",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-531",
+      "pinKeys": [
+        "cctv-1"
+      ],
+      "pinnedRank": [
+        1
+      ],
+      "pinTitle": "变局与作答｜2026 中国外交这一年",
+      "hotlistPlatform": "央视新闻",
+      "sourceStatus": "partial",
+      "qaStatus": "partial",
+      "csv": "cctv_e-20270102-531.csv",
+      "rows": 18,
+      "effectiveRowsAfterBackendTextDedupe": 17,
+      "duplicateTextRows": 1,
+      "platforms": {
+        "微博": 18
+      },
+      "sourceUrls": 6,
+      "notes": "仅18条，低于20条目标；全部来自同主题相关公开帖，非央视原文评论区，其中新华社《2026国际十大新闻》6条为对年终盘点的泛化反应，非逐条针对外交。新华社《习近平主席2026外交印记》搜索卡片评论78条，但详情页明示“博主已开启评论精选”，评论接口返回“暂无数据”；科技日报、外交部发言人办公室、俄罗斯卫星通讯社等帖评论亦不可公开读取。排除2条垃圾链接/无关投诉；按(user,text)去重1条（@毅帆风顺毅路同行“[赞啊][赞啊]”在两帖重复）。评论多为表情、短句，信息量低。",
+      "lowCountUnder20": true
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-532",
+      "pinKeys": [
+        "cctv-2"
+      ],
+      "pinnedRank": [
+        2
+      ],
+      "pinTitle": "人力资源社会保障部部署开展2027年全国公共就业招聘专项活动",
+      "hotlistPlatform": "央视新闻",
+      "sourceStatus": "no_comments",
+      "qaStatus": "no_comments",
+      "csv": "",
+      "rows": 0,
+      "effectiveRowsAfterBackendTextDedupe": 0,
+      "duplicateTextRows": 0,
+      "platforms": {},
+      "sourceUrls": 5,
+      "notes": "",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-533",
+      "pinKeys": [
+        "cctv-3"
+      ],
+      "pinnedRank": [
+        3
+      ],
+      "pinTitle": "火锅食材涮几秒就吃？小心寄生虫悄悄“混进碗里”",
+      "hotlistPlatform": "央视新闻",
+      "sourceStatus": "partial",
+      "qaStatus": "partial",
+      "csv": "cctv_e-20270102-533.csv",
+      "rows": 2,
+      "effectiveRowsAfterBackendTextDedupe": 2,
+      "duplicateTextRows": 0,
+      "platforms": {
+        "微博": 2
+      },
+      "sourceUrls": 2,
+      "notes": "仅2条公开评论（1条为“[打call][打call]”表情代码，1条来自“西安气象”的肯定性短评），低于20条目标，全部采集。评论接口与原文页面均无法获得更多；未用2026-10/12月同类火锅寄生虫旧帖凑数。",
+      "lowCountUnder20": true
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-534",
+      "pinKeys": [
+        "cctv-4"
+      ],
+      "pinnedRank": [
+        4
+      ],
+      "pinTitle": "群众过节警察守护 北京警方护航元旦假期平安",
+      "hotlistPlatform": "央视新闻",
+      "sourceStatus": "partial",
+      "qaStatus": "partial",
+      "csv": "cctv_e-20270102-534.csv",
+      "rows": 21,
+      "effectiveRowsAfterBackendTextDedupe": 18,
+      "duplicateTextRows": 3,
+      "platforms": {
+        "微博": 21
+      },
+      "sourceUrls": 3,
+      "notes": "仅21条，主要来自北京公交警方帖，评论以“新年快乐/早安/赞”等节日问候为主，另有少量“#2027元旦升旗#”话题，并非对央视报道内容的直接讨论；平安北京帖仅1条“辛苦啦”。北京公交警方帖 API total_number=28，page=3 及以上跳转 passport.weibo.com 登录页（已验证一次），故只能取前2页20条，未绕过。另有一条北京公交警方四地祝福帖（15条评论）因与事件关联更弱未纳入；后补评论可能因分页上限无法获取。",
+      "lowCountUnder20": false
+    },
+    {
+      "group": "cctv",
+      "eventId": "e-20270102-535",
+      "pinKeys": [
+        "cctv-5"
+      ],
+      "pinnedRank": [
+        5
+      ],
+      "pinTitle": "秦岭建140万千瓦“充电宝” 佛坪抽水蓄能电站加速施工",
+      "hotlistPlatform": "央视新闻",
+      "sourceStatus": "no_comments",
+      "qaStatus": "no_comments",
+      "csv": "",
+      "rows": 0,
+      "effectiveRowsAfterBackendTextDedupe": 0,
+      "duplicateTextRows": 0,
+      "platforms": {},
+      "sourceUrls": 5,
+      "notes": "",
+      "lowCountUnder20": false
+    }
+  ]
+}

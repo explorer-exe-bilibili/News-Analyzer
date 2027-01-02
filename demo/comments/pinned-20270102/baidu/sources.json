@@ -1,0 +1,661 @@
+{
+  "groupId": "baidu",
+  "snapshot": "pinned-20270102",
+  "collectedAt": "2027-01-02 18:16:38+08:00",
+  "treeId": "tree-80315293de89df03",
+  "taskId": "w17-comments-baidu",
+  "eventCount": 10,
+  "totals": {
+    "events": 10,
+    "csvFiles": 10,
+    "comments": 454,
+    "collectedEvents": 8,
+    "partialEvents": 2,
+    "blockedEvents": 0,
+    "noCommentEvents": 0,
+    "byPlatform": {
+      "微博": 277,
+      "百度": 176,
+      "B站": 1
+    }
+  },
+  "globalNotes": [
+    "百度热搜页无独立评论区：2027-01-02只读请求 https://top.baidu.com/board?tab=realtime 返回HTTP 200、标题“百度热搜”、含内嵌s-data，页面未出现评论列表/发表评论/猜你喜欢等评论模块；本组10个事件均未从百度热搜页取得评论。",
+    "本组评论真实来源为百度贴吧（platform=百度）、微博（platform=微博）与B站（platform=B站），均为对应事件的公开讨论；CSV中platform列为真实来源，不是事件热榜平台。",
+    "采集全程只读公开页面/公开接口：使用带已有浏览器会话的 bsk Agent Window（未另行登录第三方账号）、未导出cookie/token、未点赞/关注/发帖/私信、未绕过验证码或登录墙、未上传任何评论到项目API。",
+    "仅采集公开昵称与公开评论文本，不写UID/主页/手机号/邮箱；最终CSV已做手机号、邮箱、18位证件号、标注QQ号形态扫描（命中0并跳过0条）。",
+    "CSV为UTF-8无BOM、RFC4180转义、CRLF记录分隔；表头 user,platform,time,text,likes；likes为非负整数；正文压缩空白并截断至≤1000字符（本轮无超1000字符）。",
+    "所有评论按(平台,昵称,正文)去重；仅剔除空文本、原博/楼主账号自身跟帖（避免把媒体补充报道/战况直播当公众评论）、与事件关联弱的帖子；未按立场或情绪删改评论。",
+    "时间为页面原文：微博为相对时间（如“4小时前”“昨天 00:58”），贴吧为相对时间或页面显示日期，B站由ctime换算为北京时间；相对时间基准为各自采集时刻。点赞为采集时点实时值。",
+    "微博匿名评论接口每帖仅可读取前两页（约7–10条/页），第3页请求持续失败；故微博来源均为前两页可见样本，非全量，样本量不代表该事件全部讨论。",
+    "不足20条的两个事件（e-20270102-488为3条、e-20270102-391为1条）已穷尽可公开读取来源并全部采入，status记为partial，未用生成内容凑数。",
+    "贴吧9个搜索批次/约40组关键词均无arXiv 400页论文、始祖鸟炒价、91岁长寿当日新帖等命中（详见 tiebaSearchKeywords 与 README）；未采用日期久远或事件不同的旧帖。"
+  ],
+  "tiebaSearchKeywords": [
+    "习近平 乌兹别克斯坦 贺电",
+    "习近平 乌兹别克斯坦总统 互致贺电",
+    "伊朗 猛烈反击",
+    "伊朗 反击 以色列",
+    "伊朗 小学 遭袭",
+    "伊朗小学 168 儿童 遇害",
+    "人间烟火里的温情 千万奋斗者",
+    "人间烟火 温情 奋斗者 奉献",
+    "91岁老人 长寿 吃出来",
+    "91岁 长寿 饮食",
+    "韦东奕 论文 AI 抢发",
+    "韦东奕 论文 7年",
+    "伊朗 第一副总统 声明",
+    "伊朗 副总统 声明",
+    "以军 伊朗 最高领导人 打击",
+    "以色列 伊朗 最高领导人",
+    "始祖鸟 冲锋衣 1万6",
+    "始祖鸟 冲锋衣 8200 炒",
+    "伊朗 导弹 以色列 巴勒斯坦 欢呼",
+    "导弹 以色列 巴勒斯坦人 欢呼",
+    "伊朗称米纳卜市小学再遭袭",
+    "米纳卜 小学 遭袭",
+    "伊朗 小学 再遭袭",
+    "伊朗 小学 168 遇害",
+    "以军确认对伊朗最高领导人实施打击",
+    "伊朗最高领导人 打击",
+    "穆杰塔巴 哈梅内伊",
+    "以军 伊朗 最高领袖",
+    "伊朗第一副总统 阿雷夫",
+    "阿雷夫 声明",
+    "韦东奕 400页论文",
+    "韦东奕 论文 AI 抢发 2027",
+    "韦东奕 7年一剑",
+    "始祖鸟 羊年限定",
+    "始祖鸟 冲锋衣 15999",
+    "始祖鸟 冲锋衣 炒到",
+    "贺词里的中国",
+    "新年贺词 人间烟火 奋斗者",
+    "91岁老人 长寿 鸡蛋",
+    "91岁 老人 长寿",
+    "习近平 米尔济约耶夫 贺电",
+    "伊朗导弹 以色列 巴勒斯坦人 欢呼",
+    "巴勒斯坦人 欢呼 伊朗导弹",
+    "91岁老人说好身体是吃出来的",
+    "小莉帮忙 91岁 长寿",
+    "91岁老人 郑州 长寿"
+  ],
+  "events": [
+    {
+      "eventId": "e-20270102-488",
+      "pinKeys": [
+        "baidu-1"
+      ],
+      "title": "习近平同乌兹别克斯坦总统互致贺电",
+      "status": "partial",
+      "commentCount": 3,
+      "csv": "baidu_e-20270102-488.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开移动端评论接口）",
+      "sourceUrls": [
+        "https://m.weibo.cn/detail/5382911319609383",
+        "https://m.weibo.cn/api/comments/show?id=5382911319609383&page=1&page=2"
+      ],
+      "sources": [
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382911319609383",
+          "author": "新华社",
+          "fetched": 3,
+          "included": 3,
+          "url": "https://m.weibo.cn/detail/5382911319609383",
+          "api": "https://m.weibo.cn/api/comments/show?id=5382911319609383&page=1..2"
+        }
+      ],
+      "method": "在带已有浏览器会话的 bsk Agent Window 内只读检索 m.weibo.cn 公开搜索接口（关键词：中乌建交35周年、习近平同乌兹别克斯坦总统互致贺电、习近平 乌兹别克斯坦 等），定位新华社带 #习近平同乌兹别克斯坦总统互致贺电# 话题的原博；读取公开评论接口 /api/comments/show?id=5382911319609383&page=1（page=2 返回暂无数据），保留全部3条非空公开评论；仅做HTML转纯文本与空白压缩。",
+      "limitations": "公开可得不足20条（实际3条，全部采入）。新华社原博评论接口 total_number=3；外交部原博搜索显示1条评论但评论接口返回暂无数据；其他同题微博（中国新闻报、农民日报、人民政协网等）搜索显示0评论；B站未搜到2027-01-02该事件视频；百度贴吧公开搜索无相关新帖；外交部/使馆网页无公开评论区。3条中含“转发微博”与表情短评，均为页面真实可见评论，未补写。"
+    },
+    {
+      "eventId": "e-20270102-348",
+      "pinKeys": [
+        "baidu-2"
+      ],
+      "title": "伊朗发动猛烈反击",
+      "status": "collected",
+      "commentCount": 92,
+      "csv": "baidu_e-20270102-348.csv",
+      "sourcePlatforms": [
+        "百度"
+      ],
+      "sourceType": "百度贴吧回复（一级回复与楼中楼回复）",
+      "sourceUrls": [
+        "https://tieba.baidu.com/p/11363669401?pn=1",
+        "https://tieba.baidu.com/p/11364140659?pn=1",
+        "https://tieba.baidu.com/hottopic/browse/hottopic?topic_id=28390336"
+      ],
+      "sources": [
+        {
+          "platform": "百度贴吧",
+          "type": "帖子回复",
+          "threadId": "11363669401",
+          "threadTitle": "突发消息：美国对伊朗多地发动大规模袭击",
+          "loaded": 110,
+          "included": 49,
+          "excluded": 61,
+          "note": "楼主“尊龙r”的61条战况直播更新未视为普通评论，予剔除",
+          "url": "https://tieba.baidu.com/p/11363669401?pn=1"
+        },
+        {
+          "platform": "百度贴吧",
+          "type": "帖子回复",
+          "threadId": "11364140659",
+          "threadTitle": "伊朗代号明确胜利第4波，美以恐怖分子5处核心目标被摧毁",
+          "loaded": 46,
+          "included": 43,
+          "excluded": 3,
+          "note": "楼主“尊龙r”的3条更新未计入",
+          "url": "https://tieba.baidu.com/p/11364140659?pn=1"
+        }
+      ],
+      "method": "通过贴吧公开搜索与热点话题页（topic_id=28390336 伊朗对美以发起猛烈反击）定位相关讨论帖；用 bsk 浏览器只读打开帖子第1页，在虚拟评论列表中分段滚动并合并已加载的评论；剔除战况直播楼主本人更新后，按(平台,昵称,正文)去重。",
+      "limitations": "只取帖子第1页及滚动后已加载的回复，非全量（两帖展示回复数分别185、72）；贴吧时间为页面相对时间原文，点赞为页面显示值；评论含口语、情绪化和短回复；仅为贴吧用户样本，不代表全体网民。"
+    },
+    {
+      "eventId": "e-20270102-489",
+      "pinKeys": [
+        "baidu-3"
+      ],
+      "title": "伊朗小学再遭袭 曾有168名儿童遇害",
+      "status": "collected",
+      "commentCount": 34,
+      "csv": "baidu_e-20270102-489.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开移动端评论接口）",
+      "sourceUrls": [
+        "https://m.weibo.cn/detail/5382948222141553",
+        "https://m.weibo.cn/detail/5382946354632935",
+        "https://m.weibo.cn/detail/5382940000258051",
+        "https://m.weibo.cn/detail/5382958777112842",
+        "https://m.weibo.cn/detail/5382954730917924",
+        "https://m.weibo.cn/detail/5382961604332549"
+      ],
+      "sources": [
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382948222141553",
+          "author": "Jokielicious",
+          "fetched": 16,
+          "included": 16,
+          "url": "https://m.weibo.cn/detail/5382948222141553"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382946354632935",
+          "author": "环球时报",
+          "fetched": 3,
+          "included": 3,
+          "url": "https://m.weibo.cn/detail/5382946354632935"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382940000258051",
+          "author": "CCTV国际时讯",
+          "fetched": 14,
+          "included": 14,
+          "url": "https://m.weibo.cn/detail/5382940000258051"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382958777112842",
+          "author": "武汉广播电视台",
+          "fetched": 1,
+          "included": 1,
+          "url": "https://m.weibo.cn/detail/5382958777112842"
+        }
+      ],
+      "checkedButExcluded": [
+        {
+          "postId": "5382954730917924",
+          "author": "红星新闻",
+          "fetched": 6,
+          "included": 0,
+          "reason": "原博账号自身跟帖，非公众评论"
+        },
+        {
+          "postId": "5382961604332549",
+          "author": "用户6812877882",
+          "fetched": 3,
+          "included": 0,
+          "reason": "原博账号自身跟帖"
+        }
+      ],
+      "method": "在 m.weibo.cn 公开搜索接口按事件话题检索（查询包括：伊朗小学再遭袭 曾有168名儿童遇害、伊朗称米纳卜市小学再遭袭、伊朗米纳卜小学再遭美以袭击、伊朗小学再遭美以袭击、米纳卜小学再遭袭、伊朗小学遭袭 168名儿童、沙贾雷·塔耶贝小学、伊朗小学再遭袭），选取2027-01-02发布且带事件话题的博文；逐帖读取公开评论接口 page=1、2，按评论cid去重；剔除原博账号自身跟帖；HTML转纯文本。",
+      "limitations": "微博匿名评论接口每帖只返回前两页（约7–10条/页），第三页请求失败，非全量（如Jokielicious帖搜索显示49条、接口前两页取16条）；已剔除原博账号自身跟帖9条；保留其他用户真实评论，含暴力/情绪化措辞未改写。"
+    },
+    {
+      "eventId": "e-20270102-455",
+      "pinKeys": [
+        "baidu-4"
+      ],
+      "title": "人间烟火里的温情 千万奋斗者的奉献",
+      "status": "collected",
+      "commentCount": 24,
+      "csv": "baidu_e-20270102-455.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开移动端评论接口）",
+      "sourceUrls": [
+        "https://m.weibo.cn/detail/5382265525766273",
+        "https://m.weibo.cn/detail/5382270575974042"
+      ],
+      "sources": [
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382265525766273",
+          "author": "央视新闻",
+          "fetched": 20,
+          "included": 20,
+          "url": "https://m.weibo.cn/detail/5382265525766273"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382270575974042",
+          "author": "掌中宝鸡",
+          "fetched": 5,
+          "included": 4,
+          "url": "https://m.weibo.cn/detail/5382270575974042"
+        }
+      ],
+      "checkedButExcluded": [
+        {
+          "postId": "5382471042730845",
+          "author": "东风汽车卢放",
+          "fetched": 20,
+          "included": 0,
+          "reason": "博文引用贺词，但评论多为汽车销量/品牌话题，与事件关联弱，未纳入"
+        },
+        {
+          "postId": "5382512360825714",
+          "author": "调伏myself",
+          "fetched": 15,
+          "included": 0,
+          "reason": "个人日常博文引用贺词，评论为个人生活闲聊，未纳入"
+        },
+        {
+          "postId": "5382581580989842",
+          "author": "中国日报",
+          "fetched": 0,
+          "included": 0,
+          "reason": "评论接口返回暂无数据"
+        },
+        {
+          "postId": "5382495497620417",
+          "author": "中国新闻网",
+          "fetched": 0,
+          "included": 0,
+          "reason": "评论接口返回暂无数据"
+        }
+      ],
+      "method": "在 m.weibo.cn 公开搜索接口检索事件原句与“贺词里的中国/新年贺词”相关组合，选用直接引述“人间烟火里的温情，千万奋斗者的奉献”的央视新闻原博及掌中宝鸡同题新年祝福博文；读取评论接口前两页，剔除原博账号自跟帖1条、空文本和重复后入表。",
+      "limitations": "央视新闻原博显示377条评论，匿名接口仅返回前两页20条；其余直接同题媒体帖或返回暂无数据或仅0–5条；另两条引用贺词的博文评论话题偏离，未纳入；共24条，非全量。时间为页面相对时间原文，点赞为采集时点值。"
+    },
+    {
+      "eventId": "e-20270102-391",
+      "pinKeys": [
+        "baidu-5"
+      ],
+      "title": "91岁老人谈长寿：身体好是吃出来的",
+      "status": "partial",
+      "commentCount": 1,
+      "csv": "baidu_e-20270102-391.csv",
+      "sourcePlatforms": [
+        "B站"
+      ],
+      "sourceType": "B站视频一级评论",
+      "sourceUrls": [
+        "https://www.bilibili.com/video/BV1DKmTzMEcd",
+        "https://api.bilibili.com/x/web-interface/view?bvid=BV1DKmTzMEcd",
+        "https://api.bilibili.com/x/v2/reply/main?type=1&oid=117890158171919&mode=3&next=0&ps=20",
+        "https://www.bilibili.com/video/BV1CpmuzNELd"
+      ],
+      "sources": [
+        {
+          "platform": "B站",
+          "type": "视频一级评论",
+          "bvid": "BV1DKmTzMEcd",
+          "owner": "小莉帮忙",
+          "aid": 117890158171919,
+          "title": "91 岁老人不挑食，一天俩鸡蛋 #媒体原创",
+          "pubdate": "2027-01-02 11:38:31 +08:00",
+          "loaded": 1,
+          "included": 1,
+          "url": "https://www.bilibili.com/video/BV1DKmTzMEcd"
+        },
+        {
+          "platform": "B站",
+          "type": "视频信息核对",
+          "bvid": "BV1CpmuzNELd",
+          "owner": "小莉帮忙",
+          "aid": 117891080920087,
+          "title": "91岁老人能走能跳，喜欢喝牛奶一天俩鸡蛋。每天晚上七点半上床睡觉，早上七点半起床。不喜欢熬夜，作息规律对身体好。91岁老人：身体好是自己养出来的。#媒体原创",
+          "pubdate": "2027-01-02 15:33:11 +08:00",
+          "loaded": 0,
+          "included": 0,
+          "url": "https://www.bilibili.com/video/BV1CpmuzNELd"
+        }
+      ],
+      "method": "在B站公开搜索页按发布时间检索“91岁老人说好身体是吃出来的”“小莉帮忙 91岁 鸡蛋”等关键词，定位小莉帮忙2027-01-02发布的同题视频；用官方公开 view 接口核对标题/发布号/发布时间，用 reply/main 接口（type=1, oid=aid, mode=3, next=0, ps=20）读取评论。BV1DKmTzMEcd 共1条评论，全部采入；同日另一条同系列视频 BV1CpmuzNELd 评论数为0。",
+      "limitations": "公开可得仅1条（远低于20条目标），已尽量全采、未凑数。微博上小莉帮忙、青州广电等当日同题博文（至少6个）搜索评论数均为0，评论接口返回暂无数据；贴吧公开搜索未找到当日相关讨论帖；未找到可公开读取评论的对应今日头条/网易文章；抖音等客户端评论区无公开网页入口，未尝试绕过登录/验证码。B站时间由ctime换算为北京时间，likes为接口实值。"
+    },
+    {
+      "eventId": "e-20270102-427",
+      "pinKeys": [
+        "baidu-6"
+      ],
+      "title": "韦东奕7年一剑论文差点被AI抢发",
+      "status": "collected",
+      "commentCount": 39,
+      "csv": "baidu_e-20270102-427.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开移动端评论接口）",
+      "sourceUrls": [
+        "https://m.weibo.cn/detail/5382947608727535",
+        "https://m.weibo.cn/detail/5382907625472654",
+        "https://m.weibo.cn/detail/5382926751498414",
+        "https://m.weibo.cn/detail/5382933106133607"
+      ],
+      "sources": [
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382947608727535",
+          "author": "观察者网",
+          "fetched": 6,
+          "included": 6,
+          "url": "https://m.weibo.cn/detail/5382947608727535"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382907625472654",
+          "author": "新浪科技",
+          "fetched": 9,
+          "included": 9,
+          "url": "https://m.weibo.cn/detail/5382907625472654"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382926751498414",
+          "author": "新浪财经",
+          "fetched": 19,
+          "included": 19,
+          "url": "https://m.weibo.cn/detail/5382926751498414"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382933106133607",
+          "author": "林林Go",
+          "fetched": 5,
+          "included": 5,
+          "url": "https://m.weibo.cn/detail/5382933106133607"
+        }
+      ],
+      "method": "m.weibo.cn 公开搜索接口按事件话题与“韦东奕论文差点被AI抢发”等关键词检索，选取2027-01-02当天带事件话题的直接报道博文；逐帖读取评论接口前两页，按cid去重，HTML转纯文本后入表；未按立场筛选。",
+      "limitations": "微博匿名评论接口每帖仅前两页：观察者网/新浪科技帖分别取6/9条（页面显示10条），新浪财经第3页请求失败取19条（显示22条），林林Go取满5条；合计39条，非全量。时间为相对时间原文，点赞为采集时点值。"
+    },
+    {
+      "eventId": "e-20270102-490",
+      "pinKeys": [
+        "baidu-7"
+      ],
+      "title": "伊朗第一副总统发表声明",
+      "status": "collected",
+      "commentCount": 38,
+      "csv": "baidu_e-20270102-490.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开移动端评论接口）",
+      "sourceUrls": [
+        "https://m.weibo.cn/detail/5382879395710461",
+        "https://m.weibo.cn/detail/5382879750128955",
+        "https://m.weibo.cn/detail/5382945486406446"
+      ],
+      "sources": [
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382879395710461",
+          "author": "央视新闻",
+          "fetched": 17,
+          "included": 17,
+          "url": "https://m.weibo.cn/detail/5382879395710461"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382879750128955",
+          "author": "大皖新闻",
+          "fetched": 18,
+          "included": 18,
+          "url": "https://m.weibo.cn/detail/5382879750128955"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382945486406446",
+          "author": "马跃成",
+          "fetched": 3,
+          "included": 3,
+          "url": "https://m.weibo.cn/detail/5382945486406446"
+        }
+      ],
+      "method": "m.weibo.cn 公开搜索接口按“伊朗第一副总统发表声明”检索，选取央视新闻、大皖新闻带同名话题的直接报道博文，以及相关讨论博文“伊朗政权还能维持多久？”；读取公开评论接口前两页，去重并清洗后入表。",
+      "limitations": "央视新闻、大皖新闻匿名接口均仅前两页（分别17、18条），第三页请求失败，非全量；含“转发微博”等短评；时间为相对时间原文，点赞为采集时点值。"
+    },
+    {
+      "eventId": "e-20270102-491",
+      "pinKeys": [
+        "baidu-8"
+      ],
+      "title": "以军确认对伊朗最高领导人实施打击",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "baidu_e-20270102-491.csv",
+      "sourcePlatforms": [
+        "微博",
+        "百度"
+      ],
+      "sourceType": "微博一级评论 + 百度贴吧回复",
+      "sourceUrls": [
+        "https://m.weibo.cn/detail/5382957788825660",
+        "https://m.weibo.cn/detail/5382950575410815",
+        "https://tieba.baidu.com/p/11363833237?pn=1",
+        "https://tieba.baidu.com/hottopic/browse/hottopic?topic_id=28390364"
+      ],
+      "sources": [
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382957788825660",
+          "author": "大公文匯網",
+          "fetched": 16,
+          "included": 16,
+          "url": "https://m.weibo.cn/detail/5382957788825660"
+        },
+        {
+          "platform": "微博",
+          "type": "原博跟帖（剔除）",
+          "postId": "5382950575410815",
+          "author": "红星新闻",
+          "fetched": 4,
+          "included": 0,
+          "url": "https://m.weibo.cn/detail/5382950575410815"
+        },
+        {
+          "platform": "百度贴吧",
+          "type": "帖子回复",
+          "threadId": "11363833237",
+          "threadTitle": "特朗普称伊朗最高领袖70%概率已死",
+          "loaded": 90,
+          "included": 84,
+          "excluded": 0,
+          "note": "为控制单事件100条上限，取页面顺序前84条计入",
+          "url": "https://tieba.baidu.com/p/11363833237?pn=1"
+        }
+      ],
+      "method": "微博：公开搜索“以军确认对伊朗最高领导人实施打击”“伊朗最高领导人”等，选取大公文匯網当日直接报道博文，读取评论接口前两页；剔除红星新闻原博自跟帖4条。贴吧：公开搜索/热点话题（topic_id=28390364 伊朗最高领袖社媒账号更新动态）定位讨论帖，bsk只读打开并滚动合并已加载评论，按(平台,昵称,正文)去重、清洗。贴吧评论先于100条上限校验，最终取84条与微博16条合并。",
+      "limitations": "微博共16条（非全量）；贴吧帖“特朗普称伊朗最高领袖70%概率已死”与事件属同一袭击事件链（围绕以军打击后最高领袖生死），非逐字同题；贴吧已加载90条，因每事件100条上限仅取前84条与微博合并。时间为页面相对时间原文；未按立场筛选。"
+    },
+    {
+      "eventId": "e-20270102-429",
+      "pinKeys": [
+        "baidu-9"
+      ],
+      "title": "8200元始祖鸟冲锋衣被炒至1万6",
+      "status": "collected",
+      "commentCount": 47,
+      "csv": "baidu_e-20270102-429.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开移动端评论接口）",
+      "sourceUrls": [
+        "https://m.weibo.cn/detail/5382892835569718",
+        "https://m.weibo.cn/detail/5382842012141009",
+        "https://m.weibo.cn/detail/5382918157109519",
+        "https://m.weibo.cn/detail/5382858257468812",
+        "https://m.weibo.cn/detail/5382885926242700"
+      ],
+      "sources": [
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382892835569718",
+          "author": "大皖新闻",
+          "fetched": 20,
+          "included": 19,
+          "url": "https://m.weibo.cn/detail/5382892835569718"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382842012141009",
+          "author": "蓝鲸新闻",
+          "fetched": 17,
+          "included": 17,
+          "url": "https://m.weibo.cn/detail/5382842012141009"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382918157109519",
+          "author": "锦观新闻",
+          "fetched": 12,
+          "included": 2,
+          "url": "https://m.weibo.cn/detail/5382918157109519"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382858257468812",
+          "author": "观察者网",
+          "fetched": 8,
+          "included": 8,
+          "url": "https://m.weibo.cn/detail/5382858257468812"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382885926242700",
+          "author": "华商报",
+          "fetched": 1,
+          "included": 1,
+          "url": "https://m.weibo.cn/detail/5382885926242700"
+        }
+      ],
+      "method": "m.weibo.cn 公开搜索接口按“8200元始祖鸟冲锋衣被炒至1万6”“始祖鸟羊年限定冲锋衣被炒至15999元”“始祖鸟 冲锋衣 8200”检索，选取2027-01-02当天直接报道同事件的媒体博文；读取评论接口前两页，剔除原博账号及锦观新闻子账号自身跟帖10条、跨页重复1条后入表。",
+      "limitations": "匿名接口每帖仅前两页（大皖/蓝鲸等第3页请求失败），非全量；剔除原博及子账号自跟帖10条后保留47条；时间为相对时间原文，点赞为采集时点值。"
+    },
+    {
+      "eventId": "e-20270102-456",
+      "pinKeys": [
+        "baidu-10"
+      ],
+      "title": "伊导弹袭以色列 巴勒斯坦人欢呼雀跃",
+      "status": "collected",
+      "commentCount": 76,
+      "csv": "baidu_e-20270102-456.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开移动端评论接口）",
+      "sourceUrls": [
+        "https://m.weibo.cn/detail/5382836863371341",
+        "https://m.weibo.cn/detail/5382871189816082",
+        "https://m.weibo.cn/detail/5382862822182944",
+        "https://m.weibo.cn/detail/5382931746653723",
+        "https://m.weibo.cn/detail/5382881782530271"
+      ],
+      "sources": [
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382836863371341",
+          "author": "央视新闻",
+          "fetched": 20,
+          "included": 20,
+          "url": "https://m.weibo.cn/detail/5382836863371341"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382871189816082",
+          "author": "新华网",
+          "fetched": 14,
+          "included": 14,
+          "url": "https://m.weibo.cn/detail/5382871189816082"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382862822182944",
+          "author": "中国蓝新闻",
+          "fetched": 14,
+          "included": 14,
+          "url": "https://m.weibo.cn/detail/5382862822182944"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382931746653723",
+          "author": "RT今日俄罗斯",
+          "fetched": 18,
+          "included": 18,
+          "url": "https://m.weibo.cn/detail/5382931746653723"
+        },
+        {
+          "platform": "微博",
+          "type": "一级评论",
+          "postId": "5382881782530271",
+          "author": "寰亚SYHP",
+          "fetched": 10,
+          "included": 10,
+          "url": "https://m.weibo.cn/detail/5382881782530271"
+        }
+      ],
+      "method": "m.weibo.cn 公开搜索接口按“伊朗导弹袭击以色列”“伊朗向以色列发射导弹”等检索，选取2027-01-02当天报道伊朗导弹袭击以色列的央视新闻、新华网、中国蓝新闻、RT今日俄罗斯、寰亚SYHP博文；逐帖读取公开评论接口前两页，去重、HTML转纯文本后入表。",
+      "limitations": "所选博文均直接对应“伊导弹袭以色列”（伊朗向以色列发射导弹/特拉维夫遇袭等），但未在微博/贴吧检索到2027-01-02当天“巴勒斯坦人欢呼雀跃”同题公开博文或讨论帖（相关结果多为2024–2026旧帖，未纳入），故本CSV不含该具体视频下评论，仅覆盖事件中导弹袭击以色列部分；匿名接口每帖仅前两页，共76条，非全量。"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+﻿group,eventId,pinKeys,pinnedRank,pinTitle,hotlistPlatform,sourceStatus,qaStatus,csv,rows,effectiveRowsAfterBackendTextDedupe,duplicateTextRows,platforms,sourceUrls,lowCountUnder20,notes
+baidu,e-20270102-348,baidu-2,2,伊朗发动猛烈反击,百度热搜,collected,collected,baidu_e-20270102-348.csv,92,92,0,百度:92,3,False,
+baidu,e-20270102-391,baidu-5,5,91岁老人谈长寿：身体好是吃出来的,百度热搜,partial,partial,baidu_e-20270102-391.csv,1,1,0,B站:1,4,True,公开可得仅1条（远低于20条目标），已尽量全采、未凑数。微博上小莉帮忙、青州广电等当日同题博文（至少6个）搜索评论数均为0，评论接口返回暂无数据；贴吧公开搜索未找到当日相关讨论帖；未找到可公开读取评论的对应今日头条/网易文章；抖音等客户端评论区无公开网页入口，未尝试绕过登录/验证码。B站时间由ctime换算为北京时间，likes为接口实值。
+baidu,e-20270102-427,baidu-6,6,韦东奕7年一剑论文差点被AI抢发,百度热搜,collected,collected,baidu_e-20270102-427.csv,39,38,1,微博:39,4,False,
+baidu,e-20270102-429,baidu-9,9,8200元始祖鸟冲锋衣被炒至1万6,百度热搜,collected,collected,baidu_e-20270102-429.csv,47,43,4,微博:47,5,False,
+baidu,e-20270102-455,baidu-4,4,人间烟火里的温情 千万奋斗者的奉献,百度热搜,collected,collected,baidu_e-20270102-455.csv,24,24,0,微博:24,2,False,
+baidu,e-20270102-456,baidu-10,10,伊导弹袭以色列 巴勒斯坦人欢呼雀跃,百度热搜,collected,partial,baidu_e-20270102-456.csv,76,76,0,微博:76,5,False,百度组：公开帖覆盖“伊导弹袭以色列”部分，未找到“巴勒斯坦人欢呼雀跃”同题当天博文；视为部分可用。
+baidu,e-20270102-488,baidu-1,1,习近平同乌兹别克斯坦总统互致贺电,百度热搜,partial,partial,baidu_e-20270102-488.csv,3,3,0,微博:3,2,True,公开可得不足20条（实际3条，全部采入）。新华社原博评论接口 total_number=3；外交部原博搜索显示1条评论但评论接口返回暂无数据；其他同题微博（中国新闻报、农民日报、人民政协网等）搜索显示0评论；B站未搜到2027-01-02该事件视频；百度贴吧公开搜索无相关新帖；外交部/使馆网页无公开评论区。3条中含“转发微博”与表情短评，均为页面真实可见评论，未补写。
+baidu,e-20270102-489,baidu-3,3,伊朗小学再遭袭 曾有168名儿童遇害,百度热搜,collected,collected,baidu_e-20270102-489.csv,34,34,0,微博:34,6,False,
+baidu,e-20270102-490,baidu-7,7,伊朗第一副总统发表声明,百度热搜,collected,collected,baidu_e-20270102-490.csv,38,30,8,微博:38,3,False,
+baidu,e-20270102-491,baidu-8,8,以军确认对伊朗最高领导人实施打击,百度热搜,collected,partial,baidu_e-20270102-491.csv,100,98,2,微博:16|百度:84,4,False,百度组：贴吧84条来自同一袭击事件链公开帖（非逐字同题），与16条微博合并至100条；视为部分可用。
+weibo,e-20270102-358,weibo-5,5,韩国人在海底捞0元吃番茄锅,微博,collected,collected,weibo_e-20270102-358.csv,100,100,0,微博:100,14,False,
+weibo,e-20270102-398,weibo-7,7,郭富城小女儿说不要再拍我了,微博,collected,collected,weibo_e-20270102-398.csv,83,82,1,微博:83,14,False,
+weibo,e-20270102-409,weibo-10,10,喜人奇妙夜3四大喜团集结,微博,collected,collected,weibo_e-20270102-409.csv,83,83,0,微博:83,14,False,
+weibo,e-20270102-436,weibo-8,8,女子未婚生女被村里停发集体分红,微博,collected,collected,weibo_e-20270102-436.csv,78,77,1,微博:78,14,False,
+weibo,e-20270102-464,weibo-3,3,元旦消费市场热力全开,微博,collected,collected,weibo_e-20270102-464.csv,35,35,0,微博:35,22,False,
+weibo,e-20270102-465,weibo-6,6,伊朗最高国家安全委员会秘书发声,微博,collected,collected,weibo_e-20270102-465.csv,82,81,1,微博:82,14,False,
+weibo,e-20270102-467,weibo-9,9,美顺与长生冯永坐牢,微博,collected,collected,weibo_e-20270102-467.csv,82,82,0,微博:82,20,False,
+weibo,e-20270102-468,weibo-2,2,雨果说国乒现在只有一人特别厉害,微博,collected,collected,weibo_e-20270102-468.csv,100,98,2,微博:100,14,False,
+weibo,e-20270102-502,weibo-1,1,伊朗将进行毁灭性回击,微博,collected,collected,weibo_e-20270102-502.csv,74,74,0,微博:74,14,False,
+weibo,e-20270102-503,weibo-4,4,沈梦辰晒了好多张凌赫,微博,collected,collected,weibo_e-20270102-503.csv,81,81,0,微博:81,14,False,
+zhihu,e-20270102-092,zhihu-7,7,羽绒成本持续走高，为什么市面上一直没有出现「鸡绒服」？,知乎,collected,collected,zhihu_e-20270102-092.csv,30,30,0,知乎:30,31,False,
+zhihu,e-20270102-147,zhihu-2,2,手机国补退出后，部分机型降价千元，如何看待这一现象?,知乎,collected,collected,zhihu_e-20270102-147.csv,30,30,0,知乎:30,31,False,
+zhihu,e-20270102-149,zhihu-9,9,很多年轻人抢着降薪入职「大厂幼年体」，这是为啥？怎么在 2027 年找到「2012 的字节跳动」？,知乎,collected,collected,zhihu_e-20270102-149.csv,30,30,0,知乎:30,31,False,
+zhihu,e-20270102-150,zhihu-1,1,美国对伊朗发动新一轮大规模空袭，德黑兰传出若干爆炸声，美国为何此时再次发动袭击？后续局势会怎样演变？,知乎,collected,collected,zhihu_e-20270102-150.csv,30,30,0,知乎:30,31,False,
+zhihu,e-20270102-235,zhihu-10,10,为什么草原只长草不长树呢？为什么会出现这种情况？,知乎,collected,collected,zhihu_e-20270102-235.csv,30,30,0,知乎:30,31,False,
+zhihu,e-20270102-326,zhihu-3,3,曝以色列认为伊朗最高领袖穆杰塔巴·哈梅内伊已身亡，具体情况如何？若属实对伊朗及战事走势会有怎样的影响？,知乎,collected,collected,zhihu_e-20270102-326.csv,30,30,0,知乎:30,31,False,
+zhihu,e-20270102-327,zhihu-8,8,如何看待高中班主任叫班里跑得快的学生帮忙抢食堂干拌面，和学生像朋友一样相处？,知乎,collected,collected,zhihu_e-20270102-327.csv,30,30,0,知乎:30,31,False,
+zhihu,e-20270102-372,zhihu-6,6,美军在对伊朗新一轮打击中投下 GBU-43「炸弹之母」，为何时隔十年再次启用这种炸弹？威力有多大？,知乎,collected,collected,zhihu_e-20270102-372.csv,30,30,0,知乎:30,31,False,
+zhihu,e-20270102-411,zhihu-5,5,安徽卫视推出主持人、观众、演员全员AI阵容跨年晚会，网友吐槽到底是因其制作水平不佳还是对AI脸厌烦了？,知乎,collected,collected,zhihu_e-20270102-411.csv,30,30,0,知乎:30,31,False,
+zhihu,e-20270102-514,zhihu-4,4,茅于轼先生离世，享年 98 岁，他有哪些经济学成就？,知乎,collected,collected,zhihu_e-20270102-514.csv,29,29,0,知乎:29,30,False,
+bilibili,e-20270101-694,bilibili-10,10,替法老疼的人，是怎么做出来的？设计思路分享,B站,collected,collected,bilibili_e-20270101-694.csv,100,100,0,B站:100,3,False,
+bilibili,e-20270101-695,bilibili-9,9,普通人生活存档指南,B站,collected,collected,bilibili_e-20270101-695.csv,100,100,0,B站:100,3,False,
+bilibili,e-20270102-058,bilibili-2,2,《真正の信息位》,B站,collected,collected,bilibili_e-20270102-058.csv,100,100,0,B站:100,3,False,
+bilibili,e-20270102-268,bilibili-8,8,《天师且慢》第二回 | 【天下第一丑】你丑到我了！滚开，你这个吃人的妖怪！用GPT6.3配合可灵4.5preview，7小时独立完成22分钟【UP动画剧场】,B站,collected,collected,bilibili_e-20270102-268.csv,100,100,0,B站:100,3,False,
+bilibili,e-20270102-269,bilibili-6,6,【AGI王】梁武锋VS马斯克【可灵AI动画百万挑战赛】,B站,collected,collected,bilibili_e-20270102-269.csv,100,100,0,B站:100,3,False,
+bilibili,e-20270102-330,bilibili-4,4,【独家】《凡人修仙传之慕兰之战》第31集【总第207集】,B站,collected,collected,bilibili_e-20270102-330.csv,100,100,0,B站:100,3,False,
+bilibili,e-20270102-449,bilibili-5,5,为什么今年很有年味呢，因为这些全都是我们00后的童年【AI全民制作人】,B站,collected,collected,bilibili_e-20270102-449.csv,100,100,0,B站:100,3,False,
+bilibili,e-20270102-450,bilibili-3,3,"🐔替宗主""你干嘛""的坤🐔【鬼畜星探】",B站,collected,collected,bilibili_e-20270102-450.csv,100,100,0,B站:100,3,False,
+bilibili,e-20270102-484,bilibili-7,7,嫉妒是自卑的外化,B站,collected,collected,bilibili_e-20270102-484.csv,100,100,0,B站:100,3,False,
+bilibili,e-20270102-519,bilibili-1,1,《千万别报恩》「开番了!可灵原创动画大赛」,B站,collected,collected,bilibili_e-20270102-519.csv,100,100,0,B站:100,3,False,
+douyin,e-20270101-775,douyin-8,8,恭喜你刷到我2027第一条抖音,抖音,collected,collected,douyin_e-20270101-775.csv,100,78,22,抖音:100,3,False,
+douyin,e-20270102-203,douyin-7,7,2027去迎接应该你的更好的明天,抖音,partial,partial,douyin_e-20270102-203.csv,29,29,0,抖音:29,2,False,图文笔记页（/note/）评论组件初始可读29条；评论区滚动加载未能稳定继续，未获得页面显示评论总数；状态 partial。未出现登录墙或验证码提示。
+douyin,e-20270102-210,douyin-2,2,美军对伊朗使用“炸弹之母”,抖音,collected,collected,douyin_e-20270102-210.csv,79,67,12,抖音:79,2,False,
+douyin,e-20270102-376,douyin-6,6,独行侠战胜火箭,抖音,collected,collected,douyin_e-20270102-376.csv,99,98,1,抖音:99,2,False,
+douyin,e-20270102-390,douyin-5,5,一夜过去伊朗局势怎么样,抖音,collected,collected,douyin_e-20270102-390.csv,69,68,1,抖音:69,2,False,
+douyin,e-20270102-451,douyin-3,3,伊朗对美以发动第4波打击,抖音,collected,collected,douyin_e-20270102-451.csv,100,97,3,抖音:100,2,False,
+douyin,e-20270102-485,douyin-4,4,大冬会火炬传递,抖音,collected,collected,douyin_e-20270102-485.csv,90,79,11,抖音:90,2,False,
+douyin,e-20270102-509,douyin-10,10,美国驻伊拉克使馆遭袭击,抖音,collected,collected,douyin_e-20270102-509.csv,77,56,21,抖音:77,2,False,
+douyin,e-20270102-521,douyin-1,1,深情的牵挂,抖音,collected,collected,douyin_e-20270102-521.csv,47,21,26,抖音:47,2,False,
+douyin,e-20270102-522,douyin-9,9,伊朗外长称美国是流氓国家,抖音,collected,collected,douyin_e-20270102-522.csv,100,98,2,抖音:100,2,False,
+cctv,e-20270102-452,cctv-8,8,中国驻科威特使馆提醒在科中国公民加强安全防范,央视新闻,no_comments,no_comments,,0,0,0,,2,False,
+cctv,e-20270102-453,cctv-9|cctv-10,9|10,习近平同乌兹别克斯坦总统米尔济约耶夫就中乌建交35周年互致贺电,央视新闻,partial,partial,cctv_e-20270102-453.csv,3,3,0,微博:3,3,True,仅3条（1条表情、1条“转发微博”、1条祝贺中乌建交35周年），低于20条目标；搜索卡片显示新华社帖7条、中国政府网2条、外交部1条，但中国政府网与外交部帖评论区显示“站方已开启评论精选”，公开接口无数据，未绕过；新华社帖其余搜索卡片计数部分不可见。
+cctv,e-20270102-486,cctv-6,6,1月1日，全社会跨区域人员流动量20508.3万人次,央视新闻,collected,collected,cctv_e-20270102-486.csv,33,32,1,微博:33,5,False,
+cctv,e-20270102-487,cctv-7,7,近镜头 | 时光镌刻征途，奋斗成就梦想,央视新闻,partial,partial,cctv_e-20270102-487.csv,51,44,7,微博:51,5,False,51条中仅2条来自与事件完全同题的微博帖，其余49条来自同篇2027年新年贺词/新华社“近镜头”系列的相关公开帖，不是央视/新华社该条2027-01-02视频下的评论；如要求严格限定“同题帖”，应仅保留2条。高互动帖（新华社8668条、人民日报1199条）匿名仅能读前2页16/20条，page=3会要求登录；人民网帖14条中1条未返回。评论以新年祝福、“奔赴2027”、家国祝愿为主。
+cctv,e-20270102-531,cctv-1,1,变局与作答｜2026 中国外交这一年,央视新闻,partial,partial,cctv_e-20270102-531.csv,18,17,1,微博:18,6,True,"仅18条，低于20条目标；全部来自同主题相关公开帖，非央视原文评论区，其中新华社《2026国际十大新闻》6条为对年终盘点的泛化反应，非逐条针对外交。新华社《习近平主席2026外交印记》搜索卡片评论78条，但详情页明示“博主已开启评论精选”，评论接口返回“暂无数据”；科技日报、外交部发言人办公室、俄罗斯卫星通讯社等帖评论亦不可公开读取。排除2条垃圾链接/无关投诉；按(user,text)去重1条（@毅帆风顺毅路同行“[赞啊][赞啊]”在两帖重复）。评论多为表情、短句，信息量低。"
+cctv,e-20270102-532,cctv-2,2,人力资源社会保障部部署开展2027年全国公共就业招聘专项活动,央视新闻,no_comments,no_comments,,0,0,0,,5,False,
+cctv,e-20270102-533,cctv-3,3,火锅食材涮几秒就吃？小心寄生虫悄悄“混进碗里”,央视新闻,partial,partial,cctv_e-20270102-533.csv,2,2,0,微博:2,2,True,仅2条公开评论（1条为“[打call][打call]”表情代码，1条来自“西安气象”的肯定性短评），低于20条目标，全部采集。评论接口与原文页面均无法获得更多；未用2026-10/12月同类火锅寄生虫旧帖凑数。
+cctv,e-20270102-534,cctv-4,4,群众过节警察守护 北京警方护航元旦假期平安,央视新闻,partial,partial,cctv_e-20270102-534.csv,21,18,3,微博:21,3,False,仅21条，主要来自北京公交警方帖，评论以“新年快乐/早安/赞”等节日问候为主，另有少量“#2027元旦升旗#”话题，并非对央视报道内容的直接讨论；平安北京帖仅1条“辛苦啦”。北京公交警方帖 API total_number=28，page=3 及以上跳转 passport.weibo.com 登录页（已验证一次），故只能取前2页20条，未绕过。另有一条北京公交警方四地祝福帖（15条评论）因与事件关联更弱未纳入；后补评论可能因分页上限无法获取。
+cctv,e-20270102-535,cctv-5,5,秦岭建140万千瓦“充电宝” 佛坪抽水蓄能电站加速施工,央视新闻,no_comments,no_comments,,0,0,0,,5,False,

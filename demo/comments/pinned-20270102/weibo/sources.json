@@ -1,0 +1,2333 @@
+{
+  "group": "weibo",
+  "platformLabel": "微博",
+  "snapshot": "pinned-20270102",
+  "collectedAt": "2027-01-02T18:04:59+08:00",
+  "collectionWindow": {
+    "start": "2027-01-02T17:47:39+08:00",
+    "end": "2027-01-02T18:04:59+08:00",
+    "timezone": "Asia/Shanghai"
+  },
+  "scope": "manifest.json 中 platform=weibo 的 10 行 / 10 个唯一 eventId；另含同事件补充检索（e-467）",
+  "sourcePlatforms": [
+    "微博"
+  ],
+  "sourceType": "微博一级评论（公开可见；评论流 + 高赞评论流）",
+  "methodSummary": "bsk Agent Window（匿名、未登录）在 m.weibo.cn 页面上下文请求公开移动端 JSON：搜索事件原题 → 采用正文含精确事件话题的博文 → 每篇取评论流 page=1、2 和高赞评论流 hotflow 第1页 → 按 id 与(昵称,文本)去重 → 按点赞降序保留前100条（高赞优先）。只读、无登录、无签名伪造、无验证码绕过；请求间隔≥1.5秒。",
+  "accessAndEthics": [
+    "未登录、未输入账号或验证码、未导出/设置 Cookie；仅使用 Agent Window 正常访问产生的匿名访客会话。",
+    "直接 curl 请求 m.weibo.cn 搜索接口返回 HTTP 432，未采用；改用公开浏览器页面上下文访问同一公开接口。",
+    "匿名评论流 page=3 会跳转 passport.weibo.com/sso/signin；仅探测一次后停止，只用 page=1、2。",
+    "高赞评论流 hotflow 只取 max_id_type=0 的第1页，未按 max_id 继续翻页。",
+    "未访问桌面版 s.weibo.com（既往说明记录其会弹访客/扫码登录层，本轮未绕过或使用）。",
+    "未点赞、评论、关注、收藏、私信；未上传评论到任何 API；未修改其它目录、manifest、代码或 git。"
+  ],
+  "limitationsGlobal": [
+    "评论样本 = 每篇入选博文评论流前两页 + 高赞流第一页；不是全量评论，total_number 动态且与可见条数不一致。",
+    "高赞评论流返回的 like_count 可能随采集时点变化；同一评论若在两个接口均出现，保留高赞流版本。",
+    "超过100条/事件的候选按点赞降序截取，导致样本偏向高赞评论；低赞最新评论可能未纳入。",
+    "time 保留接口原文，混有评论流的相对时间与高赞流的绝对时间字符串；未统一换算。",
+    "CSV 只保留公开昵称和评论文本；已做隐私正则扫描（0命中）、空文本与纯@提及过滤。",
+    "e-467 搜索结果第2页两次请求失败（TypeError: Failed to fetch），未采用；未尝试绕过。",
+    "e-464 评论数最少；所有事件均达到20–100条目标。"
+  ],
+  "totals": {
+    "eventsTotal": 10,
+    "eventsWithCsv": 10,
+    "eventsCollected": 10,
+    "eventsPartial": 0,
+    "eventsBlocked": 0,
+    "eventsNoComments": 0,
+    "eventsCappedAt100": 2,
+    "csvFiles": 10,
+    "comments": 798,
+    "sourcePosts": 33,
+    "rawCommentsFromSelectedPosts": 973,
+    "rawCommentsFromCommentsShowPages1to2": 482,
+    "rawCommentsFromHotflowPage1": 491,
+    "afterDedupeAndFilters": 805,
+    "omittedByTop100Cap": 7,
+    "skipped": {
+      "duplicate_id": 167,
+      "mention_only": 1
+    },
+    "privacyMasked": 0,
+    "commentsMinPerEvent": 35,
+    "commentsMaxPerEvent": 100,
+    "rawCommentsFetchedIncludingExcludedPosts": 1028
+  },
+  "excludedFetchedPosts": [
+    {
+      "mid": "5382615738879898",
+      "url": "https://m.weibo.cn/detail/5382615738879898",
+      "author": "揽星的西西",
+      "excerpt": "#美顺与长生# 长生找到冯永说自己愿意坐牢，不能把钱赔给他，钱要留的养儿子，冯永再见到长生开始害怕他，果然欺软怕硬的人，人还是要硬气起来 才能不被人欺负 #金牌剪刀手##美顺与长生二创大赛# 揽星的西西的微博视频",
+      "rawCommentsFetched": 20,
+      "reason": "内容为同剧相邻剧情“长生愿意坐牢”，不含事件精准话题，未计入"
+    },
+    {
+      "mid": "5382881872184134",
+      "url": "https://m.weibo.cn/detail/5382881872184134",
+      "author": "Yoyo_Risssa",
+      "excerpt": "长生找冯永这一段直接秒开仙人模式了 美顺与长生｜黄轩｜赵长生 Yoyo_Risssa的微博视频",
+      "rawCommentsFetched": 20,
+      "reason": "内容为同剧“长生找冯永”片段，不含事件精准话题，未计入"
+    },
+    {
+      "mid": "5382925773963472",
+      "url": "https://m.weibo.cn/detail/5382925773963472",
+      "author": "窝窝头超好吃的",
+      "excerpt": "#长生宁愿坐牢也不赔冯永钱# 恶人自有长生磨！冯永终于遇到了怕的人。 阿如那继《狂飙》后又演坏蛋了，看他这么嚣张真来气[顶][顶]看长生为爱硬气反击还挺爽的。 #美顺与长生#",
+      "rawCommentsFetched": 14,
+      "reason": "内容为相邻话题 #长生宁愿坐牢也不赔冯永钱#，不含事件精准话题，未计入"
+    },
+    {
+      "mid": "5382965556937288",
+      "url": "https://m.weibo.cn/detail/5382965556937288",
+      "author": "",
+      "excerpt": "",
+      "rawCommentsFetched": 1,
+      "reason": "正文为“冯永坐牢这段…”（内容同事件），但未含精确事件话题标签；按本组“采用博文均含精确话题”的严格口径未计入"
+    }
+  ],
+  "events": [
+    {
+      "eventId": "e-20270102-502",
+      "pinKeys": [
+        "weibo-1"
+      ],
+      "title": "伊朗将进行毁灭性回击",
+      "status": "collected",
+      "commentCount": 74,
+      "csv": "weibo_e-20270102-502.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开可见；评论流 + 高赞评论流）",
+      "sourceTypeNote": "评论为事件相关微博博文下由公开移动端接口返回的评论/热评；CSV platform=微博。",
+      "sourceUrls": [
+        "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E4%BC%8A%E6%9C%97%E5%B0%86%E8%BF%9B%E8%A1%8C%E6%AF%81%E7%81%AD%E6%80%A7%E5%9B%9E%E5%87%BB",
+        "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E4%BC%8A%E6%9C%97%E5%B0%86%E8%BF%9B%E8%A1%8C%E6%AF%81%E7%81%AD%E6%80%A7%E5%9B%9E%E5%87%BB&page_type=searchall&page=1",
+        "https://m.weibo.cn/detail/5382920707771116",
+        "https://m.weibo.cn/api/comments/show?id=5382920707771116&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382920707771116&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382920707771116&mid=5382920707771116&max_id_type=0",
+        "https://m.weibo.cn/detail/5382957579372200",
+        "https://m.weibo.cn/api/comments/show?id=5382957579372200&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382957579372200&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382957579372200&mid=5382957579372200&max_id_type=0",
+        "https://m.weibo.cn/detail/5382949746770296",
+        "https://m.weibo.cn/api/comments/show?id=5382949746770296&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382949746770296&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382949746770296&mid=5382949746770296&max_id_type=0"
+      ],
+      "search": [
+        {
+          "query": "伊朗将进行毁灭性回击",
+          "searchPageUrl": "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E4%BC%8A%E6%9C%97%E5%B0%86%E8%BF%9B%E8%A1%8C%E6%AF%81%E7%81%AD%E6%80%A7%E5%9B%9E%E5%87%BB",
+          "searchApiUrl": "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E4%BC%8A%E6%9C%97%E5%B0%86%E8%BF%9B%E8%A1%8C%E6%AF%81%E7%81%AD%E6%80%A7%E5%9B%9E%E5%87%BB&page_type=searchall&page=1",
+          "resultPageFetched": 1
+        }
+      ],
+      "sourcePosts": [
+        {
+          "mid": "5382920707771116",
+          "url": "https://m.weibo.cn/detail/5382920707771116",
+          "author": "新华社",
+          "excerpt": "#伊朗将进行毁灭性回击#【#伊朗总统说伊朗将进行毁灭性回击#】伊朗总统佩泽希齐扬2日说，今天凌晨，美国在以色列的煽动和支持下，再次开始了对伊朗的侵略。伊朗勇敢的战士们将像过去一样，在战场上展现出坚定不移的意志，进行毁灭性回击，让敌人蒙羞、后悔。伊朗政府和官员将与军方并肩作战。 ...全文",
+          "createdAt": "Sat Jan 02 14:36:09 +0800 2027",
+          "reportedCommentsCount": 636,
+          "reportedAttitudesCount": 3262,
+          "relevance": "博文正文含精确事件话题 #伊朗将进行毁灭性回击#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 7,
+              "total_number": 700
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 700
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 19,
+            "total_number": 701,
+            "max_id": 139309460919536,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 16,
+          "hotCommentsReturned": 19,
+          "commentsReturned": 35,
+          "commentsKeptBeforeCap": 35,
+          "commentsKept": 35
+        },
+        {
+          "mid": "5382957579372200",
+          "url": "https://m.weibo.cn/detail/5382957579372200",
+          "author": "陈震同学",
+          "excerpt": "#伊朗将进行毁灭性回击# 陈震同学的微博视频",
+          "createdAt": "Sat Jan 02 17:02:40 +0800 2027",
+          "reportedCommentsCount": 38,
+          "reportedAttitudesCount": 100,
+          "relevance": "博文正文含精确事件话题 #伊朗将进行毁灭性回击#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 40
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 40
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 20,
+            "total_number": 41,
+            "max_id": 5382961721773176,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 18,
+          "hotCommentsReturned": 20,
+          "commentsReturned": 38,
+          "commentsKeptBeforeCap": 25,
+          "commentsKept": 25
+        },
+        {
+          "mid": "5382949746770296",
+          "url": "https://m.weibo.cn/detail/5382949746770296",
+          "author": "菜鸟耶夫斯基",
+          "excerpt": "#伊朗将进行毁灭性回击# 伊朗一枚见证者-136巡飞弹飞往巴格达的美国驻伊拉克大使馆，途中被C-RAM防空火炮击落。 可以听到类似于放屁的开火声音。 菜鸟耶夫斯基的微博视频",
+          "createdAt": "Sat Jan 02 16:31:32 +0800 2027",
+          "reportedCommentsCount": 14,
+          "reportedAttitudesCount": 28,
+          "relevance": "博文正文含精确事件话题 #伊朗将进行毁灭性回击#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 15
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 5,
+              "total_number": 15
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 6,
+            "total_number": 14,
+            "max_id": 0,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 14,
+          "hotCommentsReturned": 6,
+          "commentsReturned": 20,
+          "commentsKeptBeforeCap": 14,
+          "commentsKept": 14
+        }
+      ],
+      "commentPool": {
+        "recentCommentsReturned": 48,
+        "hotCommentsReturned": 45,
+        "totalRaw": 93,
+        "afterDedupeAndFilters": 74,
+        "finalInCsv": 74,
+        "omittedByTop100Cap": 0,
+        "skipped": {
+          "duplicate_id": 19
+        }
+      },
+      "method": "bsk 独立 Agent Window（scope comments-weibo，匿名未登录）驻留 m.weibo.cn 页面；在页面上下文请求公开移动端搜索/评论 JSON。检索事件原标题，采用正文含精确事件话题的 3 篇博文；每篇取评论流 page=1、2 与高赞评论流 hotflow 第1页，按评论 id 与(昵称,文本)去重，按点赞降序保留前100条；请求间隔≥1.5秒；只读，无签名伪造。",
+      "limitations": [
+        "每篇博文只取公开评论流 page=1–2 与公开高赞评论流 hotflow 第1页；评论流 page=3 会跳转 passport.weibo.com/sso/signin，未继续请求或绕过；hotflow 未按 max_id 继续翻页。",
+        "接口 total_number 与匿名可见条数不一致，评论会动态新增/删除；本批是采集时点可见样本，不是全量。",
+        "time 保留接口原文：评论流为相对时间（如“刚刚”“9分钟前”），高赞流为绝对时间字符串（如 Sat Jan 02 16:05:33 +0800 2027）；均未换算/重写。",
+        "likes：高赞流取 like_count、评论流取 like_counts；同一 id 同时出现时保留高赞流版本；多数普通评论为0。",
+        "CSV 仅含公开昵称、平台、时间、原文、点赞数，不含 UID、主页、手机号、邮箱；昵称与文本经手机号/邮箱/身份证样式正则扫描并打码（本批0命中）。",
+        "text 只做 HTML→纯文本（img alt 表情名原样保留，如 [doge]）和空白归一，不改写原意；无超过1000字符截断。",
+        "候选超过100条时，按 likes 降序稳定排序后保留前100条；样本偏向高赞评论，不代表全量或时间均匀样本。",
+        "本事件原始可见评论 93 条（评论流 48 + 高赞流 45）；清洗去重后 74 条；按点赞降序保留 74 条（超出100上限未保留 0 条）；清洗跳过计数：{\"duplicate_id\": 19}。"
+      ]
+    },
+    {
+      "eventId": "e-20270102-468",
+      "pinKeys": [
+        "weibo-2"
+      ],
+      "title": "雨果说国乒现在只有一人特别厉害",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "weibo_e-20270102-468.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开可见；评论流 + 高赞评论流）",
+      "sourceTypeNote": "评论为事件相关微博博文下由公开移动端接口返回的评论/热评；CSV platform=微博。",
+      "sourceUrls": [
+        "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E9%9B%A8%E6%9E%9C%E8%AF%B4%E5%9B%BD%E4%B9%92%E7%8E%B0%E5%9C%A8%E5%8F%AA%E6%9C%89%E4%B8%80%E4%BA%BA%E7%89%B9%E5%88%AB%E5%8E%89%E5%AE%B3",
+        "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E9%9B%A8%E6%9E%9C%E8%AF%B4%E5%9B%BD%E4%B9%92%E7%8E%B0%E5%9C%A8%E5%8F%AA%E6%9C%89%E4%B8%80%E4%BA%BA%E7%89%B9%E5%88%AB%E5%8E%89%E5%AE%B3&page_type=searchall&page=1",
+        "https://m.weibo.cn/detail/5382844123447670",
+        "https://m.weibo.cn/api/comments/show?id=5382844123447670&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382844123447670&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382844123447670&mid=5382844123447670&max_id_type=0",
+        "https://m.weibo.cn/detail/5382862756916709",
+        "https://m.weibo.cn/api/comments/show?id=5382862756916709&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382862756916709&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382862756916709&mid=5382862756916709&max_id_type=0",
+        "https://m.weibo.cn/detail/5382961270882450",
+        "https://m.weibo.cn/api/comments/show?id=5382961270882450&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382961270882450&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382961270882450&mid=5382961270882450&max_id_type=0"
+      ],
+      "search": [
+        {
+          "query": "雨果说国乒现在只有一人特别厉害",
+          "searchPageUrl": "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E9%9B%A8%E6%9E%9C%E8%AF%B4%E5%9B%BD%E4%B9%92%E7%8E%B0%E5%9C%A8%E5%8F%AA%E6%9C%89%E4%B8%80%E4%BA%BA%E7%89%B9%E5%88%AB%E5%8E%89%E5%AE%B3",
+          "searchApiUrl": "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E9%9B%A8%E6%9E%9C%E8%AF%B4%E5%9B%BD%E4%B9%92%E7%8E%B0%E5%9C%A8%E5%8F%AA%E6%9C%89%E4%B8%80%E4%BA%BA%E7%89%B9%E5%88%AB%E5%8E%89%E5%AE%B3&page_type=searchall&page=1",
+          "resultPageFetched": 1
+        }
+      ],
+      "sourcePosts": [
+        {
+          "mid": "5382844123447670",
+          "url": "https://m.weibo.cn/detail/5382844123447670",
+          "author": "麦子哥哥QaQ",
+          "excerpt": "#雨果说国乒球员分量没有以前重##雨果说国乒现在只有一人特别厉害# 巴西选手雨果·卡尔德拉诺近期在一档葡萄牙语节目中说，“中国这批球员的分量没有以前那么重”，并称现在“只有一个人特别厉害”，以前则是三四个中国选手一起称霸。#微博视频号迎新计划# 麦子哥哥QaQ的微博视频",
+          "createdAt": "Sat Jan 02 09:31:50 +0800 2027",
+          "reportedCommentsCount": 581,
+          "reportedAttitudesCount": 8846,
+          "relevance": "博文正文含精确事件话题 #雨果说国乒现在只有一人特别厉害#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 641
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 7,
+              "total_number": 641
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 19,
+            "total_number": 629,
+            "max_id": 5382951791494807,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 16,
+          "hotCommentsReturned": 19,
+          "commentsReturned": 35,
+          "commentsKeptBeforeCap": 34,
+          "commentsKept": 34
+        },
+        {
+          "mid": "5382862756916709",
+          "url": "https://m.weibo.cn/detail/5382862756916709",
+          "author": "体育委员小峰",
+          "excerpt": "#雨果说国乒现在只有一人特别厉害# 【不好听，但不代表说错了】 雨果在采访里说，以前有三四个国乒选手称霸，现在只有一个人特别厉害，格局真的变了。这话我是太tm不爱听，但是不代表说错了。以前国乒是百花齐放，有张继科马龙樊振东，还有个老艺术家许昕。 那时候谁能赢国乒。决赛都是内战，现在能打 ...全文",
+          "createdAt": "Sat Jan 02 10:45:53 +0800 2027",
+          "reportedCommentsCount": 84,
+          "reportedAttitudesCount": 573,
+          "relevance": "博文正文含精确事件话题 #雨果说国乒现在只有一人特别厉害#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 8,
+              "total_number": 91
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 6,
+              "total_number": 91
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 19,
+            "total_number": 85,
+            "max_id": 5382954503374685,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 14,
+          "hotCommentsReturned": 19,
+          "commentsReturned": 33,
+          "commentsKeptBeforeCap": 31,
+          "commentsKept": 31
+        },
+        {
+          "mid": "5382961270882450",
+          "url": "https://m.weibo.cn/detail/5382961270882450",
+          "author": "钦选日记",
+          "excerpt": "#雨果说国乒现在只有一人特别厉害# 雨果不是王楚钦黑粉的神吗？现在神说的话又不听了吗？？？ 王楚钦去年到今年三大赛单打世界冠军 世锦赛世界杯都是打败雨果拿到的 恭喜王楚钦 外协外国人都在夸 有实力自然不怕 不知道国乒其他人一年输10几个外国人还营销拉踩王楚钦的好意思吗？尤其是海南ai排骨面 ...全文",
+          "createdAt": "Sat Jan 02 17:17:19 +0800 2027",
+          "reportedCommentsCount": 77,
+          "reportedAttitudesCount": 1143,
+          "relevance": "博文正文含精确事件话题 #雨果说国乒现在只有一人特别厉害#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 79
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 79
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 20,
+            "total_number": 88,
+            "max_id": 5382965815151545,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 19,
+          "hotCommentsReturned": 20,
+          "commentsReturned": 39,
+          "commentsKeptBeforeCap": 37,
+          "commentsKept": 35
+        }
+      ],
+      "commentPool": {
+        "recentCommentsReturned": 49,
+        "hotCommentsReturned": 58,
+        "totalRaw": 107,
+        "afterDedupeAndFilters": 102,
+        "finalInCsv": 100,
+        "omittedByTop100Cap": 2,
+        "skipped": {
+          "mention_only": 1,
+          "duplicate_id": 4
+        }
+      },
+      "method": "bsk 独立 Agent Window（scope comments-weibo，匿名未登录）驻留 m.weibo.cn 页面；在页面上下文请求公开移动端搜索/评论 JSON。检索事件原标题，采用正文含精确事件话题的 3 篇博文；每篇取评论流 page=1、2 与高赞评论流 hotflow 第1页，按评论 id 与(昵称,文本)去重，按点赞降序保留前100条；请求间隔≥1.5秒；只读，无签名伪造。",
+      "limitations": [
+        "每篇博文只取公开评论流 page=1–2 与公开高赞评论流 hotflow 第1页；评论流 page=3 会跳转 passport.weibo.com/sso/signin，未继续请求或绕过；hotflow 未按 max_id 继续翻页。",
+        "接口 total_number 与匿名可见条数不一致，评论会动态新增/删除；本批是采集时点可见样本，不是全量。",
+        "time 保留接口原文：评论流为相对时间（如“刚刚”“9分钟前”），高赞流为绝对时间字符串（如 Sat Jan 02 16:05:33 +0800 2027）；均未换算/重写。",
+        "likes：高赞流取 like_count、评论流取 like_counts；同一 id 同时出现时保留高赞流版本；多数普通评论为0。",
+        "CSV 仅含公开昵称、平台、时间、原文、点赞数，不含 UID、主页、手机号、邮箱；昵称与文本经手机号/邮箱/身份证样式正则扫描并打码（本批0命中）。",
+        "text 只做 HTML→纯文本（img alt 表情名原样保留，如 [doge]）和空白归一，不改写原意；无超过1000字符截断。",
+        "候选超过100条时，按 likes 降序稳定排序后保留前100条；样本偏向高赞评论，不代表全量或时间均匀样本。",
+        "本事件原始可见评论 107 条（评论流 49 + 高赞流 58）；清洗去重后 102 条；按点赞降序保留 100 条（超出100上限未保留 2 条）；清洗跳过计数：{\"mention_only\": 1, \"duplicate_id\": 4}。"
+      ]
+    },
+    {
+      "eventId": "e-20270102-464",
+      "pinKeys": [
+        "weibo-3"
+      ],
+      "title": "元旦消费市场热力全开",
+      "status": "collected",
+      "commentCount": 35,
+      "csv": "weibo_e-20270102-464.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开可见；评论流 + 高赞评论流）",
+      "sourceTypeNote": "评论为事件相关微博博文下由公开移动端接口返回的评论/热评；CSV platform=微博。",
+      "sourceUrls": [
+        "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E5%85%83%E6%97%A6%E6%B6%88%E8%B4%B9%E5%B8%82%E5%9C%BA%E7%83%AD%E5%8A%9B%E5%85%A8%E5%BC%80",
+        "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E5%85%83%E6%97%A6%E6%B6%88%E8%B4%B9%E5%B8%82%E5%9C%BA%E7%83%AD%E5%8A%9B%E5%85%A8%E5%BC%80&page_type=searchall&page=1",
+        "https://m.weibo.cn/detail/5382891475308717",
+        "https://m.weibo.cn/api/comments/show?id=5382891475308717&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382891475308717&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382891475308717&mid=5382891475308717&max_id_type=0",
+        "https://m.weibo.cn/detail/5382966616524177",
+        "https://m.weibo.cn/api/comments/show?id=5382966616524177&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382966616524177&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382966616524177&mid=5382966616524177&max_id_type=0",
+        "https://m.weibo.cn/detail/5382917928784957",
+        "https://m.weibo.cn/api/comments/show?id=5382917928784957&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382917928784957&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382917928784957&mid=5382917928784957&max_id_type=0",
+        "https://m.weibo.cn/detail/5382961663055377",
+        "https://m.weibo.cn/api/comments/show?id=5382961663055377&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382961663055377&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382961663055377&mid=5382961663055377&max_id_type=0",
+        "https://m.weibo.cn/detail/5382967948214351",
+        "https://m.weibo.cn/api/comments/show?id=5382967948214351&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382967948214351&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382967948214351&mid=5382967948214351&max_id_type=0"
+      ],
+      "search": [
+        {
+          "query": "元旦消费市场热力全开",
+          "searchPageUrl": "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E5%85%83%E6%97%A6%E6%B6%88%E8%B4%B9%E5%B8%82%E5%9C%BA%E7%83%AD%E5%8A%9B%E5%85%A8%E5%BC%80",
+          "searchApiUrl": "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E5%85%83%E6%97%A6%E6%B6%88%E8%B4%B9%E5%B8%82%E5%9C%BA%E7%83%AD%E5%8A%9B%E5%85%A8%E5%BC%80&page_type=searchall&page=1",
+          "resultPageFetched": 1
+        }
+      ],
+      "sourcePosts": [
+        {
+          "mid": "5382891475308717",
+          "url": "https://m.weibo.cn/detail/5382891475308717",
+          "author": "央视网",
+          "excerpt": "【#元旦消费市场热力全开# 激活假日经济】#新场景激活元旦假日消费动能#2027年1月1日在深圳，一场城市巡游点燃了新年第一天的热情，成为撬动假日经济的有力支点。在深圳福田区的节日大道，2027“四海一家大巡游”正在行进中。这场巡游可以说是深圳新年第一天最热闹的“城市派对”。28组主题方阵、2000 ...全文",
+          "createdAt": "Sat Jan 02 12:40:00 +0800 2027",
+          "reportedCommentsCount": 17,
+          "reportedAttitudesCount": 140,
+          "relevance": "博文正文含精确事件话题 #元旦消费市场热力全开#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 1,
+              "total_number": 1
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 0,
+              "msg": "暂无数据",
+              "returned": 0,
+              "total_number": null
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 1,
+            "total_number": 19,
+            "max_id": 0,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 1,
+          "hotCommentsReturned": 1,
+          "commentsReturned": 2,
+          "commentsKeptBeforeCap": 1,
+          "commentsKept": 1
+        },
+        {
+          "mid": "5382966616524177",
+          "url": "https://m.weibo.cn/detail/5382966616524177",
+          "author": "风中的厂长",
+          "excerpt": "#元旦消费市场热力全开#我不知道别的地方怎么样，我在三亚跨年，提前好几天订房，好一点的都没了，一房难求，最后只订到了没人要的奇葩房间，人真的很多。然后餐厅也全订满了。只能去吃路边大排档。",
+          "createdAt": "Sat Jan 02 17:38:35 +0800 2027",
+          "reportedCommentsCount": 13,
+          "reportedAttitudesCount": 30,
+          "relevance": "博文正文含精确事件话题 #元旦消费市场热力全开#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 8,
+              "total_number": 17
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 7,
+              "total_number": 17
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 15,
+            "total_number": 22,
+            "max_id": 5382968190439196,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 15,
+          "hotCommentsReturned": 15,
+          "commentsReturned": 30,
+          "commentsKeptBeforeCap": 19,
+          "commentsKept": 19
+        },
+        {
+          "mid": "5382917928784957",
+          "url": "https://m.weibo.cn/detail/5382917928784957",
+          "author": "o小茗銅學o",
+          "excerpt": "#元旦消费市场热力全开# 元旦假期第二天，这强深人可真多啊，能落摞那种，都赶上过年了，距离除夕还有一个来月，真热闹……[允悲] o小茗銅學o的微博视频",
+          "createdAt": "Sat Jan 02 14:25:07 +0800 2027",
+          "reportedCommentsCount": 8,
+          "reportedAttitudesCount": 14,
+          "relevance": "博文正文含精确事件话题 #元旦消费市场热力全开#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 8,
+              "total_number": 8
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 0,
+              "msg": "暂无数据",
+              "returned": 0,
+              "total_number": null
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 8,
+            "total_number": 8,
+            "max_id": 5382923076767030,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 8,
+          "hotCommentsReturned": 8,
+          "commentsReturned": 16,
+          "commentsKeptBeforeCap": 8,
+          "commentsKept": 8
+        },
+        {
+          "mid": "5382961663055377",
+          "url": "https://m.weibo.cn/detail/5382961663055377",
+          "author": "陈不知不知",
+          "excerpt": "#元旦消费市场热力全开# 元旦感受了一把北京的消费力， 确实火热火爆，想花钱都得排队[捂嘴哭][捂嘴哭]",
+          "createdAt": "Sat Jan 02 17:18:54 +0800 2027",
+          "reportedCommentsCount": 3,
+          "reportedAttitudesCount": 19,
+          "relevance": "博文正文含精确事件话题 #元旦消费市场热力全开#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 3,
+              "total_number": 4
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 0,
+              "msg": "暂无数据",
+              "returned": 0,
+              "total_number": null
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 5,
+            "total_number": 5,
+            "max_id": 5382963379309396,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 3,
+          "hotCommentsReturned": 5,
+          "commentsReturned": 8,
+          "commentsKeptBeforeCap": 5,
+          "commentsKept": 5
+        },
+        {
+          "mid": "5382967948214351",
+          "url": "https://m.weibo.cn/detail/5382967948214351",
+          "author": "西安碑林-白雪松",
+          "excerpt": "用ai让我口吐英文，讲述李静训石棺的故事，画面会很违和吗？ [流鼻血]我果然还是更适合讲汉语……[笑cry][偷笑] #我的2026博物馆之旅##元旦消费市场热力全开# 西安碑林-白雪松的微博视频",
+          "createdAt": "Sat Jan 02 17:43:51 +0800 2027",
+          "reportedCommentsCount": 1,
+          "reportedAttitudesCount": 1,
+          "relevance": "博文正文含精确事件话题 #元旦消费市场热力全开#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 1,
+              "total_number": 1
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 0,
+              "msg": "暂无数据",
+              "returned": 0,
+              "total_number": null
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 2,
+            "total_number": 2,
+            "max_id": 0,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 1,
+          "hotCommentsReturned": 2,
+          "commentsReturned": 3,
+          "commentsKeptBeforeCap": 2,
+          "commentsKept": 2
+        }
+      ],
+      "commentPool": {
+        "recentCommentsReturned": 28,
+        "hotCommentsReturned": 31,
+        "totalRaw": 59,
+        "afterDedupeAndFilters": 35,
+        "finalInCsv": 35,
+        "omittedByTop100Cap": 0,
+        "skipped": {
+          "duplicate_id": 24
+        }
+      },
+      "method": "bsk 独立 Agent Window（scope comments-weibo，匿名未登录）驻留 m.weibo.cn 页面；在页面上下文请求公开移动端搜索/评论 JSON。检索事件原标题，采用正文含精确事件话题的 5 篇博文；每篇取评论流 page=1、2 与高赞评论流 hotflow 第1页，按评论 id 与(昵称,文本)去重，按点赞降序保留前100条；请求间隔≥1.5秒；只读，无签名伪造。",
+      "limitations": [
+        "每篇博文只取公开评论流 page=1–2 与公开高赞评论流 hotflow 第1页；评论流 page=3 会跳转 passport.weibo.com/sso/signin，未继续请求或绕过；hotflow 未按 max_id 继续翻页。",
+        "接口 total_number 与匿名可见条数不一致，评论会动态新增/删除；本批是采集时点可见样本，不是全量。",
+        "time 保留接口原文：评论流为相对时间（如“刚刚”“9分钟前”），高赞流为绝对时间字符串（如 Sat Jan 02 16:05:33 +0800 2027）；均未换算/重写。",
+        "likes：高赞流取 like_count、评论流取 like_counts；同一 id 同时出现时保留高赞流版本；多数普通评论为0。",
+        "CSV 仅含公开昵称、平台、时间、原文、点赞数，不含 UID、主页、手机号、邮箱；昵称与文本经手机号/邮箱/身份证样式正则扫描并打码（本批0命中）。",
+        "text 只做 HTML→纯文本（img alt 表情名原样保留，如 [doge]）和空白归一，不改写原意；无超过1000字符截断。",
+        "候选超过100条时，按 likes 降序稳定排序后保留前100条；样本偏向高赞评论，不代表全量或时间均匀样本。",
+        "本事件原始可见评论 59 条（评论流 28 + 高赞流 31）；清洗去重后 35 条；按点赞降序保留 35 条（超出100上限未保留 0 条）；清洗跳过计数：{\"duplicate_id\": 24}。",
+        "本事件匿名公开可得且与精确话题相关的评论较少，为全组最低；已采本事件公开可见评论。"
+      ]
+    },
+    {
+      "eventId": "e-20270102-503",
+      "pinKeys": [
+        "weibo-4"
+      ],
+      "title": "沈梦辰晒了好多张凌赫",
+      "status": "collected",
+      "commentCount": 81,
+      "csv": "weibo_e-20270102-503.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开可见；评论流 + 高赞评论流）",
+      "sourceTypeNote": "评论为事件相关微博博文下由公开移动端接口返回的评论/热评；CSV platform=微博。",
+      "sourceUrls": [
+        "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E6%B2%88%E6%A2%A6%E8%BE%B0%E6%99%92%E4%BA%86%E5%A5%BD%E5%A4%9A%E5%BC%A0%E5%87%8C%E8%B5%AB",
+        "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E6%B2%88%E6%A2%A6%E8%BE%B0%E6%99%92%E4%BA%86%E5%A5%BD%E5%A4%9A%E5%BC%A0%E5%87%8C%E8%B5%AB&page_type=searchall&page=1",
+        "https://m.weibo.cn/detail/5382931230490882",
+        "https://m.weibo.cn/api/comments/show?id=5382931230490882&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382931230490882&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382931230490882&mid=5382931230490882&max_id_type=0",
+        "https://m.weibo.cn/detail/5382954651487477",
+        "https://m.weibo.cn/api/comments/show?id=5382954651487477&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382954651487477&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382954651487477&mid=5382954651487477&max_id_type=0",
+        "https://m.weibo.cn/detail/5382961928341459",
+        "https://m.weibo.cn/api/comments/show?id=5382961928341459&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382961928341459&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382961928341459&mid=5382961928341459&max_id_type=0"
+      ],
+      "search": [
+        {
+          "query": "沈梦辰晒了好多张凌赫",
+          "searchPageUrl": "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E6%B2%88%E6%A2%A6%E8%BE%B0%E6%99%92%E4%BA%86%E5%A5%BD%E5%A4%9A%E5%BC%A0%E5%87%8C%E8%B5%AB",
+          "searchApiUrl": "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E6%B2%88%E6%A2%A6%E8%BE%B0%E6%99%92%E4%BA%86%E5%A5%BD%E5%A4%9A%E5%BC%A0%E5%87%8C%E8%B5%AB&page_type=searchall&page=1",
+          "resultPageFetched": 1
+        }
+      ],
+      "sourcePosts": [
+        {
+          "mid": "5382931230490882",
+          "url": "https://m.weibo.cn/detail/5382931230490882",
+          "author": "星视频",
+          "excerpt": "【#沈梦辰晒了好多张凌赫#】#沈梦辰把张凌赫合照放第一张# 1月2日，@沈梦辰 晒出18张跨年大合照，合照中多次出现张家玮@张凌赫z ，第一张也是沈梦辰与张凌赫的合照。网友：你果然最爱张凌赫。",
+          "createdAt": "Sat Jan 02 15:17:58 +0800 2027",
+          "reportedCommentsCount": 37,
+          "reportedAttitudesCount": 730,
+          "relevance": "博文正文含精确事件话题 #沈梦辰晒了好多张凌赫#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 8,
+              "total_number": 45
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 45
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 20,
+            "total_number": 42,
+            "max_id": 221238850787,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 18,
+          "hotCommentsReturned": 20,
+          "commentsReturned": 38,
+          "commentsKeptBeforeCap": 31,
+          "commentsKept": 31
+        },
+        {
+          "mid": "5382954651487477",
+          "url": "https://m.weibo.cn/detail/5382954651487477",
+          "author": "娱大蜀黍",
+          "excerpt": "啊啊啊啊啊好羡慕沈梦辰🥺沈梦辰替我追星成功！ #沈梦辰晒了好多张凌赫#",
+          "createdAt": "Sat Jan 02 16:51:02 +0800 2027",
+          "reportedCommentsCount": 33,
+          "reportedAttitudesCount": 532,
+          "relevance": "博文正文含精确事件话题 #沈梦辰晒了好多张凌赫#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 40
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 40
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 20,
+            "total_number": 34,
+            "max_id": 5382955645535712,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 19,
+          "hotCommentsReturned": 20,
+          "commentsReturned": 39,
+          "commentsKeptBeforeCap": 28,
+          "commentsKept": 28
+        },
+        {
+          "mid": "5382961928341459",
+          "url": "https://m.weibo.cn/detail/5382961928341459",
+          "author": "硬控阿文",
+          "excerpt": "#沈梦辰晒了好多张凌赫# 18张跨年合照里，张凌赫出现5次，首图还是她和张凌赫的单独合影。这跟端不平是两回事：18张要放全台同事、工作人员，能分给一个人的份额本来就不多，5张已经算从牙缝里挤出来的。评论区说“演我追星”，是觉得这比例眼熟，谁相册里没几张舍不得删的。真正值得说的不是她偏不偏 ...全文",
+          "createdAt": "Sat Jan 02 17:19:57 +0800 2027",
+          "reportedCommentsCount": 23,
+          "reportedAttitudesCount": 38,
+          "relevance": "博文正文含精确事件话题 #沈梦辰晒了好多张凌赫#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 3,
+              "total_number": 38
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 7,
+              "total_number": 38
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 20,
+            "total_number": 23,
+            "max_id": 5382966733705148,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 10,
+          "hotCommentsReturned": 20,
+          "commentsReturned": 30,
+          "commentsKeptBeforeCap": 22,
+          "commentsKept": 22
+        }
+      ],
+      "commentPool": {
+        "recentCommentsReturned": 47,
+        "hotCommentsReturned": 60,
+        "totalRaw": 107,
+        "afterDedupeAndFilters": 81,
+        "finalInCsv": 81,
+        "omittedByTop100Cap": 0,
+        "skipped": {
+          "duplicate_id": 26
+        }
+      },
+      "method": "bsk 独立 Agent Window（scope comments-weibo，匿名未登录）驻留 m.weibo.cn 页面；在页面上下文请求公开移动端搜索/评论 JSON。检索事件原标题，采用正文含精确事件话题的 3 篇博文；每篇取评论流 page=1、2 与高赞评论流 hotflow 第1页，按评论 id 与(昵称,文本)去重，按点赞降序保留前100条；请求间隔≥1.5秒；只读，无签名伪造。",
+      "limitations": [
+        "每篇博文只取公开评论流 page=1–2 与公开高赞评论流 hotflow 第1页；评论流 page=3 会跳转 passport.weibo.com/sso/signin，未继续请求或绕过；hotflow 未按 max_id 继续翻页。",
+        "接口 total_number 与匿名可见条数不一致，评论会动态新增/删除；本批是采集时点可见样本，不是全量。",
+        "time 保留接口原文：评论流为相对时间（如“刚刚”“9分钟前”），高赞流为绝对时间字符串（如 Sat Jan 02 16:05:33 +0800 2027）；均未换算/重写。",
+        "likes：高赞流取 like_count、评论流取 like_counts；同一 id 同时出现时保留高赞流版本；多数普通评论为0。",
+        "CSV 仅含公开昵称、平台、时间、原文、点赞数，不含 UID、主页、手机号、邮箱；昵称与文本经手机号/邮箱/身份证样式正则扫描并打码（本批0命中）。",
+        "text 只做 HTML→纯文本（img alt 表情名原样保留，如 [doge]）和空白归一，不改写原意；无超过1000字符截断。",
+        "候选超过100条时，按 likes 降序稳定排序后保留前100条；样本偏向高赞评论，不代表全量或时间均匀样本。",
+        "本事件原始可见评论 107 条（评论流 47 + 高赞流 60）；清洗去重后 81 条；按点赞降序保留 81 条（超出100上限未保留 0 条）；清洗跳过计数：{\"duplicate_id\": 26}。"
+      ]
+    },
+    {
+      "eventId": "e-20270102-358",
+      "pinKeys": [
+        "weibo-5"
+      ],
+      "title": "韩国人在海底捞0元吃番茄锅",
+      "status": "collected",
+      "commentCount": 100,
+      "csv": "weibo_e-20270102-358.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开可见；评论流 + 高赞评论流）",
+      "sourceTypeNote": "评论为事件相关微博博文下由公开移动端接口返回的评论/热评；CSV platform=微博。",
+      "sourceUrls": [
+        "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E9%9F%A9%E5%9B%BD%E4%BA%BA%E5%9C%A8%E6%B5%B7%E5%BA%95%E6%8D%9E0%E5%85%83%E5%90%83%E7%95%AA%E8%8C%84%E9%94%85",
+        "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E9%9F%A9%E5%9B%BD%E4%BA%BA%E5%9C%A8%E6%B5%B7%E5%BA%95%E6%8D%9E0%E5%85%83%E5%90%83%E7%95%AA%E8%8C%84%E9%94%85&page_type=searchall&page=1",
+        "https://m.weibo.cn/detail/5382763034444952",
+        "https://m.weibo.cn/api/comments/show?id=5382763034444952&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382763034444952&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382763034444952&mid=5382763034444952&max_id_type=0",
+        "https://m.weibo.cn/detail/5382896518693353",
+        "https://m.weibo.cn/api/comments/show?id=5382896518693353&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382896518693353&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382896518693353&mid=5382896518693353&max_id_type=0",
+        "https://m.weibo.cn/detail/5382895963212436",
+        "https://m.weibo.cn/api/comments/show?id=5382895963212436&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382895963212436&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382895963212436&mid=5382895963212436&max_id_type=0"
+      ],
+      "search": [
+        {
+          "query": "韩国人在海底捞0元吃番茄锅",
+          "searchPageUrl": "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E9%9F%A9%E5%9B%BD%E4%BA%BA%E5%9C%A8%E6%B5%B7%E5%BA%95%E6%8D%9E0%E5%85%83%E5%90%83%E7%95%AA%E8%8C%84%E9%94%85",
+          "searchApiUrl": "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E9%9F%A9%E5%9B%BD%E4%BA%BA%E5%9C%A8%E6%B5%B7%E5%BA%95%E6%8D%9E0%E5%85%83%E5%90%83%E7%95%AA%E8%8C%84%E9%94%85&page_type=searchall&page=1",
+          "resultPageFetched": 1
+        }
+      ],
+      "sourcePosts": [
+        {
+          "mid": "5382763034444952",
+          "url": "https://m.weibo.cn/detail/5382763034444952",
+          "author": "蓝肤巨人黄",
+          "excerpt": "韩国人最近流行在海底捞0元吃番茄锅，有韩国人按教程往清水锅里倒海底捞赠送的小番茄，结果被路过的店员直接赠送了番茄高汤，现在整个人都很尴尬 #韩国人在海底捞0元吃番茄锅# 蓝肤巨人黄的微博视频",
+          "createdAt": "Sat Jan 02 04:09:37 +0800 2027",
+          "reportedCommentsCount": 133,
+          "reportedAttitudesCount": 3739,
+          "relevance": "博文正文含精确事件话题 #韩国人在海底捞0元吃番茄锅#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 135
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 135
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 20,
+            "total_number": 133,
+            "max_id": 5382839140614396,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 19,
+          "hotCommentsReturned": 20,
+          "commentsReturned": 39,
+          "commentsKeptBeforeCap": 37,
+          "commentsKept": 37
+        },
+        {
+          "mid": "5382896518693353",
+          "url": "https://m.weibo.cn/detail/5382896518693353",
+          "author": "魏泽楷",
+          "excerpt": "看到#韩国人在海底捞0元吃番茄锅#？感觉大家都太有素质了，不像我，我都是象征性的点一份肉，然后偷偷去小料区拿十几碗牛肉粒，拌着花生酱吃，然后饱了……[笑而不语][笑而不语][笑而不语]",
+          "createdAt": "Sat Jan 02 13:00:02 +0800 2027",
+          "reportedCommentsCount": 59,
+          "reportedAttitudesCount": 178,
+          "relevance": "博文正文含精确事件话题 #韩国人在海底捞0元吃番茄锅#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 66
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 66
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 16,
+            "total_number": 59,
+            "max_id": 5382899102908509,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 19,
+          "hotCommentsReturned": 16,
+          "commentsReturned": 35,
+          "commentsKeptBeforeCap": 33,
+          "commentsKept": 33
+        },
+        {
+          "mid": "5382895963212436",
+          "url": "https://m.weibo.cn/detail/5382895963212436",
+          "author": "喊我豆奶酱",
+          "excerpt": "#韩国人在海底捞0元吃番茄锅#看到网友发的海底捞穷鬼八件套，果然在省钱这方面，是最愿意动脑子的…[笑cry] 喊我豆奶酱的微博视频",
+          "createdAt": "Sat Jan 02 12:57:50 +0800 2027",
+          "reportedCommentsCount": 42,
+          "reportedAttitudesCount": 100,
+          "relevance": "博文正文含精确事件话题 #韩国人在海底捞0元吃番茄锅#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 43
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 43
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 18,
+            "total_number": 42,
+            "max_id": 5382896941797936,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 20,
+          "hotCommentsReturned": 18,
+          "commentsReturned": 38,
+          "commentsKeptBeforeCap": 35,
+          "commentsKept": 30
+        }
+      ],
+      "commentPool": {
+        "recentCommentsReturned": 58,
+        "hotCommentsReturned": 54,
+        "totalRaw": 112,
+        "afterDedupeAndFilters": 105,
+        "finalInCsv": 100,
+        "omittedByTop100Cap": 5,
+        "skipped": {
+          "duplicate_id": 7
+        }
+      },
+      "method": "bsk 独立 Agent Window（scope comments-weibo，匿名未登录）驻留 m.weibo.cn 页面；在页面上下文请求公开移动端搜索/评论 JSON。检索事件原标题，采用正文含精确事件话题的 3 篇博文；每篇取评论流 page=1、2 与高赞评论流 hotflow 第1页，按评论 id 与(昵称,文本)去重，按点赞降序保留前100条；请求间隔≥1.5秒；只读，无签名伪造。",
+      "limitations": [
+        "每篇博文只取公开评论流 page=1–2 与公开高赞评论流 hotflow 第1页；评论流 page=3 会跳转 passport.weibo.com/sso/signin，未继续请求或绕过；hotflow 未按 max_id 继续翻页。",
+        "接口 total_number 与匿名可见条数不一致，评论会动态新增/删除；本批是采集时点可见样本，不是全量。",
+        "time 保留接口原文：评论流为相对时间（如“刚刚”“9分钟前”），高赞流为绝对时间字符串（如 Sat Jan 02 16:05:33 +0800 2027）；均未换算/重写。",
+        "likes：高赞流取 like_count、评论流取 like_counts；同一 id 同时出现时保留高赞流版本；多数普通评论为0。",
+        "CSV 仅含公开昵称、平台、时间、原文、点赞数，不含 UID、主页、手机号、邮箱；昵称与文本经手机号/邮箱/身份证样式正则扫描并打码（本批0命中）。",
+        "text 只做 HTML→纯文本（img alt 表情名原样保留，如 [doge]）和空白归一，不改写原意；无超过1000字符截断。",
+        "候选超过100条时，按 likes 降序稳定排序后保留前100条；样本偏向高赞评论，不代表全量或时间均匀样本。",
+        "本事件原始可见评论 112 条（评论流 58 + 高赞流 54）；清洗去重后 105 条；按点赞降序保留 100 条（超出100上限未保留 5 条）；清洗跳过计数：{\"duplicate_id\": 7}。"
+      ]
+    },
+    {
+      "eventId": "e-20270102-465",
+      "pinKeys": [
+        "weibo-6"
+      ],
+      "title": "伊朗最高国家安全委员会秘书发声",
+      "status": "collected",
+      "commentCount": 82,
+      "csv": "weibo_e-20270102-465.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开可见；评论流 + 高赞评论流）",
+      "sourceTypeNote": "评论为事件相关微博博文下由公开移动端接口返回的评论/热评；CSV platform=微博。",
+      "sourceUrls": [
+        "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E4%BC%8A%E6%9C%97%E6%9C%80%E9%AB%98%E5%9B%BD%E5%AE%B6%E5%AE%89%E5%85%A8%E5%A7%94%E5%91%98%E4%BC%9A%E7%A7%98%E4%B9%A6%E5%8F%91%E5%A3%B0",
+        "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E4%BC%8A%E6%9C%97%E6%9C%80%E9%AB%98%E5%9B%BD%E5%AE%B6%E5%AE%89%E5%85%A8%E5%A7%94%E5%91%98%E4%BC%9A%E7%A7%98%E4%B9%A6%E5%8F%91%E5%A3%B0&page_type=searchall&page=1",
+        "https://m.weibo.cn/detail/5382899150883401",
+        "https://m.weibo.cn/api/comments/show?id=5382899150883401&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382899150883401&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382899150883401&mid=5382899150883401&max_id_type=0",
+        "https://m.weibo.cn/detail/5382948878811506",
+        "https://m.weibo.cn/api/comments/show?id=5382948878811506&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382948878811506&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382948878811506&mid=5382948878811506&max_id_type=0",
+        "https://m.weibo.cn/detail/5382941632890453",
+        "https://m.weibo.cn/api/comments/show?id=5382941632890453&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382941632890453&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382941632890453&mid=5382941632890453&max_id_type=0"
+      ],
+      "search": [
+        {
+          "query": "伊朗最高国家安全委员会秘书发声",
+          "searchPageUrl": "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E4%BC%8A%E6%9C%97%E6%9C%80%E9%AB%98%E5%9B%BD%E5%AE%B6%E5%AE%89%E5%85%A8%E5%A7%94%E5%91%98%E4%BC%9A%E7%A7%98%E4%B9%A6%E5%8F%91%E5%A3%B0",
+          "searchApiUrl": "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E4%BC%8A%E6%9C%97%E6%9C%80%E9%AB%98%E5%9B%BD%E5%AE%B6%E5%AE%89%E5%85%A8%E5%A7%94%E5%91%98%E4%BC%9A%E7%A7%98%E4%B9%A6%E5%8F%91%E5%A3%B0&page_type=searchall&page=1",
+          "resultPageFetched": 1
+        }
+      ],
+      "sourcePosts": [
+        {
+          "mid": "5382899150883401",
+          "url": "https://m.weibo.cn/detail/5382899150883401",
+          "author": "CCTV国际时讯",
+          "excerpt": "#伊朗最高安全官员称痛击敌人#更新：伊朗最高国家安全委员会秘书雷扎伊今天（1月2日）表示，伊朗将给敌人以前所未有的沉重打击。雷扎伊强调，在当前形势下，维护团结和凝聚力是最重要的任务。#伊朗最高国家安全委员会秘书发声# CCTV国际时讯的微博视频",
+          "createdAt": "Sat Jan 02 13:10:30 +0800 2027",
+          "reportedCommentsCount": 171,
+          "reportedAttitudesCount": 710,
+          "relevance": "博文正文含精确事件话题 #伊朗最高国家安全委员会秘书发声#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 181
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 181
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 20,
+            "total_number": 176,
+            "max_id": 138209948468637,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 18,
+          "hotCommentsReturned": 20,
+          "commentsReturned": 38,
+          "commentsKeptBeforeCap": 35,
+          "commentsKept": 35
+        },
+        {
+          "mid": "5382948878811506",
+          "url": "https://m.weibo.cn/detail/5382948878811506",
+          "author": "包容万物恒河水",
+          "excerpt": "🔻彭博社报道：由于战斗升级，美国暂停在霍尔木兹海峡护航油轮。 #伊朗最高国家安全委员会秘书发声##热点聚焦##海外新鲜事#",
+          "createdAt": "Sat Jan 02 16:28:06 +0800 2027",
+          "reportedCommentsCount": 32,
+          "reportedAttitudesCount": 120,
+          "relevance": "博文正文含精确事件话题 #伊朗最高国家安全委员会秘书发声#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 32
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 32
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 16,
+            "total_number": 32,
+            "max_id": 5382950029885792,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 20,
+          "hotCommentsReturned": 16,
+          "commentsReturned": 36,
+          "commentsKeptBeforeCap": 28,
+          "commentsKept": 28
+        },
+        {
+          "mid": "5382941632890453",
+          "url": "https://m.weibo.cn/detail/5382941632890453",
+          "author": "是爱吃糯米糍",
+          "excerpt": "伊朗最高国家安全委员会秘书雷扎伊誓言要给美以“历史性且刻骨铭心的教训”，这种强硬的表态背后，是副秘书巴盖里在空袭中身亡的沉重代价。当爆炸声和防空警报出现在同一个画面里，这份对和平的尊崇才算真正落了地。 #伊朗最高国家安全委员会秘书发声#",
+          "createdAt": "Sat Jan 02 15:59:18 +0800 2027",
+          "reportedCommentsCount": 20,
+          "reportedAttitudesCount": 34,
+          "relevance": "博文正文含精确事件话题 #伊朗最高国家安全委员会秘书发声#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 19
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 19
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 19,
+            "total_number": 20,
+            "max_id": 221238473326,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 19,
+          "hotCommentsReturned": 19,
+          "commentsReturned": 38,
+          "commentsKeptBeforeCap": 19,
+          "commentsKept": 19
+        }
+      ],
+      "commentPool": {
+        "recentCommentsReturned": 57,
+        "hotCommentsReturned": 55,
+        "totalRaw": 112,
+        "afterDedupeAndFilters": 82,
+        "finalInCsv": 82,
+        "omittedByTop100Cap": 0,
+        "skipped": {
+          "duplicate_id": 30
+        }
+      },
+      "method": "bsk 独立 Agent Window（scope comments-weibo，匿名未登录）驻留 m.weibo.cn 页面；在页面上下文请求公开移动端搜索/评论 JSON。检索事件原标题，采用正文含精确事件话题的 3 篇博文；每篇取评论流 page=1、2 与高赞评论流 hotflow 第1页，按评论 id 与(昵称,文本)去重，按点赞降序保留前100条；请求间隔≥1.5秒；只读，无签名伪造。",
+      "limitations": [
+        "每篇博文只取公开评论流 page=1–2 与公开高赞评论流 hotflow 第1页；评论流 page=3 会跳转 passport.weibo.com/sso/signin，未继续请求或绕过；hotflow 未按 max_id 继续翻页。",
+        "接口 total_number 与匿名可见条数不一致，评论会动态新增/删除；本批是采集时点可见样本，不是全量。",
+        "time 保留接口原文：评论流为相对时间（如“刚刚”“9分钟前”），高赞流为绝对时间字符串（如 Sat Jan 02 16:05:33 +0800 2027）；均未换算/重写。",
+        "likes：高赞流取 like_count、评论流取 like_counts；同一 id 同时出现时保留高赞流版本；多数普通评论为0。",
+        "CSV 仅含公开昵称、平台、时间、原文、点赞数，不含 UID、主页、手机号、邮箱；昵称与文本经手机号/邮箱/身份证样式正则扫描并打码（本批0命中）。",
+        "text 只做 HTML→纯文本（img alt 表情名原样保留，如 [doge]）和空白归一，不改写原意；无超过1000字符截断。",
+        "候选超过100条时，按 likes 降序稳定排序后保留前100条；样本偏向高赞评论，不代表全量或时间均匀样本。",
+        "本事件原始可见评论 112 条（评论流 57 + 高赞流 55）；清洗去重后 82 条；按点赞降序保留 82 条（超出100上限未保留 0 条）；清洗跳过计数：{\"duplicate_id\": 30}。"
+      ]
+    },
+    {
+      "eventId": "e-20270102-398",
+      "pinKeys": [
+        "weibo-7"
+      ],
+      "title": "郭富城小女儿说不要再拍我了",
+      "status": "collected",
+      "commentCount": 83,
+      "csv": "weibo_e-20270102-398.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开可见；评论流 + 高赞评论流）",
+      "sourceTypeNote": "评论为事件相关微博博文下由公开移动端接口返回的评论/热评；CSV platform=微博。",
+      "sourceUrls": [
+        "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E9%83%AD%E5%AF%8C%E5%9F%8E%E5%B0%8F%E5%A5%B3%E5%84%BF%E8%AF%B4%E4%B8%8D%E8%A6%81%E5%86%8D%E6%8B%8D%E6%88%91%E4%BA%86",
+        "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E9%83%AD%E5%AF%8C%E5%9F%8E%E5%B0%8F%E5%A5%B3%E5%84%BF%E8%AF%B4%E4%B8%8D%E8%A6%81%E5%86%8D%E6%8B%8D%E6%88%91%E4%BA%86&page_type=searchall&page=1",
+        "https://m.weibo.cn/detail/5382832304162638",
+        "https://m.weibo.cn/api/comments/show?id=5382832304162638&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382832304162638&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382832304162638&mid=5382832304162638&max_id_type=0",
+        "https://m.weibo.cn/detail/5382909846356896",
+        "https://m.weibo.cn/api/comments/show?id=5382909846356896&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382909846356896&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382909846356896&mid=5382909846356896&max_id_type=0",
+        "https://m.weibo.cn/detail/5382925409586824",
+        "https://m.weibo.cn/api/comments/show?id=5382925409586824&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382925409586824&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382925409586824&mid=5382925409586824&max_id_type=0"
+      ],
+      "search": [
+        {
+          "query": "郭富城小女儿说不要再拍我了",
+          "searchPageUrl": "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E9%83%AD%E5%AF%8C%E5%9F%8E%E5%B0%8F%E5%A5%B3%E5%84%BF%E8%AF%B4%E4%B8%8D%E8%A6%81%E5%86%8D%E6%8B%8D%E6%88%91%E4%BA%86",
+          "searchApiUrl": "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E9%83%AD%E5%AF%8C%E5%9F%8E%E5%B0%8F%E5%A5%B3%E5%84%BF%E8%AF%B4%E4%B8%8D%E8%A6%81%E5%86%8D%E6%8B%8D%E6%88%91%E4%BA%86&page_type=searchall&page=1",
+          "resultPageFetched": 1
+        }
+      ],
+      "sourcePosts": [
+        {
+          "mid": "5382832304162638",
+          "url": "https://m.weibo.cn/detail/5382832304162638",
+          "author": "芒果捞小萌主",
+          "excerpt": "方媛带两个女儿现身郭富城演唱会后台，小女儿说：“不要再拍我了，我又不是明星”[允悲] #郭富城小女儿说不要再拍我了##郭富城小女儿说不要再拍我了我又不是明星# 芒果捞小萌主的微博视频",
+          "createdAt": "Sat Jan 02 08:44:52 +0800 2027",
+          "reportedCommentsCount": 172,
+          "reportedAttitudesCount": 3799,
+          "relevance": "博文正文含精确事件话题 #郭富城小女儿说不要再拍我了#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 188
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 7,
+              "total_number": 188
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 20,
+            "total_number": 175,
+            "max_id": 5382908506015714,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 16,
+          "hotCommentsReturned": 20,
+          "commentsReturned": 36,
+          "commentsKeptBeforeCap": 35,
+          "commentsKept": 35
+        },
+        {
+          "mid": "5382909846356896",
+          "url": "https://m.weibo.cn/detail/5382909846356896",
+          "author": "星光-Tang",
+          "excerpt": "#郭富城小女儿说不要再拍我了# 郭富城大女儿像妈妈，小女儿像爸爸 很可爱的俩小朋友 跟着爸爸一起跳鲨鱼舞也很有台风，完美遗传了郭富城的优点 小女儿一句“不要再拍我了，我又不是明星”，简单又清醒。孩子分得很清楚，爸爸是舞台上的明星，而她只是来探班的小朋友。 星光-Tang的微博视频",
+          "createdAt": "Sat Jan 02 13:53:00 +0800 2027",
+          "reportedCommentsCount": 28,
+          "reportedAttitudesCount": 259,
+          "relevance": "博文正文含精确事件话题 #郭富城小女儿说不要再拍我了#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 28
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 28
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 20,
+            "total_number": 28,
+            "max_id": 5382913250035350,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 20,
+          "hotCommentsReturned": 20,
+          "commentsReturned": 40,
+          "commentsKeptBeforeCap": 26,
+          "commentsKept": 26
+        },
+        {
+          "mid": "5382925409586824",
+          "url": "https://m.weibo.cn/detail/5382925409586824",
+          "author": "灵魂缓存",
+          "excerpt": "#郭富城小女儿说不要再拍我了# 方媛带着两个女儿现身郭富城演唱会后台，面对源源不断的镜头聚焦，小女儿对着镜头说不要再拍我了，我又不是明星。面对众多镜头，小姑娘不畏惧，轻声表达拒绝，柔软却坚定，懂得守护自己的小空间。镜头不能没有边界，不该把闪光灯对准不愿出镜的孩子。",
+          "createdAt": "Sat Jan 02 14:54:50 +0800 2027",
+          "reportedCommentsCount": 23,
+          "reportedAttitudesCount": 212,
+          "relevance": "博文正文含精确事件话题 #郭富城小女儿说不要再拍我了#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 25
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 25
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 7,
+            "total_number": 24,
+            "max_id": 5382933575894211,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 18,
+          "hotCommentsReturned": 7,
+          "commentsReturned": 25,
+          "commentsKeptBeforeCap": 22,
+          "commentsKept": 22
+        }
+      ],
+      "commentPool": {
+        "recentCommentsReturned": 54,
+        "hotCommentsReturned": 47,
+        "totalRaw": 101,
+        "afterDedupeAndFilters": 83,
+        "finalInCsv": 83,
+        "omittedByTop100Cap": 0,
+        "skipped": {
+          "duplicate_id": 18
+        }
+      },
+      "method": "bsk 独立 Agent Window（scope comments-weibo，匿名未登录）驻留 m.weibo.cn 页面；在页面上下文请求公开移动端搜索/评论 JSON。检索事件原标题，采用正文含精确事件话题的 3 篇博文；每篇取评论流 page=1、2 与高赞评论流 hotflow 第1页，按评论 id 与(昵称,文本)去重，按点赞降序保留前100条；请求间隔≥1.5秒；只读，无签名伪造。",
+      "limitations": [
+        "每篇博文只取公开评论流 page=1–2 与公开高赞评论流 hotflow 第1页；评论流 page=3 会跳转 passport.weibo.com/sso/signin，未继续请求或绕过；hotflow 未按 max_id 继续翻页。",
+        "接口 total_number 与匿名可见条数不一致，评论会动态新增/删除；本批是采集时点可见样本，不是全量。",
+        "time 保留接口原文：评论流为相对时间（如“刚刚”“9分钟前”），高赞流为绝对时间字符串（如 Sat Jan 02 16:05:33 +0800 2027）；均未换算/重写。",
+        "likes：高赞流取 like_count、评论流取 like_counts；同一 id 同时出现时保留高赞流版本；多数普通评论为0。",
+        "CSV 仅含公开昵称、平台、时间、原文、点赞数，不含 UID、主页、手机号、邮箱；昵称与文本经手机号/邮箱/身份证样式正则扫描并打码（本批0命中）。",
+        "text 只做 HTML→纯文本（img alt 表情名原样保留，如 [doge]）和空白归一，不改写原意；无超过1000字符截断。",
+        "候选超过100条时，按 likes 降序稳定排序后保留前100条；样本偏向高赞评论，不代表全量或时间均匀样本。",
+        "本事件原始可见评论 101 条（评论流 54 + 高赞流 47）；清洗去重后 83 条；按点赞降序保留 83 条（超出100上限未保留 0 条）；清洗跳过计数：{\"duplicate_id\": 18}。"
+      ]
+    },
+    {
+      "eventId": "e-20270102-436",
+      "pinKeys": [
+        "weibo-8"
+      ],
+      "title": "女子未婚生女被村里停发集体分红",
+      "status": "collected",
+      "commentCount": 78,
+      "csv": "weibo_e-20270102-436.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开可见；评论流 + 高赞评论流）",
+      "sourceTypeNote": "评论为事件相关微博博文下由公开移动端接口返回的评论/热评；CSV platform=微博。",
+      "sourceUrls": [
+        "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E5%A5%B3%E5%AD%90%E6%9C%AA%E5%A9%9A%E7%94%9F%E5%A5%B3%E8%A2%AB%E6%9D%91%E9%87%8C%E5%81%9C%E5%8F%91%E9%9B%86%E4%BD%93%E5%88%86%E7%BA%A2",
+        "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E5%A5%B3%E5%AD%90%E6%9C%AA%E5%A9%9A%E7%94%9F%E5%A5%B3%E8%A2%AB%E6%9D%91%E9%87%8C%E5%81%9C%E5%8F%91%E9%9B%86%E4%BD%93%E5%88%86%E7%BA%A2&page_type=searchall&page=1",
+        "https://m.weibo.cn/detail/5382887264229182",
+        "https://m.weibo.cn/api/comments/show?id=5382887264229182&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382887264229182&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382887264229182&mid=5382887264229182&max_id_type=0",
+        "https://m.weibo.cn/detail/5382942564289645",
+        "https://m.weibo.cn/api/comments/show?id=5382942564289645&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382942564289645&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382942564289645&mid=5382942564289645&max_id_type=0",
+        "https://m.weibo.cn/detail/5382919415924750",
+        "https://m.weibo.cn/api/comments/show?id=5382919415924750&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382919415924750&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382919415924750&mid=5382919415924750&max_id_type=0"
+      ],
+      "search": [
+        {
+          "query": "女子未婚生女被村里停发集体分红",
+          "searchPageUrl": "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E5%A5%B3%E5%AD%90%E6%9C%AA%E5%A9%9A%E7%94%9F%E5%A5%B3%E8%A2%AB%E6%9D%91%E9%87%8C%E5%81%9C%E5%8F%91%E9%9B%86%E4%BD%93%E5%88%86%E7%BA%A2",
+          "searchApiUrl": "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E5%A5%B3%E5%AD%90%E6%9C%AA%E5%A9%9A%E7%94%9F%E5%A5%B3%E8%A2%AB%E6%9D%91%E9%87%8C%E5%81%9C%E5%8F%91%E9%9B%86%E4%BD%93%E5%88%86%E7%BA%A2&page_type=searchall&page=1",
+          "resultPageFetched": 1
+        }
+      ],
+      "sourcePosts": [
+        {
+          "mid": "5382887264229182",
+          "url": "https://m.weibo.cn/detail/5382887264229182",
+          "author": "海报新闻",
+          "excerpt": "【海报时评｜#女子未婚生女被村里停发集体分红# 】1月2日（报道），广东广州。广州增城蒌元村下中屋社的朱女士未婚生育后被取消集体经济组织成员资格，停发分红。她起诉后，增城区法院判决确认母女二人具备成员资格，享有同等福利，并补发分红。可判决生效后，村里召开成员大会表决不认可判决，母女迟 ...全文",
+          "createdAt": "Sat Jan 02 12:23:16 +0800 2027",
+          "reportedCommentsCount": 906,
+          "reportedAttitudesCount": 8719,
+          "relevance": "博文正文含精确事件话题 #女子未婚生女被村里停发集体分红#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 8,
+              "total_number": 1096
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 7,
+              "total_number": 1096
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 19,
+            "total_number": 943,
+            "max_id": 140683848273164,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 15,
+          "hotCommentsReturned": 19,
+          "commentsReturned": 34,
+          "commentsKeptBeforeCap": 34,
+          "commentsKept": 34
+        },
+        {
+          "mid": "5382942564289645",
+          "url": "https://m.weibo.cn/detail/5382942564289645",
+          "author": "说车的姚老板",
+          "excerpt": "#女子未婚生女被村里停发集体分红#最讽刺的是，法院判她赢了，村里却用18张反对票，告诉她判决不算数。 钟女士生在广州增城蒌元村下中屋社，分红一直领到2018年。那年她未婚生女，村规民约一句话，资格没了、分红停了，她还是产后向父母求助时才知道自己被除名。 2026年10月30日，法院判母女享受同等 ...全文",
+          "createdAt": "Sat Jan 02 16:03:00 +0800 2027",
+          "reportedCommentsCount": 41,
+          "reportedAttitudesCount": 248,
+          "relevance": "博文正文含精确事件话题 #女子未婚生女被村里停发集体分红#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 6,
+              "total_number": 65
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 7,
+              "total_number": 65
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 18,
+            "total_number": 48,
+            "max_id": 5382950033031926,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 13,
+          "hotCommentsReturned": 18,
+          "commentsReturned": 31,
+          "commentsKeptBeforeCap": 27,
+          "commentsKept": 27
+        },
+        {
+          "mid": "5382919415924750",
+          "url": "https://m.weibo.cn/detail/5382919415924750",
+          "author": "晓生",
+          "excerpt": "#女子未婚生女被村里停发集体分红#我对一种道德高尚始终保持警惕，就是一个人越高尚，自己能分到的钱就越多 看到广州那个未婚生女被停发村集体分红的新闻，法院都判母女俩胜诉了，村里居然还能开个会，投票不认可人家的成员资格 我倒想看看，如果维护村里的传统，需要这18个投反对票的人每年自掏腰包 ...全文",
+          "createdAt": "Sat Jan 02 14:31:01 +0800 2027",
+          "reportedCommentsCount": 23,
+          "reportedAttitudesCount": 140,
+          "relevance": "博文正文含精确事件话题 #女子未婚生女被村里停发集体分红#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 30
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 8,
+              "total_number": 30
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 6,
+            "total_number": 23,
+            "max_id": 5382919650541704,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 17,
+          "hotCommentsReturned": 6,
+          "commentsReturned": 23,
+          "commentsKeptBeforeCap": 17,
+          "commentsKept": 17
+        }
+      ],
+      "commentPool": {
+        "recentCommentsReturned": 45,
+        "hotCommentsReturned": 43,
+        "totalRaw": 88,
+        "afterDedupeAndFilters": 78,
+        "finalInCsv": 78,
+        "omittedByTop100Cap": 0,
+        "skipped": {
+          "duplicate_id": 10
+        }
+      },
+      "method": "bsk 独立 Agent Window（scope comments-weibo，匿名未登录）驻留 m.weibo.cn 页面；在页面上下文请求公开移动端搜索/评论 JSON。检索事件原标题，采用正文含精确事件话题的 3 篇博文；每篇取评论流 page=1、2 与高赞评论流 hotflow 第1页，按评论 id 与(昵称,文本)去重，按点赞降序保留前100条；请求间隔≥1.5秒；只读，无签名伪造。",
+      "limitations": [
+        "每篇博文只取公开评论流 page=1–2 与公开高赞评论流 hotflow 第1页；评论流 page=3 会跳转 passport.weibo.com/sso/signin，未继续请求或绕过；hotflow 未按 max_id 继续翻页。",
+        "接口 total_number 与匿名可见条数不一致，评论会动态新增/删除；本批是采集时点可见样本，不是全量。",
+        "time 保留接口原文：评论流为相对时间（如“刚刚”“9分钟前”），高赞流为绝对时间字符串（如 Sat Jan 02 16:05:33 +0800 2027）；均未换算/重写。",
+        "likes：高赞流取 like_count、评论流取 like_counts；同一 id 同时出现时保留高赞流版本；多数普通评论为0。",
+        "CSV 仅含公开昵称、平台、时间、原文、点赞数，不含 UID、主页、手机号、邮箱；昵称与文本经手机号/邮箱/身份证样式正则扫描并打码（本批0命中）。",
+        "text 只做 HTML→纯文本（img alt 表情名原样保留，如 [doge]）和空白归一，不改写原意；无超过1000字符截断。",
+        "候选超过100条时，按 likes 降序稳定排序后保留前100条；样本偏向高赞评论，不代表全量或时间均匀样本。",
+        "本事件原始可见评论 88 条（评论流 45 + 高赞流 43）；清洗去重后 78 条；按点赞降序保留 78 条（超出100上限未保留 0 条）；清洗跳过计数：{\"duplicate_id\": 10}。"
+      ]
+    },
+    {
+      "eventId": "e-20270102-467",
+      "pinKeys": [
+        "weibo-9"
+      ],
+      "title": "美顺与长生冯永坐牢",
+      "status": "collected",
+      "commentCount": 82,
+      "csv": "weibo_e-20270102-467.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开可见；评论流 + 高赞评论流）",
+      "sourceTypeNote": "评论为事件相关微博博文下由公开移动端接口返回的评论/热评；CSV platform=微博。",
+      "sourceUrls": [
+        "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E7%BE%8E%E9%A1%BA%E4%B8%8E%E9%95%BF%E7%94%9F%E5%86%AF%E6%B0%B8%E5%9D%90%E7%89%A2",
+        "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E7%BE%8E%E9%A1%BA%E4%B8%8E%E9%95%BF%E7%94%9F%E5%86%AF%E6%B0%B8%E5%9D%90%E7%89%A2&page_type=searchall&page=1",
+        "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E5%86%AF%E6%B0%B8%E5%9D%90%E7%89%A2",
+        "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E5%86%AF%E6%B0%B8%E5%9D%90%E7%89%A2&page_type=searchall&page=1",
+        "https://m.weibo.cn/detail/5382826590735608",
+        "https://m.weibo.cn/api/comments/show?id=5382826590735608&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382826590735608&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382826590735608&mid=5382826590735608&max_id_type=0",
+        "https://m.weibo.cn/detail/5382939463647395",
+        "https://m.weibo.cn/api/comments/show?id=5382939463647395&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382939463647395&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382939463647395&mid=5382939463647395&max_id_type=0",
+        "https://m.weibo.cn/detail/5382939948881157",
+        "https://m.weibo.cn/api/comments/show?id=5382939948881157&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382939948881157&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382939948881157&mid=5382939948881157&max_id_type=0",
+        "https://m.weibo.cn/detail/5382944576507323",
+        "https://m.weibo.cn/api/comments/show?id=5382944576507323&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382944576507323&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382944576507323&mid=5382944576507323&max_id_type=0"
+      ],
+      "search": [
+        {
+          "query": "美顺与长生冯永坐牢",
+          "searchPageUrl": "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E7%BE%8E%E9%A1%BA%E4%B8%8E%E9%95%BF%E7%94%9F%E5%86%AF%E6%B0%B8%E5%9D%90%E7%89%A2",
+          "searchApiUrl": "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E7%BE%8E%E9%A1%BA%E4%B8%8E%E9%95%BF%E7%94%9F%E5%86%AF%E6%B0%B8%E5%9D%90%E7%89%A2&page_type=searchall&page=1",
+          "resultPageFetched": 1
+        },
+        {
+          "query": "冯永坐牢",
+          "searchPageUrl": "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E5%86%AF%E6%B0%B8%E5%9D%90%E7%89%A2",
+          "searchApiUrl": "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E5%86%AF%E6%B0%B8%E5%9D%90%E7%89%A2&page_type=searchall&page=1",
+          "resultPageFetched": 1
+        }
+      ],
+      "sourcePosts": [
+        {
+          "mid": "5382826590735608",
+          "url": "https://m.weibo.cn/detail/5382826590735608",
+          "author": "新剧不能停呀",
+          "excerpt": "#冯永坐牢##美顺与长生冯永坐牢# 《美顺与长生》冯永终于坐牢了！屡次敲诈伤人、处处刁难长生和美顺，做了这么多坏事，这下算是自食恶果，恶人得到应有的惩罚，看得人直呼解气✨#2026娱乐年终盘点#",
+          "createdAt": "Sat Jan 02 08:22:10 +0800 2027",
+          "reportedCommentsCount": 114,
+          "reportedAttitudesCount": 670,
+          "relevance": "博文正文含精确事件话题 #美顺与长生冯永坐牢#；另经关键词“冯永坐牢”补充检索命中",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 8,
+              "total_number": 119
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 8,
+              "total_number": 119
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 20,
+            "total_number": 114,
+            "max_id": 5382944048284698,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 16,
+          "hotCommentsReturned": 20,
+          "commentsReturned": 36,
+          "commentsKeptBeforeCap": 34,
+          "commentsKept": 34
+        },
+        {
+          "mid": "5382939463647395",
+          "url": "https://m.weibo.cn/detail/5382939463647395",
+          "author": "躲雨的红豆",
+          "excerpt": "#美顺与长生冯永坐牢# 追完《美顺与长生》，后劲比想象中大。黄轩演的长生，那股子“钝”底下的真诚，让人看着看着就心疼了，不刻意不油腻。刘浩存这次也接住了，哭戏收着演，委屈和倔强全在眼神里，被赞“灵”且有韧劲。 最戳人的是它没把苦难拍成爽剧。美顺那句“如果我不用靠嫁人改命，今天的我本 ...全文",
+          "createdAt": "Sat Jan 02 15:50:40 +0800 2027",
+          "reportedCommentsCount": 34,
+          "reportedAttitudesCount": 199,
+          "relevance": "博文正文含精确事件话题 #美顺与长生冯永坐牢#；另经关键词“冯永坐牢”补充检索命中",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 5,
+              "total_number": 46
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 46
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 19,
+            "total_number": 34,
+            "max_id": 5382944487114042,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 14,
+          "hotCommentsReturned": 19,
+          "commentsReturned": 33,
+          "commentsKeptBeforeCap": 26,
+          "commentsKept": 26
+        },
+        {
+          "mid": "5382939948881157",
+          "url": "https://m.weibo.cn/detail/5382939948881157",
+          "author": "名侦探小柯北",
+          "excerpt": "#美顺与长生冯永坐牢# 美顺与长生这段太解气了！ 冯永一直欺负美顺长生，到处找茬、恶意陷害，坏事做尽， 最后被查出来坐牢，恶人终有恶报！ 名侦探小柯北的微博视频",
+          "createdAt": "Sat Jan 02 15:52:37 +0800 2027",
+          "reportedCommentsCount": 17,
+          "reportedAttitudesCount": 147,
+          "relevance": "博文正文含精确事件话题 #美顺与长生冯永坐牢#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 10,
+              "total_number": 17
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 7,
+              "total_number": 17
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 12,
+            "total_number": 18,
+            "max_id": 0,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 17,
+          "hotCommentsReturned": 12,
+          "commentsReturned": 29,
+          "commentsKeptBeforeCap": 18,
+          "commentsKept": 18
+        },
+        {
+          "mid": "5382944576507323",
+          "url": "https://m.weibo.cn/detail/5382944576507323",
+          "author": "李玉儿聊车",
+          "excerpt": "#美顺与长生冯永坐牢# 看朋友圈他们发的，这个剧很好看。 你们有看过的吗？剧透一下[呲牙]",
+          "createdAt": "Sat Jan 02 16:11:00 +0800 2027",
+          "reportedCommentsCount": 4,
+          "reportedAttitudesCount": 19,
+          "relevance": "博文正文含精确事件话题 #美顺与长生冯永坐牢#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 4,
+              "total_number": 4
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 0,
+              "msg": "暂无数据",
+              "returned": 0,
+              "total_number": null
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 1,
+            "total_number": 4,
+            "max_id": 0,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 4,
+          "hotCommentsReturned": 1,
+          "commentsReturned": 5,
+          "commentsKeptBeforeCap": 4,
+          "commentsKept": 4
+        }
+      ],
+      "commentPool": {
+        "recentCommentsReturned": 51,
+        "hotCommentsReturned": 52,
+        "totalRaw": 103,
+        "afterDedupeAndFilters": 82,
+        "finalInCsv": 82,
+        "omittedByTop100Cap": 0,
+        "skipped": {
+          "duplicate_id": 21
+        }
+      },
+      "method": "bsk 独立 Agent Window（scope comments-weibo，匿名未登录）驻留 m.weibo.cn 页面；在页面上下文请求公开移动端搜索/评论 JSON。检索事件原标题及补充关键词“冯永坐牢”，采用正文含精确事件话题的 4 篇博文；每篇取评论流 page=1、2 与高赞评论流 hotflow 第1页，按评论 id 与(昵称,文本)去重，按点赞降序保留前100条；请求间隔≥1.5秒；只读，无签名伪造。",
+      "limitations": [
+        "每篇博文只取公开评论流 page=1–2 与公开高赞评论流 hotflow 第1页；评论流 page=3 会跳转 passport.weibo.com/sso/signin，未继续请求或绕过；hotflow 未按 max_id 继续翻页。",
+        "接口 total_number 与匿名可见条数不一致，评论会动态新增/删除；本批是采集时点可见样本，不是全量。",
+        "time 保留接口原文：评论流为相对时间（如“刚刚”“9分钟前”），高赞流为绝对时间字符串（如 Sat Jan 02 16:05:33 +0800 2027）；均未换算/重写。",
+        "likes：高赞流取 like_count、评论流取 like_counts；同一 id 同时出现时保留高赞流版本；多数普通评论为0。",
+        "CSV 仅含公开昵称、平台、时间、原文、点赞数，不含 UID、主页、手机号、邮箱；昵称与文本经手机号/邮箱/身份证样式正则扫描并打码（本批0命中）。",
+        "text 只做 HTML→纯文本（img alt 表情名原样保留，如 [doge]）和空白归一，不改写原意；无超过1000字符截断。",
+        "候选超过100条时，按 likes 降序稳定排序后保留前100条；样本偏向高赞评论，不代表全量或时间均匀样本。",
+        "本事件原始可见评论 103 条（评论流 51 + 高赞流 52）；清洗去重后 82 条；按点赞降序保留 82 条（超出100上限未保留 0 条）；清洗跳过计数：{\"duplicate_id\": 21}。",
+        "本事件不仅检索原标题，另以“冯永坐牢”补充检索；只采用正文含精确话题 #美顺与长生冯永坐牢# 的博文，排除“长生宁愿坐牢”等相邻剧情支线，以及一篇无精确话题标签的同事件正文。",
+        "该事件搜索结果第2页两次请求失败（TypeError: Failed to fetch），未采用第2页；仅用第1页。"
+      ]
+    },
+    {
+      "eventId": "e-20270102-409",
+      "pinKeys": [
+        "weibo-10"
+      ],
+      "title": "喜人奇妙夜3四大喜团集结",
+      "status": "collected",
+      "commentCount": 83,
+      "csv": "weibo_e-20270102-409.csv",
+      "sourcePlatforms": [
+        "微博"
+      ],
+      "sourceType": "微博一级评论（公开可见；评论流 + 高赞评论流）",
+      "sourceTypeNote": "评论为事件相关微博博文下由公开移动端接口返回的评论/热评；CSV platform=微博。",
+      "sourceUrls": [
+        "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E5%96%9C%E4%BA%BA%E5%A5%87%E5%A6%99%E5%A4%9C3%E5%9B%9B%E5%A4%A7%E5%96%9C%E5%9B%A2%E9%9B%86%E7%BB%93",
+        "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E5%96%9C%E4%BA%BA%E5%A5%87%E5%A6%99%E5%A4%9C3%E5%9B%9B%E5%A4%A7%E5%96%9C%E5%9B%A2%E9%9B%86%E7%BB%93&page_type=searchall&page=1",
+        "https://m.weibo.cn/detail/5382896510042535",
+        "https://m.weibo.cn/api/comments/show?id=5382896510042535&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382896510042535&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382896510042535&mid=5382896510042535&max_id_type=0",
+        "https://m.weibo.cn/detail/5382898519901513",
+        "https://m.weibo.cn/api/comments/show?id=5382898519901513&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382898519901513&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382898519901513&mid=5382898519901513&max_id_type=0",
+        "https://m.weibo.cn/detail/5382938116229543",
+        "https://m.weibo.cn/api/comments/show?id=5382938116229543&page=1",
+        "https://m.weibo.cn/api/comments/show?id=5382938116229543&page=2",
+        "https://m.weibo.cn/comments/hotflow?id=5382938116229543&mid=5382938116229543&max_id_type=0"
+      ],
+      "search": [
+        {
+          "query": "喜人奇妙夜3四大喜团集结",
+          "searchPageUrl": "https://m.weibo.cn/search?containerid=100103type%3D1%26q%3D%E5%96%9C%E4%BA%BA%E5%A5%87%E5%A6%99%E5%A4%9C3%E5%9B%9B%E5%A4%A7%E5%96%9C%E5%9B%A2%E9%9B%86%E7%BB%93",
+          "searchApiUrl": "https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D%E5%96%9C%E4%BA%BA%E5%A5%87%E5%A6%99%E5%A4%9C3%E5%9B%9B%E5%A4%A7%E5%96%9C%E5%9B%A2%E9%9B%86%E7%BB%93&page_type=searchall&page=1",
+          "resultPageFetched": 1
+        }
+      ],
+      "sourcePosts": [
+        {
+          "mid": "5382896510042535",
+          "url": "https://m.weibo.cn/detail/5382896510042535",
+          "author": "喜人奇妙夜",
+          "excerpt": "#喜人奇妙夜3四大喜团集结# 四大喜团集结完毕！我们下周作品见～#喜人奇妙夜# #喜人奇妙夜3#",
+          "createdAt": "Sat Jan 02 13:00:00 +0800 2027",
+          "reportedCommentsCount": 468,
+          "reportedAttitudesCount": 8787,
+          "relevance": "博文正文含精确事件话题 #喜人奇妙夜3四大喜团集结#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 8,
+              "total_number": 490
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 8,
+              "total_number": 490
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 20,
+            "total_number": 474,
+            "max_id": 5382937706497556,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 16,
+          "hotCommentsReturned": 20,
+          "commentsReturned": 36,
+          "commentsKeptBeforeCap": 36,
+          "commentsKept": 36
+        },
+        {
+          "mid": "5382898519901513",
+          "url": "https://m.weibo.cn/detail/5382898519901513",
+          "author": "高海宝_",
+          "excerpt": "#喜人奇妙夜3四大喜团集结##喜人奇妙夜3# 九宫格要长长久久#喜人奇妙夜##新年就要不烧心#",
+          "createdAt": "Sat Jan 02 13:07:59 +0800 2027",
+          "reportedCommentsCount": 335,
+          "reportedAttitudesCount": 3335,
+          "relevance": "博文正文含精确事件话题 #喜人奇妙夜3四大喜团集结#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 8,
+              "total_number": 335
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 335
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 20,
+            "total_number": 335,
+            "max_id": 5382920706722473,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 17,
+          "hotCommentsReturned": 20,
+          "commentsReturned": 37,
+          "commentsKeptBeforeCap": 35,
+          "commentsKept": 35
+        },
+        {
+          "mid": "5382938116229543",
+          "url": "https://m.weibo.cn/detail/5382938116229543",
+          "author": "喜人奇妙夜",
+          "excerpt": "#喜人奇妙夜3四大喜团集结# 摇出小心心互相鼓励到最后一刻 #喜人奇妙夜##保护鑫仔# 喜人奇妙夜的微博视频",
+          "createdAt": "Sat Jan 02 15:45:20 +0800 2027",
+          "reportedCommentsCount": 12,
+          "reportedAttitudesCount": 153,
+          "relevance": "博文正文含精确事件话题 #喜人奇妙夜3四大喜团集结#",
+          "recentPagesFetched": [
+            1,
+            2
+          ],
+          "hotflowPagesFetched": [
+            1
+          ],
+          "pageResults": [
+            {
+              "page": 1,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 9,
+              "total_number": 13
+            },
+            {
+              "page": 2,
+              "http": 200,
+              "ok": 1,
+              "msg": "数据获取成功",
+              "returned": 3,
+              "total_number": 13
+            }
+          ],
+          "hotflowResult": {
+            "http": 200,
+            "ok": 1,
+            "returned": 6,
+            "total_number": 12,
+            "max_id": 5382951941443252,
+            "max_id_type": 0
+          },
+          "recentCommentsReturned": 12,
+          "hotCommentsReturned": 6,
+          "commentsReturned": 18,
+          "commentsKeptBeforeCap": 12,
+          "commentsKept": 12
+        }
+      ],
+      "commentPool": {
+        "recentCommentsReturned": 45,
+        "hotCommentsReturned": 46,
+        "totalRaw": 91,
+        "afterDedupeAndFilters": 83,
+        "finalInCsv": 83,
+        "omittedByTop100Cap": 0,
+        "skipped": {
+          "duplicate_id": 8
+        }
+      },
+      "method": "bsk 独立 Agent Window（scope comments-weibo，匿名未登录）驻留 m.weibo.cn 页面；在页面上下文请求公开移动端搜索/评论 JSON。检索事件原标题，采用正文含精确事件话题的 3 篇博文；每篇取评论流 page=1、2 与高赞评论流 hotflow 第1页，按评论 id 与(昵称,文本)去重，按点赞降序保留前100条；请求间隔≥1.5秒；只读，无签名伪造。",
+      "limitations": [
+        "每篇博文只取公开评论流 page=1–2 与公开高赞评论流 hotflow 第1页；评论流 page=3 会跳转 passport.weibo.com/sso/signin，未继续请求或绕过；hotflow 未按 max_id 继续翻页。",
+        "接口 total_number 与匿名可见条数不一致，评论会动态新增/删除；本批是采集时点可见样本，不是全量。",
+        "time 保留接口原文：评论流为相对时间（如“刚刚”“9分钟前”），高赞流为绝对时间字符串（如 Sat Jan 02 16:05:33 +0800 2027）；均未换算/重写。",
+        "likes：高赞流取 like_count、评论流取 like_counts；同一 id 同时出现时保留高赞流版本；多数普通评论为0。",
+        "CSV 仅含公开昵称、平台、时间、原文、点赞数，不含 UID、主页、手机号、邮箱；昵称与文本经手机号/邮箱/身份证样式正则扫描并打码（本批0命中）。",
+        "text 只做 HTML→纯文本（img alt 表情名原样保留，如 [doge]）和空白归一，不改写原意；无超过1000字符截断。",
+        "候选超过100条时，按 likes 降序稳定排序后保留前100条；样本偏向高赞评论，不代表全量或时间均匀样本。",
+        "本事件原始可见评论 91 条（评论流 45 + 高赞流 46）；清洗去重后 83 条；按点赞降序保留 83 条（超出100上限未保留 0 条）；清洗跳过计数：{\"duplicate_id\": 8}。"
+      ]
+    }
+  ]
+}
